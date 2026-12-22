@@ -11,3 +11,4 @@ backup-financas-*.json
 exports/
 
 .vercel
+.env*

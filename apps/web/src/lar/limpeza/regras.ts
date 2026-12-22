@@ -1,0 +1,154 @@
+/**
+ * Regras da Limpeza, sem nada de tela ou banco (testadas em regras.test.ts).
+ *
+ * Datas são texto 'AAAA-MM-DD' no fuso da pessoa: a conta de dias é feita em UTC
+ * só como calendário, então horário de verão e fuso nunca mudam o dia.
+ */
+
+export type Frequencia = 'once' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
+
+export interface Tarefa {
+  id: string;
+  room: string;
+  name: string;
+  frequency: Frequencia;
+  weekdays: number[];       // 0 = domingo ... 6 = sábado
+  start_date: string;
+  reminder_time: string | null;
+  assignee: string | null;
+  catalog_key: string | null;
+}
+
+export interface Registro {
+  task_id: string;
+  due_date: string;
+  status: 'done' | 'skipped';
+  done_at: string;
+  done_by: string | null;
+  on_time: boolean;
+}
+
+export interface Ferias { inicio: string | null; fim: string | null }
+
+export const NOME_FREQUENCIA: Record<Frequencia, string> = {
+  once: 'Uma vez', daily: 'Diariamente', weekly: 'Toda semana', biweekly: 'A cada 2 semanas',
+  monthly: 'Todo mês', quarterly: 'A cada 3 meses', yearly: 'Todo ano',
+};
+
+const DIA = 86_400_000;
+const ms = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const txt = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+export const somaDias = (d: string, n: number) => txt(ms(d) + n * DIA);
+export const diaDaSemana = (d: string) => new Date(ms(d)).getUTCDay();
+export const diasEntre = (a: string, b: string) => Math.round((ms(b) - ms(a)) / DIA);
+export const hojeLocal = (agora = new Date()) =>
+  `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+
+/** Domingo da semana do dia. */
+export const inicioDaSemana = (d: string) => somaDias(d, -diaDaSemana(d));
+
+const ultimoDiaDoMes = (ano: number, mes0: number) => new Date(Date.UTC(ano, mes0 + 1, 0)).getUTCDate();
+
+/** Repetição mensal (a cada `passo` meses) no mesmo dia do início; no mês curto, cai no último dia. */
+function caiNoMes(t: Tarefa, d: string, passo: number): boolean {
+  const [ai, mi, di] = [+t.start_date.slice(0, 4), +t.start_date.slice(5, 7) - 1, +t.start_date.slice(8, 10)];
+  const [a, m, dia] = [+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)];
+  const meses = (a - ai) * 12 + (m - mi);
+  if (meses < 0 || meses % passo !== 0) return false;
+  return dia === Math.min(di, ultimoDiaDoMes(a, m));
+}
+
+/** A tarefa está prevista para este dia? (sem olhar férias nem registros) */
+export function previstaEm(t: Tarefa, d: string): boolean {
+  if (d < t.start_date) return false;
+  const dias = t.weekdays.length ? t.weekdays : [diaDaSemana(t.start_date)];
+  switch (t.frequency) {
+    case 'once': return d === t.start_date;
+    case 'daily': return true;
+    case 'weekly': return dias.includes(diaDaSemana(d));
+    case 'biweekly': {
+      const semanas = Math.floor(diasEntre(inicioDaSemana(t.start_date), inicioDaSemana(d)) / 7);
+      return semanas % 2 === 0 && dias.includes(diaDaSemana(d));
+    }
+    case 'monthly': return caiNoMes(t, d, 1);
+    case 'quarterly': return caiNoMes(t, d, 3);
+    case 'yearly': return caiNoMes(t, d, 12);
+  }
+}
+
+export const emFerias = (d: string, f: Ferias) => !!(f.inicio && f.fim && d >= f.inicio && d <= f.fim);
+
+const chave = (taskId: string, d: string) => `${taskId}|${d}`;
+export const indexar = (regs: Registro[]) => new Map(regs.map((r) => [chave(r.task_id, r.due_date), r]));
+
+export interface ItemDoDia { tarefa: Tarefa; data: string; registro: Registro | null }
+
+/** Tarefas previstas para o dia (feitas e por fazer). Nas férias, nada é previsto. */
+export function doDia(tarefas: Tarefa[], d: string, regs: Map<string, Registro>, f: Ferias): ItemDoDia[] {
+  if (emFerias(d, f)) return [];
+  return tarefas.filter((t) => previstaEm(t, d)).map((t) => ({ tarefa: t, data: d, registro: regs.get(chave(t.id, d)) ?? null }));
+}
+
+export interface Atrasada { tarefa: Tarefa; datas: string[] }  // datas em aberto, da mais antiga para a mais recente
+
+/** Quanto tempo para trás o app procura atrasos (evita uma lista sem fim de tarefa diária esquecida). */
+export const JANELA_ATRASO = 30;
+
+/**
+ * Ocorrências que já passaram sem ser feitas nem dispensadas, agrupadas por tarefa:
+ * várias atrasadas da mesma tarefa viram um item só, com "concluir todas" ou "dispensar".
+ * Dias de férias não contam como atraso.
+ */
+export function atrasadas(tarefas: Tarefa[], hoje: string, regs: Map<string, Registro>, f: Ferias): Atrasada[] {
+  const lista: Atrasada[] = [];
+  for (const t of tarefas) {
+    const datas: string[] = [];
+    const desde = [t.start_date, somaDias(hoje, -JANELA_ATRASO)].sort()[1];
+    for (let d = desde; d < hoje; d = somaDias(d, 1)) {
+      if (previstaEm(t, d) && !emFerias(d, f) && !regs.has(chave(t.id, d))) datas.push(d);
+    }
+    if (datas.length) lista.push({ tarefa: t, datas });
+  }
+  return lista.sort((a, b) => a.datas[0].localeCompare(b.datas[0]));
+}
+
+/** Concluir no prazo = concluir no próprio dia previsto (ou antes). */
+export const noPrazo = (previsto: string, concluidoEm: string) => concluidoEm <= previsto;
+
+export interface Estatisticas {
+  concluidas: number;
+  noPrazoPct: number;          // 0 a 100
+  maisPopular: { nome: string; vezes: number } | null;
+  porDia: { data: string; total: number }[];
+  porComodo: { comodo: string; total: number }[];
+  porPessoa: { pessoa: string | null; total: number }[];
+}
+
+/** Indicadores de um período [de, ate], só com o que foi concluído. */
+export function estatisticas(tarefas: Tarefa[], regs: Registro[], de: string, ate: string): Estatisticas {
+  const porId = new Map(tarefas.map((t) => [t.id, t]));
+  const feitas = regs.filter((r) => r.status === 'done' && r.due_date >= de && r.due_date <= ate);
+  const conta = <K,>(chaveDe: (r: Registro) => K) => {
+    const m = new Map<K, number>();
+    for (const r of feitas) m.set(chaveDe(r), (m.get(chaveDe(r)) ?? 0) + 1);
+    return m;
+  };
+  const porNome = conta((r) => porId.get(r.task_id)?.name ?? 'Tarefa removida');
+  let maisPopular: Estatisticas['maisPopular'] = null;
+  for (const [nome, vezes] of porNome) if (!maisPopular || vezes > maisPopular.vezes) maisPopular = { nome, vezes };
+
+  const porDiaMap = conta((r) => r.due_date);
+  const porDia: Estatisticas['porDia'] = [];
+  for (let d = de; d <= ate; d = somaDias(d, 1)) porDia.push({ data: d, total: porDiaMap.get(d) ?? 0 });
+
+  const ordena = <T extends { total: number }>(l: T[]) => l.sort((a, b) => b.total - a.total);
+  return {
+    concluidas: feitas.length,
+    noPrazoPct: feitas.length ? Math.round((feitas.filter((r) => r.on_time).length / feitas.length) * 100) : 0,
+    maisPopular,
+    porDia,
+    porComodo: ordena([...conta((r) => porId.get(r.task_id)?.room ?? 'Outros')].map(([comodo, total]) => ({ comodo, total }))),
+    porPessoa: ordena([...conta((r) => r.done_by)].map(([pessoa, total]) => ({ pessoa, total }))),
+  };
+}

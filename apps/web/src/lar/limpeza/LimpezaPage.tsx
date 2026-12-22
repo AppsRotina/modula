@@ -1,0 +1,212 @@
+/**
+ * Área Limpeza: Hoje (dias da semana, tarefas do dia e atrasadas), Biblioteca e Estatísticas.
+ */
+import { useMemo, useState } from 'react';
+import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useOrg } from '../../org/OrgProvider';
+import { Botao, Estado } from '../../lib/ui';
+import { COMODOS, corComodo, nomeComodo } from './catalogo';
+import { iniciais, useLimpeza } from './dados';
+import { atrasadas, diaDaSemana, doDia, emFerias, hojeLocal, indexar, inicioDaSemana, somaDias, type Tarefa } from './regras';
+import { novaTarefa, TarefaForm, type Rascunho } from './TarefaForm';
+import { Biblioteca } from './Biblioteca';
+import { Estatisticas } from './Estatisticas';
+import './limpeza.css';
+
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const SEMANA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+export const dataBR = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+
+export type Limpeza = ReturnType<typeof useLimpeza>;
+
+export default function LimpezaPage() {
+  const l = useLimpeza();
+  const [editando, setEditando] = useState<Rascunho | null>(null);
+  return (
+    <div className="lar-pagina lar-limpeza">
+      <nav className="lar-seg" aria-label="Limpeza">
+        <NavLink end to="/limpeza">Hoje</NavLink>
+        <NavLink to="/limpeza/biblioteca">Biblioteca</NavLink>
+        <NavLink to="/limpeza/estatisticas">Estatísticas</NavLink>
+      </nav>
+      {l.erro && <p className="estado estado--erro" role="alert">{l.erro}</p>}
+      <Routes>
+        <Route index element={<Hoje l={l} editar={setEditando} />} />
+        <Route path="biblioteca" element={<Biblioteca l={l} editar={setEditando} />} />
+        <Route path="estatisticas" element={<Estatisticas l={l} />} />
+      </Routes>
+      {editando && (
+        <TarefaForm inicial={editando} membros={l.membros} onFechar={() => setEditando(null)}
+          onSalvar={l.salvarTarefa}
+          onRemover={editando.id ? () => l.removerTarefa(editando.id!) : undefined} />
+      )}
+    </div>
+  );
+}
+
+function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
+  const org = useOrg();
+  const navigate = useNavigate();
+  const hoje = hojeLocal();
+  const [dia, setDia] = useState(hoje);
+  const [filtroAberto, setFiltroAberto] = useState(false);
+  const [comodos, setComodos] = useState<string[]>([]);
+  const [busca, setBusca] = useState('');
+  const ferias = { inicio: org.active?.vacation_start ?? null, fim: org.active?.vacation_end ?? null };
+
+  const visiveis = useMemo(() => l.tarefas.filter((t) =>
+    (!comodos.length || comodos.includes(t.room)) && (!busca.trim() || t.name.toLowerCase().includes(busca.trim().toLowerCase()))),
+  [l.tarefas, comodos, busca]);
+  const regs = useMemo(() => indexar(l.registros), [l.registros]);
+  const itens = doDia(visiveis, dia, regs, ferias);
+  const pendentes = itens.filter((i) => !i.registro);
+  const feitas = itens.filter((i) => i.registro);
+  const atrasos = dia === hoje ? atrasadas(visiveis, hoje, regs, ferias) : [];
+  const semana = Array.from({ length: 7 }, (_, i) => somaDias(inicioDaSemana(dia), i));
+  const nomeDe = (id: string | null) => l.membros.find((m) => m.user_id === id)?.display_name ?? '';
+
+  if (l.carregando) return <Estado kind="carregando">Carregando as tarefas...</Estado>;
+
+  return (
+    <>
+      <div className="lar-cal">
+        <div className="lar-cal__topo">
+          <button type="button" className="lar-icone-btn" aria-label="Semana anterior" onClick={() => setDia(somaDias(dia, -7))}><ChevronLeft size={22} aria-hidden /></button>
+          <strong>{MESES[+dia.slice(5, 7) - 1]} de {dia.slice(0, 4)}</strong>
+          <button type="button" className="lar-icone-btn" aria-label="Próxima semana" onClick={() => setDia(somaDias(dia, 7))}><ChevronRight size={22} aria-hidden /></button>
+        </div>
+        <div className="lar-cal__dias" role="group" aria-label="Dias da semana">
+          {semana.map((d) => (
+            <button key={d} type="button" className={`lar-dia${d === dia ? ' lar-dia--sel' : ''}${d === hoje ? ' lar-dia--hoje' : ''}`}
+              aria-pressed={d === dia} aria-label={`${SEMANA[diaDaSemana(d)]} ${+d.slice(8, 10)}${d === hoje ? ', hoje' : ''}`} onClick={() => setDia(d)}>
+              <span>{SEMANA[diaDaSemana(d)]}</span><b>{+d.slice(8, 10)}</b>
+            </button>
+          ))}
+        </div>
+        <div className="lar-cal__acoes">
+          {dia !== hoje && <button type="button" className="lar-link" onClick={() => setDia(hoje)}>Voltar para hoje</button>}
+          <button type="button" className={`lar-filtro-btn${comodos.length || busca ? ' lar-filtro-btn--on' : ''}`} onClick={() => setFiltroAberto(true)}>
+            <SlidersHorizontal size={18} aria-hidden /> Filtrar{comodos.length ? ` (${comodos.length})` : ''}
+          </button>
+        </div>
+      </div>
+
+      {emFerias(dia, ferias) && (
+        <div className="lar-aviso"><Palmtree size={22} aria-hidden /> Modo férias até {dataBR(ferias.fim!)}. Nenhuma tarefa conta como atraso.</div>
+      )}
+
+      {!l.tarefas.length ? (
+        <div className="lar-vazio">
+          <h2>Sua rotina de limpeza está vazia</h2>
+          <p>Escolha na Biblioteca as tarefas que fazem sentido para a sua casa.</p>
+          <Botao variant="principal" onClick={() => navigate('/limpeza/biblioteca')}>Abrir a Biblioteca</Botao>
+        </div>
+      ) : (
+        <>
+          <h2 className="lar-secao">{pendentes.length === 1 ? '1 tarefa ativa' : `${pendentes.length} tarefas ativas`}</h2>
+          {pendentes.length ? (
+            <ul className="lar-cartoes">
+              {pendentes.map((i) => (
+                <CartaoTarefa key={i.tarefa.id} t={i.tarefa} responsavel={nomeDe(i.tarefa.assignee)} onAbrir={() => editar(i.tarefa)}
+                  podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')} />
+              ))}
+            </ul>
+          ) : <p className="lar-apoio">{dia > hoje ? 'Nada previsto para este dia.' : 'Tudo feito por aqui.'}</p>}
+
+          {atrasos.length > 0 && (
+            <>
+              <h2 className="lar-secao lar-secao--atraso">{atrasos.length === 1 ? '1 tarefa atrasada' : `${atrasos.length} tarefas atrasadas`}</h2>
+              <ul className="lar-cartoes">
+                {atrasos.map((a) => (
+                  <li key={a.tarefa.id} className="lar-cartao" style={{ ['--comodo' as string]: corComodo(a.tarefa.room) }}>
+                    <button type="button" className="lar-cartao__corpo" onClick={() => editar(a.tarefa)}>
+                      <span className="lar-cartao__nome">{a.tarefa.name}</span>
+                      <span className="lar-cartao__info">
+                        <span className="lar-tag">{nomeComodo(a.tarefa.room)}</span>
+                        <span className="lar-atraso"><AlertCircle size={16} aria-hidden />
+                          {a.datas.length === 1 ? `Atrasada desde ${dataBR(a.datas[0])}` : `${a.datas.length} vezes, desde ${dataBR(a.datas[0])}`}</span>
+                      </span>
+                    </button>
+                    <div className="lar-cartao__acoes">
+                      <button type="button" className="lar-mini" onClick={() => l.registrar(a.tarefa.id, a.datas, 'done')}>{a.datas.length > 1 ? 'Concluir todas' : 'Concluir'}</button>
+                      <button type="button" className="lar-mini lar-mini--quieto" onClick={() => l.registrar(a.tarefa.id, a.datas, 'skipped')}>Dispensar</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {feitas.length > 0 && (
+            <>
+              <h2 className="lar-secao">{feitas.length === 1 ? '1 feita' : `${feitas.length} feitas`}</h2>
+              <ul className="lar-cartoes">
+                {feitas.map((i) => (
+                  <li key={i.tarefa.id} className="lar-cartao lar-cartao--feita">
+                    <div className="lar-cartao__corpo">
+                      <span className="lar-cartao__nome">{i.tarefa.name}</span>
+                      <span className="lar-cartao__info">
+                        <span className="lar-tag">{nomeComodo(i.tarefa.room)}</span>
+                        {i.registro!.status === 'skipped' ? 'Dispensada' : `Feita${nomeDe(i.registro!.done_by) ? ` por ${nomeDe(i.registro!.done_by)}` : ''}`}
+                      </span>
+                    </div>
+                    <button type="button" className="lar-check lar-check--on" aria-label={`Desmarcar ${i.tarefa.name}`} onClick={() => l.desfazer(i.tarefa.id, dia)}>
+                      <Check size={20} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+
+      <button type="button" className="lar-fab" aria-label="Nova tarefa" onClick={() => editar(novaTarefa({ start_date: dia < hoje ? hoje : dia }))}><Plus size={28} aria-hidden /></button>
+
+      {filtroAberto && (
+        <div className="lar-sheet__fundo" onClick={() => setFiltroAberto(false)}>
+          <div className="lar-sheet" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo" onClick={(e) => e.stopPropagation()}>
+            <div className="lar-sheet__topo">
+              <h2 id="filtro-titulo">Filtro</h2>
+              <button type="button" className="lar-icone-btn" aria-label="Fechar" onClick={() => setFiltroAberto(false)}><X size={22} aria-hidden /></button>
+            </div>
+            <div className="lar-sheet__corpo">
+              <label className="lar-busca"><Search size={18} aria-hidden />
+                <input type="search" placeholder="Buscar tarefa" aria-label="Buscar tarefa" value={busca} onChange={(e) => setBusca(e.target.value)} />
+              </label>
+              <p className="lar-rotulo">Cômodos</p>
+              <div className="lar-chips">
+                {COMODOS.map((c) => {
+                  const on = comodos.includes(c.key);
+                  return <button key={c.key} type="button" className={`lar-chip${on ? ' lar-chip--on' : ''}`} aria-pressed={on}
+                    onClick={() => setComodos(on ? comodos.filter((x) => x !== c.key) : [...comodos, c.key])}>{c.nome}</button>;
+                })}
+              </div>
+              <Botao variant="principal" onClick={() => setFiltroAberto(false)}>Aplicar</Botao>
+              {(comodos.length > 0 || busca) && <Botao onClick={() => { setComodos([]); setBusca(''); }}>Limpar filtro</Botao>}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CartaoTarefa({ t, responsavel, onAbrir, onConcluir, podeConcluir }: {
+  t: Tarefa; responsavel: string; onAbrir: () => void; onConcluir: () => void; podeConcluir: boolean;
+}) {
+  return (
+    <li className="lar-cartao" style={{ ['--comodo' as string]: corComodo(t.room) }}>
+      <button type="button" className="lar-cartao__corpo" onClick={onAbrir}>
+        <span className="lar-cartao__nome">{t.name}{responsavel && <span className="lar-avatar" title={responsavel} aria-label={`Responsável: ${responsavel}`}>{iniciais(responsavel)}</span>}</span>
+        <span className="lar-cartao__info">
+          <span className="lar-tag">{nomeComodo(t.room)}</span>
+          {t.reminder_time && <span className="lar-hora"><Bell size={15} aria-hidden />{t.reminder_time}</span>}
+        </span>
+      </button>
+      <button type="button" className="lar-check" aria-label={`Concluir ${t.name}`} disabled={!podeConcluir}
+        title={podeConcluir ? undefined : 'Só dá para concluir quando chegar o dia'} onClick={onConcluir} />
+    </li>
+  );
+}

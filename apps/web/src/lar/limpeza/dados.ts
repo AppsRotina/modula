@@ -1,0 +1,98 @@
+/**
+ * Dados da Limpeza da casa ativa: tarefas, registros e membros.
+ * Quando outra pessoa da casa conclui ou muda algo, a tela atualiza sozinha (Supabase Realtime).
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { useOrg } from '../../org/OrgProvider';
+import { hojeLocal, noPrazo, somaDias, type Registro, type Tarefa } from './regras';
+
+export interface Membro { user_id: string; display_name: string }
+
+/** Quanto do histórico a tela Hoje carrega (atrasos olham 30 dias; o resto serve à faixa de dias). */
+const HISTORICO_DIAS = 70;
+
+export function useLimpeza() {
+  const org = useOrg();
+  const casa = org.activeOrgId;
+  const [tarefas, setTarefas] = useState<Tarefa[]>([]);
+  const [registros, setRegistros] = useState<Registro[]>([]);
+  const [membros, setMembros] = useState<Membro[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  const carregar = useCallback(async () => {
+    if (!casa) return;
+    const desde = somaDias(hojeLocal(), -HISTORICO_DIAS);
+    const [t, r, m] = await Promise.all([
+      supabase.from('cleaning_tasks').select('id, room, name, frequency, weekdays, start_date, reminder_time, assignee, catalog_key').eq('organization_id', casa).order('created_at'),
+      supabase.from('cleaning_occurrences').select('task_id, due_date, status, done_at, done_by, on_time').eq('organization_id', casa).gte('due_date', desde),
+      supabase.rpc('lar_house_members', { _organization_id: casa }),
+    ]);
+    if (t.error || r.error) setErro('Não foi possível carregar as tarefas. Confira a internet e tente de novo.');
+    else setErro('');
+    setTarefas(((t.data ?? []) as Tarefa[]).map((x) => ({ ...x, reminder_time: x.reminder_time?.slice(0, 5) ?? null })));
+    setRegistros((r.data ?? []) as Registro[]);
+    setMembros((m.data ?? []) as Membro[]);
+    setCarregando(false);
+  }, [casa]);
+
+  useEffect(() => {
+    setCarregando(true);
+    carregar();
+    if (!casa) return;
+    const canal = supabase.channel(`limpeza-${casa}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cleaning_tasks', filter: `organization_id=eq.${casa}` }, () => carregar())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cleaning_occurrences', filter: `organization_id=eq.${casa}` }, () => carregar())
+      .subscribe();
+    return () => { supabase.removeChannel(canal); };
+  }, [casa, carregar]);
+
+  /** Conclui (ou dispensa) os dias informados de uma tarefa. */
+  const registrar = useCallback(async (taskId: string, datas: string[], status: 'done' | 'skipped') => {
+    if (!casa || !datas.length) return;
+    const hoje = hojeLocal();
+    const linhas = datas.map((d) => ({ organization_id: casa, task_id: taskId, due_date: d, status, on_time: status === 'done' && noPrazo(d, hoje) }));
+    // mostra na hora; o banco confirma em seguida
+    setRegistros((rs) => [...rs.filter((x) => !(x.task_id === taskId && datas.includes(x.due_date))),
+      ...linhas.map((l) => ({ task_id: taskId, due_date: l.due_date, status, done_at: new Date().toISOString(), done_by: null, on_time: l.on_time }))]);
+    const r = await supabase.from('cleaning_occurrences').upsert(linhas, { onConflict: 'task_id,due_date' });
+    if (r.error) setErro('Não foi possível salvar. Tente de novo.');
+    carregar();
+  }, [casa, carregar]);
+
+  /** Desfaz um registro (desmarcar a tarefa do dia). */
+  const desfazer = useCallback(async (taskId: string, data: string) => {
+    setRegistros((rs) => rs.filter((x) => !(x.task_id === taskId && x.due_date === data)));
+    await supabase.from('cleaning_occurrences').delete().eq('task_id', taskId).eq('due_date', data);
+    carregar();
+  }, [carregar]);
+
+  const salvarTarefa = useCallback(async (t: Omit<Tarefa, 'id'> & { id?: string }) => {
+    if (!casa) return 'Nenhuma casa ativa.';
+    const linha = { ...t, organization_id: casa, reminder_time: t.reminder_time || null, assignee: t.assignee || null };
+    const r = t.id
+      ? await supabase.from('cleaning_tasks').update(linha).eq('id', t.id)
+      : await supabase.from('cleaning_tasks').insert(linha);
+    if (r.error) return 'Não foi possível salvar a tarefa. Tente de novo.';
+    await carregar();
+    return null;
+  }, [casa, carregar]);
+
+  const removerTarefa = useCallback(async (id: string) => {
+    const r = await supabase.from('cleaning_tasks').delete().eq('id', id);
+    await carregar();
+    return r.error ? 'Não foi possível remover. Tente de novo.' : null;
+  }, [carregar]);
+
+  return { casa, tarefas, registros, membros, carregando, erro, registrar, desfazer, salvarTarefa, removerTarefa, recarregar: carregar };
+}
+
+/** Registros de um período qualquer (estatísticas). */
+export async function registrosDoPeriodo(casa: string, de: string, ate: string): Promise<Registro[]> {
+  const r = await supabase.from('cleaning_occurrences').select('task_id, due_date, status, done_at, done_by, on_time')
+    .eq('organization_id', casa).gte('due_date', de).lte('due_date', ate);
+  return (r.data ?? []) as Registro[];
+}
+
+export const iniciais = (nome: string) => nome.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');

@@ -74,7 +74,7 @@ export function useLimpeza() {
     const r = t.id
       ? await supabase.from('cleaning_tasks').update(linha).eq('id', t.id)
       : await supabase.from('cleaning_tasks').insert(linha);
-    if (r.error) return 'Não foi possível salvar a tarefa. Tente de novo.';
+    if (r.error) { console.error('salvar tarefa', r.error); return `Não foi possível salvar a tarefa. Detalhe: ${r.error.message}`; }
     await carregar();
     return null;
   }, [casa, carregar]);

@@ -1,4 +1,4 @@
-// Termos de uso e política de privacidade do Modula.
+// Termos de uso e política de privacidade do Lar.
 // RASCUNHO: o texto precisa de revisão de advogado antes de vender o app.
 import { Link } from 'react-router-dom';
 import { Frame } from './AuthScreens';
@@ -11,9 +11,9 @@ export function TermosPage() {
       <div className="fin-stack">
         <p>Ao criar uma conta, você concorda com as regras abaixo.</p>
         <h2>1. O que o app faz</h2>
-        <p>O Modula ajuda a organizar a sua rotina em módulos, como casa, hábitos e diário. Cada espaço usa os módulos que estiverem liberados no plano.</p>
+        <p>O Lar ajuda a organizar a casa: limpeza, receitas, cardápio e lista de compras. Cada casa usa os módulos que estiverem liberados no plano.</p>
         <h2>2. Sua conta</h2>
-        <p>Você é responsável pelo acesso à sua conta e por quem você convida para o seu espaço. Não compartilhe sua senha.</p>
+        <p>Você é responsável pelo acesso à sua conta e por quem você convida para a sua casa. Não compartilhe sua senha.</p>
         <h2>3. Assinatura</h2>
         <p>Você pode usar o app de graça por 7 dias. Depois disso, o uso depende do plano pago de R$ 29,90 por mês. Sem o plano ativo, você continua vendo os seus dados, mas não registra novas informações.</p>
         <h2>4. Seus dados</h2>

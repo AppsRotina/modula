@@ -25,7 +25,7 @@ export function InvitePage({ onAccepted }: { onAccepted: (orgId: string) => void
     );
   }
   if (!user) {
-    return <AuthScreens initial="cadastrar" note="Você recebeu um convite para um espaço no Modula. Entre ou crie sua conta com o mesmo e-mail do convite, e eu continuo daqui." />;
+    return <AuthScreens initial="cadastrar" note="Você recebeu um convite para uma casa no Lar. Entre ou crie sua conta com o mesmo e-mail do convite, e eu continuo daqui." />;
   }
   const accept = async () => {
     setBusy(true); setError(null);
@@ -36,7 +36,7 @@ export function InvitePage({ onAccepted }: { onAccepted: (orgId: string) => void
     onAccepted(data);
   };
   return (
-    <Frame title="Você foi convidado para um espaço" intro={`Você entrou como ${user.email}. O convite só vale se for para esse e-mail.`}>
+    <Frame title="Você foi convidado para uma casa" intro={`Você entrou como ${user.email}. O convite só vale se for para esse e-mail.`}>
       {error ? <p className="fin-campo__msg fin-campo__msg--erro" role="alert">{error}</p> : null}
       <Botao variant="principal" onClick={accept} disabled={busy}>Aceitar convite e entrar</Botao>
       <Botao onClick={() => { clearPendingInvite(); onAccepted(''); }}>Agora não</Botao>

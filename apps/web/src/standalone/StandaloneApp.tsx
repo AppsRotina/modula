@@ -26,8 +26,10 @@ import { SubscriptionBanner } from './SubscriptionBanner';
 import { AssinaturaPagina } from './AssinaturaPagina';
 import './assinatura.css';
 import { configLooksValid, readInviteToken } from './inviteToken';
+import { AREAS, CardapioPage, ComprasPage, LimpezaPage, ReceitasPage } from './LarAreas';
 
 const PeoplePage = lazy(() => import('./PeoplePage'));
+const PerfilPage = lazy(() => import('./PerfilPage'));
 
 function Splash() {
   return <div className="fin-root"><div className="fin-wrap fin-narrow"><Estado kind="carregando">Carregando...</Estado></div></div>;
@@ -109,34 +111,43 @@ function StandaloneInner() {
   }
 
   const stores = org.memberships.filter((m) => m.type !== 'personal');
-  // sem módulos instalados, a tela inicial é a do plano
-  const first = available[0]?.route ?? '/assinatura';
+  // um módulo pronto ocupa a rota da sua área; as outras áreas mostram o que vem
+  const prontas = new Set(available.map((m) => m.route));
 
   return (
     <div className="fin-root fin-shell">
       <SubscriptionBanner />
       <header className="fin-shellbar">
         {stores.length > 1 ? (
-          <select aria-label="Espaço" value={org.activeOrgId ?? ''} onChange={(e) => org.switchOrg(e.target.value)}>
+          <select aria-label="Casa" value={org.activeOrgId ?? ''} onChange={(e) => org.switchOrg(e.target.value)}>
             {stores.map((m) => <option key={m.organizationId} value={m.organizationId}>{m.name}</option>)}
           </select>
         ) : <strong className="fin-shellbar__name">{org.active?.name}</strong>}
-        <nav className="fin-shellbar__nav" aria-label="Menu">
-          {available.map((m) => <NavLink key={m.id} to={m.route} className="fin-shellbar__link">{m.name}</NavLink>)}
-          <NavLink to="/pessoas" className="fin-shellbar__link">Pessoas</NavLink>
-          <NavLink to="/assinatura" className="fin-shellbar__link">Plano</NavLink>
-          <button type="button" className="fin-shellbar__link" onClick={signOut}>Sair</button>
-        </nav>
       </header>
-      <Suspense fallback={<Splash />}>
-        <Routes>
-          {available.map((m) => { const Page = pageFor(m); return <Route key={m.id} path={`${m.route}/*`} element={<Page />} />; })}
-          <Route path="/pessoas" element={<PeoplePage />} />
-          <Route path="/assinatura" element={<AssinaturaPagina />} />
-          <Route path="/convite" element={<Navigate to="/" replace />} />
-          <Route path="*" element={<Navigate to={first} replace />} />
-        </Routes>
-      </Suspense>
+      <main className="lar-main">
+        <Suspense fallback={<Splash />}>
+          <Routes>
+            {available.map((m) => { const Page = pageFor(m); return <Route key={m.id} path={`${m.route}/*`} element={<Page />} />; })}
+            {!prontas.has('/limpeza') && <Route path="/limpeza" element={<LimpezaPage />} />}
+            {!prontas.has('/receitas') && <Route path="/receitas" element={<ReceitasPage />} />}
+            {!prontas.has('/cardapio') && <Route path="/cardapio" element={<CardapioPage />} />}
+            {!prontas.has('/compras') && <Route path="/compras" element={<ComprasPage />} />}
+            <Route path="/perfil" element={<PerfilPage />} />
+            <Route path="/pessoas" element={<PeoplePage />} />
+            <Route path="/assinatura" element={<AssinaturaPagina />} />
+            <Route path="/convite" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/limpeza" replace />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <nav className="lar-tabbar" aria-label="Áreas do app">
+        {AREAS.map((a) => (
+          <NavLink key={a.route} to={a.route} className="lar-tab">
+            <span className="lar-tab__icone"><a.icon size={24} aria-hidden /></span>
+            {a.label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

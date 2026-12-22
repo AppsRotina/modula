@@ -1,5 +1,5 @@
 // Exportação dos dados da própria pessoa (LGPD). Gera um arquivo JSON com a conta e os
-// espaços a que ela tem acesso. Só leitura: nada é alterado no banco.
+// casas a que ela tem acesso. Só leitura: nada é alterado no banco.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Frame } from './AuthScreens';
@@ -109,7 +109,7 @@ export function MeusDadosPage() {
   return (
     <Frame title="Meus dados" intro="Baixe uma cópia de tudo o que você registrou no app, em um arquivo.">
       <div className="fin-stack">
-        <p>O arquivo traz a sua conta e os espaços a que você tem acesso, com tudo o que foi registrado neles.</p>
+        <p>O arquivo traz a sua conta e as casas a que você tem acesso, com tudo o que foi registrado neles.</p>
         <Botao variant="principal" onClick={exportar} disabled={busy}>
           {busy ? 'Gerando o arquivo...' : 'Baixar meus dados'}
         </Botao>
@@ -123,7 +123,7 @@ export function MeusDadosPage() {
           </>
         ) : confirmarExclusao ? (
           <>
-            <p>Ao excluir, sua conta sai de todos os espaços. Se o espaço tiver outra pessoa, ela continua usando normalmente, e o que você registrou continua no espaço. Se você for a única pessoa, o espaço sai do app. Você tem 7 dias para cancelar.</p>
+            <p>Ao excluir, sua conta sai de todas as casas. Se a casa tiver outra pessoa, ela continua usando normalmente, e o que você registrou continua na casa. Se você for a única pessoa, a casa sai do app. Você tem 7 dias para cancelar.</p>
             <Botao variant="principal" onClick={pedirExclusao}>Sim, pedir a exclusão</Botao>
             <Botao onClick={() => setConfirmarExclusao(false)}>Não, voltar</Botao>
           </>

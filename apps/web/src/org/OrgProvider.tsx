@@ -20,6 +20,8 @@ export interface Membership {
   subscription_status?: string | null;
   next_billing_date?: string | null;
   payment_method?: string | null;
+  vacation_start?: string | null;
+  vacation_end?: string | null;
 }
 
 const STORAGE_KEY = 'modula.org';
@@ -88,7 +90,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     loadedFor.current = user.id;
     supabase
       .from('organization_members')
-      .select('organization_id, organizations(name, type, deleted_at, plan_type, trial_started_at, trial_ends_at, subscription_status, next_billing_date, payment_method), roles(key, name)')
+      .select('organization_id, organizations(name, type, deleted_at, plan_type, trial_started_at, trial_ends_at, subscription_status, next_billing_date, payment_method, vacation_start, vacation_end), roles(key, name)')
       .eq('user_id', user.id)
       .then(({ data }) => {
         if (cancelled) return;
@@ -106,6 +108,8 @@ export function OrgProvider({ children }: { children: ReactNode }) {
             subscription_status: r.organizations.subscription_status ?? null,
             next_billing_date: r.organizations.next_billing_date ?? null,
             payment_method: r.organizations.payment_method ?? null,
+            vacation_start: r.organizations.vacation_start ?? null,
+            vacation_end: r.organizations.vacation_end ?? null,
           }));
         setMemberships(list);
         // a escolha forçada (loja recém-criada ou convite aceito) vence a atual; sem escolha, prefere a loja ao espaço pessoal

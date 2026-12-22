@@ -8,7 +8,7 @@ export function Frame({ title, intro, children }: { title: string; intro?: strin
   return (
     <div className="fin-root">
       <div className="fin-wrap fin-narrow">
-        <p className="fin-brand">Modula</p>
+        <p className="fin-brand">Lar</p>
         <Card>
           <h1>{title}</h1>
           {intro ? <p className="fin-muted">{intro}</p> : null}
@@ -45,7 +45,7 @@ function SignIn({ onView, note }: { onView: (v: AuthView) => void; note?: string
     if (err) setError(authErrorMessage(err));
   };
   return (
-    <Frame title="Entrar no Modula" intro={note}>
+    <Frame title="Entrar no Lar" intro={note}>
       <form className="fin-stack" onSubmit={submit} noValidate>
         <Campo label="E-mail">{(p) => <input {...p} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>
         <Campo label="Senha">{(p) => <input {...p} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Campo>
@@ -93,7 +93,7 @@ function SignUp({ onView, note }: { onView: (v: AuthView) => void; note?: string
     );
   }
   return (
-    <Frame title="Criar sua conta" intro={note ?? 'É rápido. Depois você dá um nome ao seu espaço e convida quem for usar com você.'}>
+    <Frame title="Criar sua conta" intro={note ?? 'É rápido. Depois você dá um nome à sua casa e convida quem for usar com você.'}>
       <form className="fin-stack" onSubmit={submit} noValidate>
         <Campo label="Seu nome" error={errors.name}>{(p) => <input {...p} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}</Campo>
         <Campo label="E-mail" error={errors.email}>{(p) => <input {...p} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>

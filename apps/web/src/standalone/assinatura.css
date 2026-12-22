@@ -1,6 +1,6 @@
 /* Subscription Banner */
 .subscription-banner {
-  background: linear-gradient(135deg, #196969 0%, #0f3f3f 100%);
+  background: linear-gradient(135deg, #380764 0%, #240045 100%);
   color: white;
   padding: 16px 20px;
   border-radius: 8px;
@@ -23,7 +23,7 @@
 
 .subscription-banner a {
   background-color: white;
-  color: #196969;
+  color: #c70b76;
   padding: 10px 20px;
   border-radius: 6px;
   text-decoration: none;
@@ -65,7 +65,7 @@
 /* Plano Card */
 .plano {
   background: #f9f9f9;
-  border: 2px solid #196969;
+  border: 2px solid #c70b76;
   border-radius: 12px;
   padding: 30px;
   margin: 30px 0;
@@ -75,13 +75,13 @@
 .plano h2 {
   font-size: 24px;
   margin-bottom: 10px;
-  color: #196969;
+  color: #c70b76;
 }
 
 .plano .preco {
   font-size: 36px;
   font-weight: 700;
-  color: #196969;
+  color: #c70b76;
   margin: 10px 0 20px;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .btn-primary {
-  background-color: #196969;
+  background-color: #c70b76;
   color: white;
   border: none;
   border-radius: 8px;
@@ -131,7 +131,7 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0f3f3f;
+  background-color: #a00960;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(25, 105, 105, 0.3);
 }

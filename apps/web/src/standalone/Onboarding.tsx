@@ -4,7 +4,7 @@ import { Botao, Campo } from '../lib/ui';
 import { Frame } from './AuthScreens';
 import { storeSlug } from './inviteToken';
 
-/** Primeiro acesso: cria o espaço (organização de equipe). Os módulos são ligados depois, por espaço. */
+/** Primeiro acesso: cria a casa (organização de equipe). Os módulos são ligados depois, por espaço. */
 export function Onboarding({ onDone }: { onDone: (orgId: string) => void }) {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -17,14 +17,14 @@ export function Onboarding({ onDone }: { onDone: (orgId: string) => void }) {
     const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, 6);
     const created = await supabase.rpc('create_organization', { _name: n, _slug: storeSlug(n, suffix), _type: 'team' });
     setBusy(false);
-    if (created.error || typeof created.data !== 'string') return setError('Não consegui criar o espaço agora. Tente de novo em instantes.');
+    if (created.error || typeof created.data !== 'string') return setError('Não consegui criar a casa agora. Tente de novo em instantes.');
     onDone(created.data);
   };
   return (
-    <Frame title="Como se chama o seu espaço?" intro="Pode ser o seu nome, o nome da sua casa ou da sua família. Você muda depois.">
+    <Frame title="Como se chama a sua casa?" intro="Pode ser o sobrenome da família ou um apelido, como Casa da Praia. Você muda depois.">
       <form className="fin-stack" onSubmit={submit} noValidate>
-        <Campo label="Nome do espaço" error={error ?? undefined}>{(p) => <input {...p} maxLength={60} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} />}</Campo>
-        <Botao variant="principal" type="submit" disabled={busy}>Criar meu espaço e começar</Botao>
+        <Campo label="Nome da casa" error={error ?? undefined}>{(p) => <input {...p} maxLength={60} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} />}</Campo>
+        <Botao variant="principal" type="submit" disabled={busy}>Criar minha casa e começar</Botao>
       </form>
     </Frame>
   );

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Flame } from 'lucide-react';
+import { CheckCircle2, Clock, Flame, Timer } from 'lucide-react';
 import { Campo, Estado } from '../../lib/ui';
 import { corComodo, nomeComodo } from './catalogo';
 import { registrosDoPeriodo } from './dados';
-import { estatisticas, hojeLocal, inicioDaSemana, somaDias, type Registro } from './regras';
+import { duracao, estatisticas, hojeLocal, inicioDaSemana, somaDias, type Registro } from './regras';
 import { dataBR, type Limpeza } from './LimpezaPage';
 
 type Aba = 'semana' | 'mes' | 'periodo';
@@ -53,6 +53,8 @@ export function Estatisticas({ l }: { l: Limpeza }) {
           <div className="lar-indicadores">
             <div className="lar-ind"><CheckCircle2 size={28} aria-hidden /><b>{e.concluidas}</b><span>Tarefas concluídas</span></div>
             <div className="lar-ind"><Clock size={28} aria-hidden /><b>{e.noPrazoPct}%</b><span>Feitas no prazo</span></div>
+            <div className="lar-ind"><Timer size={28} aria-hidden /><b>{e.tempoTotal ? duracao(e.tempoTotal) : '—'}</b><span>Tempo total</span></div>
+            <div className="lar-ind"><Timer size={28} aria-hidden /><b>{e.tempoMedio ? duracao(e.tempoMedio) : '—'}</b><span>Média por tarefa</span></div>
             <div className="lar-ind lar-ind--largo"><Flame size={28} aria-hidden /><b>{e.maisPopular ? e.maisPopular.nome : '—'}</b>
               <span>Tarefa mais popular{e.maisPopular ? ` (${e.maisPopular.vezes}x)` : ''}</span></div>
           </div>
@@ -83,6 +85,19 @@ export function Estatisticas({ l }: { l: Limpeza }) {
                   </div>
                 ))}
               </section>
+              {e.porTarefaTempo.length > 0 && (
+                <section className="lar-grafico" aria-labelledby="g-tempo">
+                  <h2 id="g-tempo">Tempo médio por tarefa</h2>
+                  {e.porTarefaTempo.map((x) => (
+                    <div key={x.nome} className="lar-hbar">
+                      <span>{x.nome}</span>
+                      <span className="lar-hbar__trilho"><span style={{ width: `${(x.medio / e.porTarefaTempo[0].medio) * 100}%` }} /></span>
+                      <b className="lar-hbar__tempo">{duracao(x.medio)}</b>
+                    </div>
+                  ))}
+                  <p className="lar-dica">Conta só as tarefas feitas com Iniciar e Concluir.</p>
+                </section>
+              )}
               {l.membros.length > 1 && (
                 <section className="lar-grafico" aria-labelledby="g-pessoa">
                   <h2 id="g-pessoa">Por pessoa</h2>

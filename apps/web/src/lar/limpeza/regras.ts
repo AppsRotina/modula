@@ -22,7 +22,9 @@ export interface Tarefa {
 export interface Registro {
   task_id: string;
   due_date: string;
-  status: 'done' | 'skipped';
+  status: 'doing' | 'done' | 'skipped';   // doing = cronômetro correndo
+  started_at?: string | null;
+  duration_seconds?: number | null;
   done_at: string;
   done_by: string | null;
   on_time: boolean;
@@ -106,7 +108,7 @@ export function atrasadas(tarefas: Tarefa[], hoje: string, regs: Map<string, Reg
     const datas: string[] = [];
     const desde = [t.start_date, somaDias(hoje, -JANELA_ATRASO)].sort()[1];
     for (let d = desde; d < hoje; d = somaDias(d, 1)) {
-      if (previstaEm(t, d) && !emFerias(d, f) && !regs.has(chave(t.id, d))) datas.push(d);
+      if (previstaEm(t, d) && !emFerias(d, f) && !fechado(regs.get(chave(t.id, d)))) datas.push(d);
     }
     if (datas.length) lista.push({ tarefa: t, datas });
   }
@@ -123,6 +125,9 @@ export interface Estatisticas {
   porDia: { data: string; total: number }[];
   porComodo: { comodo: string; total: number }[];
   porPessoa: { pessoa: string | null; total: number }[];
+  tempoTotal: number;          // segundos, só das concluídas com cronômetro
+  tempoMedio: number;          // segundos por tarefa cronometrada
+  porTarefaTempo: { nome: string; medio: number; vezes: number }[];
 }
 
 /** Indicadores de um período [de, ate], só com o que foi concluído. */
@@ -150,5 +155,43 @@ export function estatisticas(tarefas: Tarefa[], regs: Registro[], de: string, at
     porDia,
     porComodo: ordena([...conta((r) => porId.get(r.task_id)?.room ?? 'Outros')].map(([comodo, total]) => ({ comodo, total }))),
     porPessoa: ordena([...conta((r) => r.done_by)].map(([pessoa, total]) => ({ pessoa, total }))),
+    ...tempos(feitas, porId),
+  };
+}
+
+/** Registro que encerra o dia da tarefa (feita ou dispensada). Cronômetro correndo ainda não encerra. */
+export const fechado = (r: Registro | undefined | null) => !!r && r.status !== 'doing';
+
+/** Segundos entre o início e agora (ou o fim), nunca negativo. */
+export const segundosDesde = (inicio: string, fim: Date = new Date()) => Math.max(0, Math.round((fim.getTime() - Date.parse(inicio)) / 1000));
+
+/** 75 → "1:15"; 3725 → "1:02:05" */
+export function relogio(s: number): string {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), seg = s % 60;
+  const dd = (n: number) => String(n).padStart(2, '0');
+  return h ? `${h}:${dd(m)}:${dd(seg)}` : `${m}:${dd(seg)}`;
+}
+
+/** 90 → "2 min"; 3900 → "1 h 5 min"; menos de 1 minuto → "menos de 1 min" */
+export function duracao(s: number): string {
+  if (s < 60) return 'menos de 1 min';
+  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+function tempos(feitas: Registro[], porId: Map<string, Tarefa>) {
+  const cronometradas = feitas.filter((r) => typeof r.duration_seconds === 'number');
+  const tempoTotal = cronometradas.reduce((s, r) => s + (r.duration_seconds ?? 0), 0);
+  const grupos = new Map<string, number[]>();
+  for (const r of cronometradas) {
+    const nome = porId.get(r.task_id)?.name ?? 'Tarefa removida';
+    grupos.set(nome, [...(grupos.get(nome) ?? []), r.duration_seconds!]);
+  }
+  return {
+    tempoTotal,
+    tempoMedio: cronometradas.length ? Math.round(tempoTotal / cronometradas.length) : 0,
+    porTarefaTempo: [...grupos].map(([nome, l]) => ({ nome, vezes: l.length, medio: Math.round(l.reduce((a, b) => a + b, 0) / l.length) }))
+      .sort((a, b) => b.medio - a.medio),
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atrasadas, doDia, estatisticas, indexar, noPrazo, previstaEm, type Registro, type Tarefa } from './regras';
+import { atrasadas, doDia, duracao, estatisticas, indexar, noPrazo, previstaEm, relogio, segundosDesde, type Registro, type Tarefa } from './regras';
 
 const t = (p: Partial<Tarefa>): Tarefa => ({
   id: 'a', room: 'cozinha', name: 'Limpar fogão', frequency: 'daily', weekdays: [],
@@ -103,5 +103,35 @@ describe('noPrazo e estatísticas', () => {
   it('sem dados, zero e sem mais popular', () => {
     const e = estatisticas([], [], '2026-12-07', '2026-12-13');
     expect(e).toMatchObject({ concluidas: 0, noPrazoPct: 0, maisPopular: null });
+  });
+});
+
+describe('controle de tempo', () => {
+  it('cronômetro correndo num dia passado continua atrasado', () => {
+    const regs = indexar([reg({ due_date: '2026-12-04', status: 'doing', started_at: '2026-12-04T10:00:00Z' })]);
+    expect(atrasadas([t({ start_date: '2026-12-04' })], '2026-12-05', regs, semFerias)[0].datas).toEqual(['2026-12-04']);
+  });
+  it('relógio e duração em texto', () => {
+    expect(relogio(75)).toBe('1:15');
+    expect(relogio(3725)).toBe('1:02:05');
+    expect(duracao(30)).toBe('menos de 1 min');
+    expect(duracao(90)).toBe('2 min');
+    expect(duracao(3900)).toBe('1 h 5 min');
+    expect(duracao(7200)).toBe('2 h');
+  });
+  it('segundos desde o início, nunca negativo', () => {
+    expect(segundosDesde('2026-12-10T10:00:00Z', new Date('2026-12-10T10:15:30Z'))).toBe(930);
+    expect(segundosDesde('2026-12-10T10:00:00Z', new Date('2026-12-10T09:00:00Z'))).toBe(0);
+  });
+  it('estatística soma só as concluídas cronometradas', () => {
+    const regs = [
+      reg({ due_date: '2026-12-07', duration_seconds: 600 }), reg({ due_date: '2026-12-08', duration_seconds: 1200 }),
+      reg({ due_date: '2026-12-09' }), reg({ due_date: '2026-12-10', status: 'doing', duration_seconds: null }),
+    ];
+    const e = estatisticas([t({})], regs, '2026-12-07', '2026-12-13');
+    expect(e.concluidas).toBe(3);
+    expect(e.tempoTotal).toBe(1800);
+    expect(e.tempoMedio).toBe(900);
+    expect(e.porTarefaTempo).toEqual([{ nome: 'Limpar fogão', vezes: 2, medio: 900 }]);
   });
 });

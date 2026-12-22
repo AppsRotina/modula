@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useOrg } from '../../org/OrgProvider';
-import { hojeLocal, noPrazo, somaDias, type Registro, type Tarefa } from './regras';
+import { hojeLocal, noPrazo, segundosDesde, somaDias, type Registro, type Tarefa } from './regras';
 
 export interface Membro { user_id: string; display_name: string }
 
@@ -26,7 +26,7 @@ export function useLimpeza() {
     const desde = somaDias(hojeLocal(), -HISTORICO_DIAS);
     const [t, r, m] = await Promise.all([
       supabase.from('cleaning_tasks').select('id, room, name, frequency, weekdays, start_date, reminder_time, assignee, catalog_key').eq('organization_id', casa).order('created_at'),
-      supabase.from('cleaning_occurrences').select('task_id, due_date, status, done_at, done_by, on_time').eq('organization_id', casa).gte('due_date', desde),
+      supabase.from('cleaning_occurrences').select('task_id, due_date, status, done_at, done_by, on_time, started_at, duration_seconds').eq('organization_id', casa).gte('due_date', desde),
       supabase.rpc('lar_house_members', { _organization_id: casa }),
     ]);
     if (t.error || r.error) setErro('Não foi possível carregar as tarefas. Confira a internet e tente de novo.');
@@ -52,12 +52,34 @@ export function useLimpeza() {
   const registrar = useCallback(async (taskId: string, datas: string[], status: 'done' | 'skipped') => {
     if (!casa || !datas.length) return;
     const hoje = hojeLocal();
-    const linhas = datas.map((d) => ({ organization_id: casa, task_id: taskId, due_date: d, status, on_time: status === 'done' && noPrazo(d, hoje) }));
+    const agora = new Date();
+    // se o cronômetro estava correndo, o fim é agora e a duração fica guardada
+    const linhas = datas.map((d) => {
+      const rodando = registros.find((x) => x.task_id === taskId && x.due_date === d && x.status === 'doing' && x.started_at);
+      return {
+        organization_id: casa, task_id: taskId, due_date: d, status, on_time: status === 'done' && noPrazo(d, hoje),
+        done_at: agora.toISOString(), started_at: rodando?.started_at ?? null,
+        duration_seconds: status === 'done' && rodando ? segundosDesde(rodando.started_at!, agora) : null,
+      };
+    });
     // mostra na hora; o banco confirma em seguida
     setRegistros((rs) => [...rs.filter((x) => !(x.task_id === taskId && datas.includes(x.due_date))),
-      ...linhas.map((l) => ({ task_id: taskId, due_date: l.due_date, status, done_at: new Date().toISOString(), done_by: null, on_time: l.on_time }))]);
+      ...linhas.map((l) => ({ task_id: taskId, due_date: l.due_date, status, done_at: l.done_at, done_by: null, on_time: l.on_time, started_at: l.started_at, duration_seconds: l.duration_seconds }))]);
     const r = await supabase.from('cleaning_occurrences').upsert(linhas, { onConflict: 'task_id,due_date' });
     if (r.error) setErro('Não foi possível salvar. Tente de novo.');
+    carregar();
+  }, [casa, carregar, registros]);
+
+  /** Iniciar: o cronômetro começa agora e fica salvo (continua correndo mesmo se fechar o app). */
+  const iniciar = useCallback(async (taskId: string, data: string) => {
+    if (!casa) return;
+    const agora = new Date().toISOString();
+    setRegistros((rs) => [...rs.filter((x) => !(x.task_id === taskId && x.due_date === data)),
+      { task_id: taskId, due_date: data, status: 'doing', done_at: agora, done_by: null, on_time: false, started_at: agora, duration_seconds: null }]);
+    const r = await supabase.from('cleaning_occurrences').upsert(
+      { organization_id: casa, task_id: taskId, due_date: data, status: 'doing', started_at: agora, done_at: agora, on_time: false, duration_seconds: null },
+      { onConflict: 'task_id,due_date' });
+    if (r.error) setErro(`Não foi possível iniciar. Detalhe: ${r.error.message}`);
     carregar();
   }, [casa, carregar]);
 
@@ -85,12 +107,12 @@ export function useLimpeza() {
     return r.error ? 'Não foi possível remover. Tente de novo.' : null;
   }, [carregar]);
 
-  return { casa, tarefas, registros, membros, carregando, erro, registrar, desfazer, salvarTarefa, removerTarefa, recarregar: carregar };
+  return { casa, tarefas, registros, membros, carregando, erro, registrar, iniciar, desfazer, salvarTarefa, removerTarefa, recarregar: carregar };
 }
 
 /** Registros de um período qualquer (estatísticas). */
 export async function registrosDoPeriodo(casa: string, de: string, ate: string): Promise<Registro[]> {
-  const r = await supabase.from('cleaning_occurrences').select('task_id, due_date, status, done_at, done_by, on_time')
+  const r = await supabase.from('cleaning_occurrences').select('task_id, due_date, status, done_at, done_by, on_time, started_at, duration_seconds')
     .eq('organization_id', casa).gte('due_date', de).lte('due_date', ate);
   return (r.data ?? []) as Registro[];
 }

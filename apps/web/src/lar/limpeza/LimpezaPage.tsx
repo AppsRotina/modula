@@ -1,14 +1,14 @@
 /**
  * Área Limpeza: Hoje (dias da semana, tarefas do dia e atrasadas), Biblioteca e Estatísticas.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Play, Plus, Square, Timer, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
 import { COMODOS, corComodo, nomeComodo } from './catalogo';
 import { iniciais, useLimpeza } from './dados';
-import { atrasadas, diaDaSemana, doDia, emFerias, hojeLocal, indexar, inicioDaSemana, somaDias, type Tarefa } from './regras';
+import { atrasadas, diaDaSemana, doDia, duracao, emFerias, fechado, hojeLocal, indexar, inicioDaSemana, relogio, segundosDesde, somaDias, type Registro, type Tarefa } from './regras';
 import { novaTarefa, TarefaForm, type Rascunho } from './TarefaForm';
 import { Biblioteca } from './Biblioteca';
 import { Estatisticas } from './Estatisticas';
@@ -60,8 +60,8 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
   [l.tarefas, comodos, busca]);
   const regs = useMemo(() => indexar(l.registros), [l.registros]);
   const itens = doDia(visiveis, dia, regs, ferias);
-  const pendentes = itens.filter((i) => !i.registro);
-  const feitas = itens.filter((i) => i.registro);
+  const pendentes = itens.filter((i) => !fechado(i.registro));
+  const feitas = itens.filter((i) => fechado(i.registro));
   const atrasos = dia === hoje ? atrasadas(visiveis, hoje, regs, ferias) : [];
   const semana = Array.from({ length: 7 }, (_, i) => somaDias(inicioDaSemana(dia), i));
   const nomeDe = (id: string | null) => l.membros.find((m) => m.user_id === id)?.display_name ?? '';
@@ -115,7 +115,8 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
             <ul className="lar-cartoes">
               {pendentes.map((i) => (
                 <CartaoTarefa key={i.tarefa.id} t={i.tarefa} responsavel={nomeDe(i.tarefa.assignee)} onAbrir={() => editar(i.tarefa)}
-                  podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')} />
+                  registro={i.registro} podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')}
+                  onIniciar={() => l.iniciar(i.tarefa.id, dia)} onCancelar={() => l.desfazer(i.tarefa.id, dia)} />
               ))}
             </ul>
           ) : (
@@ -161,6 +162,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
                       <span className="lar-cartao__info">
                         <span className="lar-tag">{nomeComodo(i.tarefa.room)}</span>
                         {i.registro!.status === 'skipped' ? 'Dispensada' : `Feita${nomeDe(i.registro!.done_by) ? ` por ${nomeDe(i.registro!.done_by)}` : ''}`}
+                        {typeof i.registro!.duration_seconds === 'number' && <span className="lar-hora"><Timer size={15} aria-hidden />{duracao(i.registro!.duration_seconds)}</span>}
                       </span>
                     </div>
                     <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${i.tarefa.name}`} onClick={() => editar(i.tarefa)}><Pencil size={20} aria-hidden /></button>
@@ -206,21 +208,45 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
   );
 }
 
-function CartaoTarefa({ t, responsavel, onAbrir, onConcluir, podeConcluir }: {
-  t: Tarefa; responsavel: string; onAbrir: () => void; onConcluir: () => void; podeConcluir: boolean;
+/** Tempo correndo, atualizado a cada segundo. Conta a partir do início salvo no banco. */
+function Cronometro({ inicio }: { inicio: string }) {
+  const [, tique] = useState(0);
+  useEffect(() => { const id = setInterval(() => tique((n) => n + 1), 1000); return () => clearInterval(id); }, []);
+  return <span className="lar-cronometro" role="timer" aria-live="off"><Timer size={16} aria-hidden />{relogio(segundosDesde(inicio))}</span>;
+}
+
+function CartaoTarefa({ t, responsavel, registro, onAbrir, onConcluir, onIniciar, onCancelar, podeConcluir }: {
+  t: Tarefa; responsavel: string; registro: Registro | null; onAbrir: () => void; onConcluir: () => void;
+  onIniciar: () => void; onCancelar: () => void; podeConcluir: boolean;
 }) {
+  const rodando = registro?.status === 'doing' && registro.started_at ? registro.started_at : null;
   return (
-    <li className="lar-cartao" style={{ ['--comodo' as string]: corComodo(t.room) }}>
+    <li className={`lar-cartao${rodando ? ' lar-cartao--rodando' : ''}`} style={{ ['--comodo' as string]: corComodo(t.room) }}>
       <button type="button" className="lar-cartao__corpo" onClick={onAbrir}>
         <span className="lar-cartao__nome">{t.name}{responsavel && <span className="lar-avatar" title={responsavel} aria-label={`Responsável: ${responsavel}`}>{iniciais(responsavel)}</span>}</span>
         <span className="lar-cartao__info">
           <span className="lar-tag">{nomeComodo(t.room)}</span>
           {t.reminder_time && <span className="lar-hora"><Bell size={15} aria-hidden />{t.reminder_time}</span>}
+          {rodando && <Cronometro inicio={rodando} />}
         </span>
       </button>
       <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${t.name}`} onClick={onAbrir}><Pencil size={20} aria-hidden /></button>
-      <button type="button" className="lar-check" aria-label={`Concluir ${t.name}`} disabled={!podeConcluir}
-        title={podeConcluir ? undefined : 'Só dá para concluir quando chegar o dia'} onClick={onConcluir} />
+      {!rodando && (
+        <button type="button" className="lar-check" aria-label={`Concluir ${t.name} sem marcar tempo`} disabled={!podeConcluir}
+          title={podeConcluir ? 'Concluir sem marcar tempo' : 'Só dá para concluir quando chegar o dia'} onClick={onConcluir} />
+      )}
+      {podeConcluir && (
+        <div className="lar-cartao__acoes">
+          {rodando ? (
+            <>
+              <button type="button" className="lar-mini lar-mini--quieto" onClick={onCancelar}><X size={16} aria-hidden /> Cancelar</button>
+              <button type="button" className="lar-mini" onClick={onConcluir}><Square size={14} aria-hidden /> Concluir</button>
+            </>
+          ) : (
+            <button type="button" className="lar-mini lar-mini--quieto" onClick={onIniciar}><Play size={16} aria-hidden /> Iniciar</button>
+          )}
+        </div>
+      )}
     </li>
   );
 }

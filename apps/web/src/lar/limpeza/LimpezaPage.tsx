@@ -3,7 +3,7 @@
  */
 import { useMemo, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
 import { COMODOS, corComodo, nomeComodo } from './catalogo';
@@ -96,7 +96,13 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
         <div className="lar-aviso"><Palmtree size={22} aria-hidden /> Modo férias até {dataBR(ferias.fim!)}. Nenhuma tarefa conta como atraso.</div>
       )}
 
-      {!l.tarefas.length ? (
+      {emFerias(dia, ferias) && l.tarefas.length > 0 ? (
+        <div className="lar-vazio">
+          <h2>Casa em férias</h2>
+          <p>As tarefas voltam a aparecer depois de {dataBR(ferias.fim!)}. Para ver a rotina antes disso, desligue o modo férias no Perfil.</p>
+          <Botao onClick={() => navigate('/perfil')}>Ir para o Perfil</Botao>
+        </div>
+      ) : !l.tarefas.length ? (
         <div className="lar-vazio">
           <h2>Sua rotina de limpeza está vazia</h2>
           <p>Escolha na Biblioteca as tarefas que fazem sentido para a sua casa.</p>
@@ -112,7 +118,12 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
                   podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')} />
               ))}
             </ul>
-          ) : <p className="lar-apoio">{dia > hoje ? 'Nada previsto para este dia.' : 'Tudo feito por aqui.'}</p>}
+          ) : (
+            <div className="lar-vazio lar-vazio--leve">
+              <p>{dia > hoje ? 'Nada previsto para este dia.' : feitas.length ? 'Tudo feito por hoje. Bom trabalho!' : 'Nenhuma tarefa prevista para este dia.'}</p>
+              <button type="button" className="lar-link" onClick={() => navigate('/limpeza/biblioteca')}>Adicionar tarefas da Biblioteca</button>
+            </div>
+          )}
 
           {atrasos.length > 0 && (
             <>
@@ -131,6 +142,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
                     <div className="lar-cartao__acoes">
                       <button type="button" className="lar-mini" onClick={() => l.registrar(a.tarefa.id, a.datas, 'done')}>{a.datas.length > 1 ? 'Concluir todas' : 'Concluir'}</button>
                       <button type="button" className="lar-mini lar-mini--quieto" onClick={() => l.registrar(a.tarefa.id, a.datas, 'skipped')}>Dispensar</button>
+                      <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${a.tarefa.name}`} onClick={() => editar(a.tarefa)}><Pencil size={20} aria-hidden /></button>
                     </div>
                   </li>
                 ))}
@@ -151,6 +163,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
                         {i.registro!.status === 'skipped' ? 'Dispensada' : `Feita${nomeDe(i.registro!.done_by) ? ` por ${nomeDe(i.registro!.done_by)}` : ''}`}
                       </span>
                     </div>
+                    <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${i.tarefa.name}`} onClick={() => editar(i.tarefa)}><Pencil size={20} aria-hidden /></button>
                     <button type="button" className="lar-check lar-check--on" aria-label={`Desmarcar ${i.tarefa.name}`} onClick={() => l.desfazer(i.tarefa.id, dia)}>
                       <Check size={20} aria-hidden />
                     </button>
@@ -205,6 +218,7 @@ function CartaoTarefa({ t, responsavel, onAbrir, onConcluir, podeConcluir }: {
           {t.reminder_time && <span className="lar-hora"><Bell size={15} aria-hidden />{t.reminder_time}</span>}
         </span>
       </button>
+      <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${t.name}`} onClick={onAbrir}><Pencil size={20} aria-hidden /></button>
       <button type="button" className="lar-check" aria-label={`Concluir ${t.name}`} disabled={!podeConcluir}
         title={podeConcluir ? undefined : 'Só dá para concluir quando chegar o dia'} onClick={onConcluir} />
     </li>

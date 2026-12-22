@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Pencil, Plus } from 'lucide-react';
 import { Botao } from '../../lib/ui';
 import { CATALOGO, COMODOS, corComodo, ESTACOES, nomeComodo, type TarefaCatalogo } from './catalogo';
 import { NOME_FREQUENCIA } from './regras';
@@ -57,6 +57,7 @@ export function Biblioteca({ l, editar }: { l: Limpeza; editar: (t: Rascunho) =>
                     <span className="lar-cartao__nome">{t.name}</span>
                     <span className="lar-cartao__info">{NOME_FREQUENCIA[t.frequency]}{t.reminder_time ? ` · ${t.reminder_time}` : ''}</span>
                   </button>
+                  <button type="button" className="lar-mini lar-mini--quieto" onClick={() => editar(t)}><Pencil size={16} aria-hidden /> Editar</button>
                 </li>
               ))}
             </ul>

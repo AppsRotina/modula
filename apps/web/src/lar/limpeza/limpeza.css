@@ -102,3 +102,6 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-hbar__trilho { height: 14px; background: var(--fin-realce); border-radius: var(--fin-raio-pill); overflow: hidden; }
 .lar-hbar__trilho span { display: block; height: 100%; background: var(--fin-lilas); border-radius: var(--fin-raio-pill); }
 .lar-hbar b { text-align: right; color: var(--fin-titulo); }
+.lar-vazio--leve { border-style: solid; padding: var(--fin-espaco-3); margin-top: 0; gap: var(--fin-espaco-1); }
+.lar-mini { display: inline-flex; align-items: center; gap: 6px; }
+.lar-cartao .lar-icone-btn { width: 44px; height: 44px; flex: none; }

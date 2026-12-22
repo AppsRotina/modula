@@ -14,6 +14,10 @@ export async function callBilling<T = Record<string, unknown>>(name: 'create-sub
     body: JSON.stringify({ organizationId }),
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || 'Algo deu errado. Tente de novo.');
+  if (!response.ok) {
+    // o motivo dado pelo Mercado Pago ajuda a pessoa a saber o que fazer (ex.: conta de teste x conta real)
+    const motivo = body.details?.message || body.details?.cause?.[0]?.description;
+    throw new Error((body.error || 'Algo deu errado. Tente de novo.') + (motivo ? ` Motivo informado pelo Mercado Pago: ${motivo}` : ''));
+  }
   return body as T;
 }

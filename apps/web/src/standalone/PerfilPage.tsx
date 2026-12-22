@@ -117,6 +117,7 @@ export default function PerfilPage() {
 
   const redefinirSenha = async () => {
     if (!user?.email) return;
+    setAviso('Enviando o link...');
     const err = await resetPassword(user.email);
     setAviso(err ? 'Não foi possível enviar agora. Tente de novo em alguns minutos.' : `Enviamos um link para ${user.email}. Abra o e-mail para criar a nova senha.`);
   };
@@ -133,7 +134,7 @@ export default function PerfilPage() {
     <div className="lar-pagina">
       <h1>Perfil</h1>
       <p className="lar-apoio">{user?.email}</p>
-      {aviso && <p className="estado estado--sucesso" role="status">{aviso}</p>}
+      {aviso && <p className="lar-toast" role="status" onClick={() => setAviso('')}>{aviso}</p>}
 
       <Grupo titulo="Gerenciamento">
         <ModoFerias />

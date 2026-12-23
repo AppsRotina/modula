@@ -8,6 +8,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Se o app não abrir, mostra o motivo em vez de tela branca.
+      function larFalha(msg) {
+        var r = document.getElementById('root');
+        if (!r || r.children.length) return;
+        var box = document.createElement('div');
+        box.style.cssText = 'font-family:sans-serif;padding:24px;max-width:480px;margin:auto';
+        box.innerHTML = '<h1 style="color:#240045">O Lar não abriu</h1><p>Recarregue a página. Se continuar, mande uma foto desta tela:</p><pre style="white-space:pre-wrap;background:#f4eefa;padding:12px;border-radius:12px"></pre><button style="padding:12px 24px;border-radius:999px;border:0;background:#c70b76;color:#fff;font-size:16px">Recarregar</button>';
+        box.querySelector('pre').textContent = String(msg) + '\n' + navigator.userAgent;
+        box.querySelector('button').onclick = function () { location.reload(); };
+        r.appendChild(box);
+      }
+      window.addEventListener('error', function (e) { setTimeout(function () { larFalha(e.message || 'erro'); }, 0); });
+      window.addEventListener('unhandledrejection', function (e) { setTimeout(function () { larFalha((e.reason && e.reason.message) || e.reason); }, 0); });
+      setTimeout(function () { larFalha('O app demorou demais para carregar.'); }, 15000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

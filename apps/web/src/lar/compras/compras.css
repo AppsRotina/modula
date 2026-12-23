@@ -1,0 +1,54 @@
+/* Compras: usa as peças da Limpeza (lar-seg, lar-sheet, lar-vazio...) e acrescenta estas. */
+@import '../limpeza/limpeza.css';
+
+.lar-seg--2 { grid-template-columns: repeat(2, 1fr); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.lar-add-item { display: flex; gap: 8px; align-items: center; margin-top: var(--fin-espaco-2); }
+.lar-add-item .fin-input { flex: 1; min-height: 52px; border-radius: var(--fin-raio-pill); padding: 0 20px; }
+.lar-add-item .lar-add { width: 52px; height: 52px; background: var(--fin-acao); color: var(--fin-acao-texto); }
+.lar-add-item + .lar-dica { margin: 6px 0 var(--fin-espaco-2) 8px; }
+
+.lar-aviso--offline { background: #ecebf0; color: var(--fin-texto); margin-top: var(--fin-espaco-2); }
+
+.lar-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: var(--fin-espaco-2) 0; }
+.lar-resumo--2 { grid-template-columns: 1fr 1fr; margin: 0; }
+.lar-resumo > div { display: grid; gap: 2px; padding: 12px; background: var(--fin-superficie); border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); }
+.lar-resumo span { font-size: var(--fin-fs-legenda); color: var(--fin-texto-apoio); }
+.lar-resumo b { color: var(--fin-titulo); font-size: var(--fin-fs-corpo-lg); }
+.lar-resumo small { font-size: var(--fin-fs-selo); color: var(--fin-texto-apoio); }
+.lar-mais { color: var(--fin-erro) !important; font-weight: 700; }
+.lar-menos { color: var(--fin-sucesso) !important; font-weight: 700; }
+@media (max-width: 420px) { .lar-resumo:not(.lar-resumo--2) { grid-template-columns: 1fr 1fr; } .lar-resumo:not(.lar-resumo--2) > div:first-child { grid-column: 1 / -1; } }
+
+/* categoria com pílulas */
+.lar-cat { margin-top: 12px; background: var(--fin-superficie); border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); overflow: hidden; }
+.lar-cat__topo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 16px; border: 0; background: none; font: inherit; color: var(--fin-titulo); cursor: pointer; text-align: left; }
+.lar-cat__bola { width: 14px; height: 14px; border-radius: 50%; background: var(--cat); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); flex: none; }
+.lar-cat__nome { flex: 1; font-weight: 700; }
+.lar-cat__n { min-width: 26px; height: 26px; border-radius: var(--fin-raio-pill); background: var(--cat); color: #1f1a2e; font-size: var(--fin-fs-selo); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; }
+.lar-cat svg { transition: transform .15s; transform: rotate(-90deg); color: var(--fin-icone); }
+.lar-cat svg.lar-gira { transform: none; }
+.lar-pilulas { list-style: none; margin: 0; padding: 0 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.lar-pilula { display: inline-flex; align-items: stretch; border-radius: var(--fin-raio-pill); background: var(--cat); color: #1f1a2e; overflow: hidden; }
+.lar-pilula__corpo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 16px; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
+.lar-pilula__corpo b { font-weight: 800; }
+.lar-pilula__corpo small { font-size: var(--fin-fs-selo); opacity: .75; }
+.lar-pilula__editar { display: inline-flex; align-items: center; justify-content: center; width: 40px; border: 0; background: rgba(255,255,255,.35); color: inherit; cursor: pointer; }
+.lar-pilula__corpo:hover, .lar-pilula__editar:hover { background: rgba(255,255,255,.5); }
+
+/* cesta */
+.lar-cesta { margin-top: var(--fin-espaco-3); display: grid; gap: 10px; }
+.lar-cesta .lar-secao { display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .04em; font-size: var(--fin-fs-legenda); }
+.lar-cesta__item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--fin-superficie); border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); box-shadow: inset 6px 0 0 var(--cat); }
+.lar-cesta__item .lar-check { font-weight: 800; }
+.lar-cesta__corpo { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+.lar-cesta__nome { font-weight: 600; color: var(--fin-texto-apoio); text-decoration: line-through; }
+.lar-cesta__valor { font-size: var(--fin-fs-legenda); color: var(--fin-selo-texto); font-weight: 600; }
+
+/* histórico */
+.lar-hist__mes { display: flex; justify-content: space-between; text-transform: capitalize; }
+.lar-hist { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--fin-borda); }
+.lar-hist__valores { display: grid; justify-items: end; }
+.lar-hist__valores small { color: var(--fin-texto-apoio); font-size: var(--fin-fs-selo); }
+.lar-hist__lista { list-style: none; margin: 0; padding: 0; }

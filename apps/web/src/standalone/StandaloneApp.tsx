@@ -27,11 +27,12 @@ import { AssinaturaPagina } from './AssinaturaPagina';
 import './assinatura.css';
 import { configLooksValid, readInviteToken } from './inviteToken';
 import { ErroArea } from './ErroArea';
-import { AREAS, CardapioPage, ComprasPage, ReceitasPage } from './LarAreas';
+import { AREAS, CardapioPage, ReceitasPage } from './LarAreas';
 
 const PeoplePage = lazy(() => import('./PeoplePage'));
 const PerfilPage = lazy(() => import('./PerfilPage'));
 const LimpezaPage = lazy(() => import('../lar/limpeza/LimpezaPage'));
+const ComprasPage = lazy(() => import('../lar/compras/ComprasPage'));
 
 function Splash() {
   return <div className="fin-root"><div className="fin-wrap fin-narrow"><Estado kind="carregando">Carregando...</Estado></div></div>;
@@ -133,7 +134,7 @@ function StandaloneInner() {
             <Route path="/limpeza/*" element={<LimpezaPage />} />
             {!prontas.has('/receitas') && <Route path="/receitas" element={<ReceitasPage />} />}
             {!prontas.has('/cardapio') && <Route path="/cardapio" element={<CardapioPage />} />}
-            {!prontas.has('/compras') && <Route path="/compras" element={<ComprasPage />} />}
+            <Route path="/compras/*" element={<ComprasPage />} />
             <Route path="/perfil" element={<PerfilPage />} />
             <Route path="/pessoas" element={<PeoplePage />} />
             <Route path="/assinatura" element={<AssinaturaPagina />} />

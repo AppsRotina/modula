@@ -22,6 +22,7 @@ export type Ingrediente = {
 
 export type Receita = {
   id: string; name: string; category: string; servings: number; prep_minutes: number | null;
+  cook_minutes: number | null; difficulty: 'facil' | 'media' | 'dificil' | null; tips: string | null; tags: string[];
   steps: string | null; favorite: boolean; ingredientes: Ingrediente[];
 };
 
@@ -176,4 +177,50 @@ export function mostrarQuantidade(n: number): string {
   const f = fr[String(resto)];
   if (f) return inteiro ? `${inteiro} ${f}` : f;
   return n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+}
+
+export const DIFICULDADES = [{ key: 'facil', nome: 'Fácil' }, { key: 'media', nome: 'Média' }, { key: 'dificil', nome: 'Difícil' }] as const;
+export const nomeDificuldade = (k: string | null) => DIFICULDADES.find((d) => d.key === k)?.nome ?? null;
+
+export const ETIQUETAS = [
+  'Vegetariana', 'Vegana', 'Sem glúten', 'Sem lactose', 'Low carb', 'Fit', 'Econômica', 'Rápida',
+  'Para congelar', 'Marmita', 'Infantil', 'Festa',
+];
+
+/** Tempo total (preparo + cozimento), em minutos; null se nenhum foi informado. */
+export function tempoTotal(r: Pick<Receita, 'prep_minutes' | 'cook_minutes'>) {
+  if (r.prep_minutes == null && r.cook_minutes == null) return null;
+  return (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0);
+}
+
+/** 45 → "45 min"; 90 → "1 h 30 min"; 120 → "2 h". */
+export function minutos(m: number) {
+  const h = Math.floor(m / 60), r = m % 60;
+  if (!h) return `${r} min`;
+  return r ? `${h} h ${r} min` : `${h} h`;
+}
+
+/** Passos do modo de preparo (um por linha, ignora linhas vazias e numeração digitada). */
+export const passos = (steps: string | null) =>
+  (steps ?? '').split(/\n+/).map((s) => s.trim().replace(/^\d+[.)-]\s*/, '')).filter(Boolean);
+
+/** Ajusta as quantidades para outro número de porções. */
+export function escalar(ingredientes: Ingrediente[], de: number, para: number): Ingrediente[] {
+  const f = para / Math.max(1, de);
+  return ingredientes.map((i) => ({ ...i, quantity: arred(i.quantity * f, 3), grams: i.grams == null ? null : arred(i.grams * f) }));
+}
+
+/** Valores diários de referência (ANVISA, RDC 429/2020, dieta de 2.000 kcal). */
+export const VALOR_DIARIO: Nutricao = { kcal: 2000, carbohydrates: 300, protein: 50, lipids: 65, fiber: 25, sodium: 2000 };
+
+/** % do valor diário de cada nutriente (arredondado). */
+export const porcentagemVD = (n: Nutricao) =>
+  Object.fromEntries((Object.keys(VALOR_DIARIO) as (keyof Nutricao)[]).map((k) => [k, Math.round((n[k] / VALOR_DIARIO[k]) * 100)])) as Record<keyof Nutricao, number>;
+
+/** De onde vêm as calorias: % de carboidratos, proteínas e gorduras (4, 4 e 9 kcal por grama). */
+export function divisaoCalorias(n: Nutricao) {
+  const c = n.carbohydrates * 4, p = n.protein * 4, g = n.lipids * 9, t = c + p + g;
+  if (!t) return { carbohydrates: 0, protein: 0, lipids: 0 };
+  const carb = Math.round((c / t) * 100), prot = Math.round((p / t) * 100);
+  return { carbohydrates: carb, protein: prot, lipids: 100 - carb - prot };
 }

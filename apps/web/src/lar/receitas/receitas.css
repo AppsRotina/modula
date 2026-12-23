@@ -36,3 +36,65 @@
 @media (max-width: 420px) { .lar-ing-edit__campos { grid-template-columns: 72px 1fr; } .lar-ing-edit__campos > :nth-child(3) { grid-column: 1 / -1; } }
 .lar-textarea { min-height: 140px; padding-top: 12px; resize: vertical; font: inherit; }
 .lar-rec-form .lar-opcoes button span:nth-child(2) { font-weight: 500; }
+
+/* detalhes */
+.lar-receitas { --lar-carb: #f2b84b; --lar-prot: #c70b76; --lar-gord: #7c5cc4; }
+.lar-rec__acoes { display: flex; align-items: center; gap: 4px; }
+.lar-tags { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lar-tags li { padding: 4px 12px; border-radius: var(--fin-raio-pill); background: var(--fin-selo-fundo); color: var(--fin-selo-texto); font-size: var(--fin-fs-legenda); font-weight: 600; }
+.lar-fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: var(--fin-espaco-2) 0; }
+.lar-fichas > div { display: grid; gap: 4px; padding: 14px; background: var(--fin-superficie); border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); }
+.lar-fichas dt { display: flex; align-items: center; gap: 6px; color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); }
+.lar-fichas dt svg { color: var(--fin-acao); }
+.lar-fichas dd { margin: 0; font-weight: 700; color: var(--fin-titulo); font-size: var(--fin-fs-corpo-lg); }
+.lar-fichas small { color: var(--fin-texto-apoio); font-size: var(--fin-fs-selo); }
+.lar-rec__secao { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.lar-rec__secao h2 { margin: 0; }
+.lar-vezes__ctl { display: flex; align-items: center; gap: 8px; }
+.lar-vezes__ctl b { min-width: 86px; text-align: center; color: var(--fin-titulo); }
+.lar-vezes__ctl .lar-chip { width: 40px; min-height: 40px; padding: 0; font-size: 20px; }
+.lar-ings label { display: flex; gap: 10px; align-items: flex-start; flex: 1; cursor: pointer; }
+.lar-ings input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--fin-sucesso); flex: none; }
+.lar-feito > label span, .lar-feito > button span:last-child { text-decoration: line-through; color: var(--fin-texto-apoio); }
+.lar-passos { list-style: none; padding: 0; }
+.lar-passos button { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; line-height: 1.55; cursor: pointer; }
+.lar-passo__n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--fin-selo-fundo); color: var(--fin-selo-texto); font-weight: 800; }
+.lar-feito .lar-passo__n { background: var(--fin-sucesso); color: #fff; }
+.lar-dicas { background: #fff8e1; border-color: #f3e2a9; }
+.lar-dicas h2 { display: flex; align-items: center; gap: 8px; }
+.lar-dicas p { margin: 0; white-space: pre-line; line-height: 1.55; }
+
+/* nutrição */
+.lar-nutri h2 small { font-weight: 400; color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); }
+.lar-nutri__topo { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; }
+.lar-anel { width: 136px; height: 136px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.lar-anel > div { width: 96px; height: 96px; border-radius: 50%; background: var(--fin-superficie); display: grid; place-content: center; text-align: center; }
+.lar-anel b { font-size: 28px; line-height: 1; color: var(--fin-titulo); }
+.lar-anel span { font-size: var(--fin-fs-legenda); color: var(--fin-texto-apoio); }
+.lar-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; flex: 1; min-width: 160px; }
+.lar-legenda li { display: flex; align-items: center; gap: 8px; }
+.lar-legenda i { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.lar-legenda b { margin-left: auto; color: var(--fin-titulo); }
+.lar-legenda__vd { color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); }
+.lar-vd { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.lar-vd li > div { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.lar-vd li > div span { flex: 1; }
+.lar-vd li > div b { color: var(--fin-titulo); }
+.lar-vd li > div small { min-width: 64px; text-align: right; color: var(--fin-texto-apoio); }
+.lar-vd__trilho { display: block; height: 8px; border-radius: var(--fin-raio-pill); background: var(--fin-realce); overflow: hidden; }
+.lar-vd__trilho span { display: block; height: 100%; border-radius: var(--fin-raio-pill); background: var(--fin-lilas); }
+
+/* formulário */
+.lar-bloco { border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); background: var(--fin-superficie); padding: 16px; margin: 0; display: grid; gap: var(--fin-espaco-2); min-width: 0; }
+.lar-bloco legend { padding: 0 6px; font-weight: 700; color: var(--fin-titulo); font-size: var(--fin-fs-corpo-lg); }
+.lar-bloco .lar-ing-edit > li { background: var(--fin-fundo); }
+.lar-bloco .lar-chips { margin: 0; }
+.lar-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 480px) { .lar-tres { grid-template-columns: 1fr 1fr; } .lar-tres > :first-child { grid-column: 1 / -1; } }
+.lar-passos-edit { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lar-passos-edit li { display: grid; grid-template-columns: 32px 1fr; gap: 8px 10px; align-items: start; }
+.lar-passos-edit .lar-passo__n { margin-top: 8px; }
+.lar-passos-edit__acoes { grid-column: 2; display: flex; justify-content: flex-end; gap: 2px; margin-top: -4px; }
+.lar-passos-edit__acoes .lar-icone-btn { width: 40px; height: 40px; }
+.lar-passos-edit__acoes .lar-icone-btn:disabled { opacity: .35; }
+.lar-textarea--passo { min-height: 64px; }

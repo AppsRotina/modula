@@ -40,7 +40,7 @@ export function useReceitas() {
   const carregar = useCallback(async () => {
     if (!casa) return;
     const r = await supabase.from('recipes')
-      .select('id, name, category, servings, prep_minutes, steps, favorite, recipe_ingredients(food_id, name, quantity, unit, grams, note, position)')
+      .select('id, name, category, servings, prep_minutes, cook_minutes, difficulty, tips, tags, steps, favorite, recipe_ingredients(food_id, name, quantity, unit, grams, note, position)')
       .eq('organization_id', casa).order('name');
     if (r.error) {
       if (!/fetch|network|Load failed/i.test(r.error.message)) setErro(`Não foi possível carregar as receitas. Detalhe: ${r.error.message}`);
@@ -48,7 +48,7 @@ export function useReceitas() {
       const l: Receita[] = (r.data ?? []).map((x) => {
         const { recipe_ingredients: ings, ...resto } = x as unknown as Omit<Receita, 'ingredientes'> & { recipe_ingredients: (Ingrediente & { position: number })[] };
         return {
-          ...resto,
+          ...resto, tags: resto.tags ?? [], cook_minutes: resto.cook_minutes ?? null, difficulty: resto.difficulty ?? null, tips: resto.tips ?? null,
           ingredientes: [...(ings ?? [])].sort((a, b) => a.position - b.position)
             .map(({ position: _p, ...i }) => ({ ...i, quantity: Number(i.quantity), grams: num(i.grams) })),
         };

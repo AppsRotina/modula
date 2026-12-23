@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PrecoPago } from '../compras/regras';
-import { custo, custoIngrediente, gramasDe, lerQuantidade, mostrarQuantidade, nutricao, paraLista, type Alimento, type Ingrediente } from './regras';
+import { custo, custoIngrediente, divisaoCalorias, escalar, gramasDe, lerQuantidade, minutos, mostrarQuantidade, nutricao, paraLista, passos, porcentagemVD, tempoTotal, type Alimento, type Ingrediente } from './regras';
 
 const ali = (p: Partial<Alimento>): Alimento => ({
   id: 1, name: 'Arroz, tipo 1, cru', shopping_name: 'Arroz', shop_category: 'mercearia',
@@ -82,5 +82,27 @@ describe('para a lista de compras', () => {
   });
   it('multiplica quando a receita é feita mais vezes', () => {
     expect(paraLista([ing({ food_id: 2, name: 'Ovo', quantity: 3, unit: 'un' })], alimentos, 2)[0].quantity).toBe(6);
+  });
+});
+
+describe('detalhes da receita', () => {
+  it('soma preparo e cozimento e escreve o tempo', () => {
+    expect(tempoTotal({ prep_minutes: 15, cook_minutes: 30 })).toBe(45);
+    expect(tempoTotal({ prep_minutes: null, cook_minutes: null })).toBeNull();
+    expect(minutos(45)).toBe('45 min');
+    expect(minutos(90)).toBe('1 h 30 min');
+    expect(minutos(120)).toBe('2 h');
+  });
+  it('separa os passos e tira a numeração digitada', () => {
+    expect(passos('1. Lave o arroz\n\n2) Refogue o alho\nCozinhe')).toEqual(['Lave o arroz', 'Refogue o alho', 'Cozinhe']);
+  });
+  it('ajusta as quantidades para outro número de porções', () => {
+    const e = escalar([ing({ quantity: 2, unit: 'xicara' }), ing({ quantity: 3, unit: 'un', grams: 150 })], 4, 6);
+    expect(e.map((i) => [i.quantity, i.grams])).toEqual([[3, null], [4.5, 225]]);
+  });
+  it('% do valor diário e de onde vêm as calorias', () => {
+    const n = { kcal: 500, carbohydrates: 60, protein: 25, lipids: 18, fiber: 5, sodium: 600 };
+    expect(porcentagemVD(n)).toEqual({ kcal: 25, carbohydrates: 20, protein: 50, lipids: 28, fiber: 20, sodium: 30 });
+    expect(divisaoCalorias(n)).toEqual({ carbohydrates: 48, protein: 20, lipids: 32 }); // 240 + 100 + 162 kcal
   });
 });

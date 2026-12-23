@@ -4,14 +4,15 @@
  */
 import { useMemo, useState } from 'react';
 import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, Heart, Pencil, Plus, Search, ShoppingCart, Trash2, Users, X } from 'lucide-react';
+import { ArrowLeft, ChefHat, ChevronDown, ChevronUp, Clock, Flame, Heart, Lightbulb, Pencil, Plus, Search, ShoppingCart, Trash2, Users, Wallet, X } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
 import { categoria } from '../compras/catalogo';
 import { novoId, useCompras } from '../compras/dados';
 import { precoLembrado, qtd, reais, semAcento } from '../compras/regras';
 import { useAlimentos, useReceitas } from './dados';
 import {
-  CATEGORIAS_RECEITA, MEDIDAS, custo, custoIngrediente, gramasDe, lerQuantidade, mostrarQuantidade, nomeCategoriaReceita, nomeMedida,
+  CATEGORIAS_RECEITA, DIFICULDADES, ETIQUETAS, MEDIDAS, custo, custoIngrediente, divisaoCalorias, escalar, gramasDe, lerQuantidade, minutos,
+  mostrarQuantidade, nomeCategoriaReceita, nomeDificuldade, nomeMedida, passos, porcentagemVD, tempoTotal,
   nutricao, paraLista, type Alimento, type Ingrediente, type ItemDeLista, type Receita,
 } from './regras';
 import '../compras/compras.css';
@@ -83,7 +84,8 @@ function Lista({ ctx }: { ctx: Ctx }) {
                   <span className="lar-cartao__nome">{x.name}</span>
                   <span className="lar-cartao__info">
                     <span className="lar-hora"><Users size={15} aria-hidden />{x.servings} porç{x.servings === 1 ? 'ão' : 'ões'}</span>
-                    {x.prep_minutes && <span className="lar-hora"><Clock size={15} aria-hidden />{x.prep_minutes} min</span>}
+                    {tempoTotal(x) != null && <span className="lar-hora"><Clock size={15} aria-hidden />{minutos(tempoTotal(x)!)}</span>}
+                    {nomeDificuldade(x.difficulty) && <span>{nomeDificuldade(x.difficulty)}</span>}
                     {n.porPorcao.kcal > 0 && <span>{Math.round(n.porPorcao.kcal)} kcal/porção</span>}
                     {cu.total > 0 && <span className="lar-rec__custo">{reais(cu.porPorcao)}/porção{cu.semPreco ? '*' : ''}</span>}
                   </span>
@@ -113,37 +115,60 @@ function Ver({ ctx }: { ctx: Ctx }) {
   const { r, a, c } = ctx;
   const [mandar, setMandar] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [porcoes, setPorcoes] = useState<number | null>(null);
+  const [feitosIng, setFeitosIng] = useState<Set<number>>(new Set());
+  const [feitosPasso, setFeitosPasso] = useState<Set<number>>(new Set());
   const x = r.receitas.find((y) => y.id === id);
   if (!x) return r.carregando ? <Estado kind="carregando">Carregando...</Estado> : <Estado kind="vazio">Receita não encontrada.</Estado>;
+  const p = porcoes ?? x.servings;
+  const ings = p === x.servings ? x.ingredientes : escalar(x.ingredientes, x.servings, p);
   const n = nutricao(x.ingredientes, a.mapa, x.servings);
-  const cu = custo(x.ingredientes, a.mapa, c.precos, x.servings);
+  const cu = custo(ings, a.mapa, c.precos, p);
+  const total = tempoTotal(x);
+  const lista = passos(x.steps);
+  const marca = (s: Set<number>, k: number) => { const m = new Set(s); if (m.has(k)) m.delete(k); else m.add(k); return m; };
   return (
     <>
       <div className="lar-rec__topo">
         <button type="button" className="lar-icone-btn" aria-label="Voltar para as receitas" onClick={() => navigate('/receitas')}><ArrowLeft size={22} aria-hidden /></button>
-        <button type="button" className="lar-mini lar-mini--quieto" onClick={() => navigate(`/receitas/${x.id}/editar`)}><Pencil size={16} aria-hidden /> Editar</button>
+        <div className="lar-rec__acoes">
+          <button type="button" className={`lar-icone-btn lar-fav${x.favorite ? ' lar-fav--on' : ''}`} aria-pressed={x.favorite}
+            aria-label={x.favorite ? 'Tirar das favoritas' : 'Favoritar'} onClick={() => r.favoritar(x)}><Heart size={22} aria-hidden /></button>
+          <button type="button" className="lar-mini lar-mini--quieto" onClick={() => navigate(`/receitas/${x.id}/editar`)}><Pencil size={16} aria-hidden /> Editar</button>
+        </div>
       </div>
       <p className="lar-cartao__sup">{nomeCategoriaReceita(x.category)}</p>
       <h1>{x.name}</h1>
-      <p className="lar-cartao__info">
-        <span className="lar-hora"><Users size={15} aria-hidden />{x.servings} porç{x.servings === 1 ? 'ão' : 'ões'}</span>
-        {x.prep_minutes && <span className="lar-hora"><Clock size={15} aria-hidden />{x.prep_minutes} min</span>}
-      </p>
+      {x.tags.length > 0 && <ul className="lar-tags">{x.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
 
-      <div className="lar-resumo">
-        <div><span>Calorias por porção</span><b>{n.porPorcao.kcal ? `${Math.round(n.porPorcao.kcal)} kcal` : '—'}</b></div>
-        <div><span>Custo por porção</span><b>{cu.total ? reais(cu.porPorcao) : '—'}</b>{cu.semPreco > 0 && <small>{cu.semPreco} sem preço</small>}</div>
-        <div><span>Custo da receita</span><b>{cu.total ? reais(cu.total) : '—'}</b></div>
-      </div>
+      <dl className="lar-fichas">
+        {total != null && <div><dt><Clock size={18} aria-hidden /> Tempo total</dt><dd>{minutos(total)}</dd>
+          {x.prep_minutes != null && x.cook_minutes != null && <small>{x.prep_minutes} preparo + {x.cook_minutes} cozimento</small>}</div>}
+        {nomeDificuldade(x.difficulty) && <div><dt><ChefHat size={18} aria-hidden /> Dificuldade</dt><dd>{nomeDificuldade(x.difficulty)}</dd></div>}
+        <div><dt><Flame size={18} aria-hidden /> Por porção</dt><dd>{n.porPorcao.kcal ? `${Math.round(n.porPorcao.kcal)} kcal` : '—'}</dd></div>
+        <div><dt><Wallet size={18} aria-hidden /> Custo</dt><dd>{cu.total ? reais(cu.total) : '—'}</dd>
+          {cu.total > 0 && <small>{reais(cu.porPorcao)} por porção{cu.semPreco ? ` · ${cu.semPreco} sem preço` : ''}</small>}</div>
+      </dl>
 
       <section className="lar-grafico" aria-labelledby="ing-tit">
-        <h2 id="ing-tit">Ingredientes</h2>
+        <div className="lar-rec__secao">
+          <h2 id="ing-tit">Ingredientes</h2>
+          <div className="lar-vezes__ctl" aria-label="Porções">
+            <button type="button" className="lar-chip" aria-label="Menos uma porção" onClick={() => setPorcoes(Math.max(1, p - 1))}>−</button>
+            <b aria-live="polite">{p} porç{p === 1 ? 'ão' : 'ões'}</b>
+            <button type="button" className="lar-chip" aria-label="Mais uma porção" onClick={() => setPorcoes(Math.min(100, p + 1))}>+</button>
+          </div>
+        </div>
+        {p !== x.servings && <p className="lar-dica">Quantidades ajustadas de {x.servings} para {p} porções.</p>}
         <ul className="lar-ings">
-          {x.ingredientes.map((i, k) => {
+          {ings.map((i, k) => {
             const ci = custoIngrediente(i, a.mapa, c.precos);
             return (
-              <li key={k}>
-                <span>{i.unit === 'gosto' ? `${i.name} a gosto` : `${mostrarQuantidade(i.quantity)} ${nomeMedida(i.unit)} de ${i.name}`}{i.note ? ` (${i.note})` : ''}</span>
+              <li key={k} className={feitosIng.has(k) ? 'lar-feito' : ''}>
+                <label>
+                  <input type="checkbox" checked={feitosIng.has(k)} onChange={() => setFeitosIng((s) => marca(s, k))} />
+                  <span>{i.unit === 'gosto' ? <><b>{i.name}</b> a gosto</> : <><b>{mostrarQuantidade(i.quantity)} {nomeMedida(i.unit)}</b> de {i.name}</>}{i.note ? ` (${i.note})` : ''}</span>
+                </label>
                 {ci != null && ci > 0 && <small>{reais(ci)}</small>}
               </li>
             );
@@ -152,33 +177,85 @@ function Ver({ ctx }: { ctx: Ctx }) {
         <Botao variant="principal" icon={ShoppingCart} onClick={() => setMandar(true)}>Mandar para a lista de compras</Botao>
       </section>
 
-      {x.steps && (
-        <section className="lar-grafico" aria-labelledby="modo-tit">
-          <h2 id="modo-tit">Modo de preparo</h2>
-          <ol className="lar-passos">{x.steps.split(/\n+/).filter((s) => s.trim()).map((s, k) => <li key={k}>{s.trim()}</li>)}</ol>
+      <section className="lar-grafico" aria-labelledby="modo-tit">
+        <h2 id="modo-tit">Modo de preparo</h2>
+        {lista.length ? (
+          <ol className="lar-passos">
+            {lista.map((s, k) => (
+              <li key={k} className={feitosPasso.has(k) ? 'lar-feito' : ''}>
+                <button type="button" onClick={() => setFeitosPasso((v) => marca(v, k))} aria-pressed={feitosPasso.has(k)}>
+                  <span className="lar-passo__n" aria-hidden>{feitosPasso.has(k) ? '✓' : k + 1}</span>
+                  <span>{s}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="lar-apoio">Sem modo de preparo. <button type="button" className="lar-link" onClick={() => navigate(`/receitas/${x.id}/editar`)}>Escrever agora</button></p>}
+        {lista.length > 0 && <p className="lar-dica">Toque no passo para marcar como feito enquanto cozinha.</p>}
+      </section>
+
+      {x.tips && (
+        <section className="lar-grafico lar-dicas" aria-labelledby="dicas-tit">
+          <h2 id="dicas-tit"><Lightbulb size={20} aria-hidden /> Dicas</h2>
+          <p>{x.tips}</p>
         </section>
       )}
 
-      <section className="lar-grafico" aria-labelledby="nut-tit">
-        <h2 id="nut-tit">Informação nutricional</h2>
-        <table className="lar-nut">
-          <thead><tr><th scope="col">Por porção</th><th scope="col">Quantidade</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Calorias</th><td>{Math.round(n.porPorcao.kcal)} kcal</td></tr>
-            <tr><th scope="row">Carboidratos</th><td>{n.porPorcao.carbohydrates} g</td></tr>
-            <tr><th scope="row">Proteínas</th><td>{n.porPorcao.protein} g</td></tr>
-            <tr><th scope="row">Gorduras</th><td>{n.porPorcao.lipids} g</td></tr>
-            <tr><th scope="row">Fibras</th><td>{n.porPorcao.fiber} g</td></tr>
-            <tr><th scope="row">Sódio</th><td>{Math.round(n.porPorcao.sodium)} mg</td></tr>
-          </tbody>
-        </table>
-        {n.faltando > 0 && <p className="lar-dica">{n.faltando} ingrediente(s) sem peso ou fora da TACO não entraram na conta.</p>}
-        <p className="lar-dica">Valores aproximados, calculados pela TACO (NEPA/UNICAMP). Não substituem orientação de nutricionista.</p>
-      </section>
+      <Nutricional n={n} />
 
-      {mandar && <Mandar ctx={ctx} receita={x} onFechar={() => setMandar(false)} onFeito={(m) => { setMandar(false); setAviso(m); }} />}
+      {mandar && <Mandar ctx={ctx} receita={{ ...x, ingredientes: ings }} onFechar={() => setMandar(false)} onFeito={(m) => { setMandar(false); setAviso(m); }} />}
       {aviso && <p className="lar-toast" role="status" onClick={() => setAviso('')}>{aviso}</p>}
     </>
+  );
+}
+
+/** Informação nutricional visual: calorias, de onde vêm (anel) e % do valor diário. */
+function Nutricional({ n }: { n: ReturnType<typeof nutricao> }) {
+  const pp = n.porPorcao;
+  const vd = porcentagemVD(pp);
+  const d = divisaoCalorias(pp);
+  const linhas: { k: keyof typeof vd; nome: string; valor: string; cor?: string }[] = [
+    { k: 'carbohydrates', nome: 'Carboidratos', valor: `${pp.carbohydrates} g`, cor: 'var(--lar-carb)' },
+    { k: 'protein', nome: 'Proteínas', valor: `${pp.protein} g`, cor: 'var(--lar-prot)' },
+    { k: 'lipids', nome: 'Gorduras', valor: `${pp.lipids} g`, cor: 'var(--lar-gord)' },
+    { k: 'fiber', nome: 'Fibras', valor: `${pp.fiber} g` },
+    { k: 'sodium', nome: 'Sódio', valor: `${Math.round(pp.sodium)} mg` },
+  ];
+  if (!pp.kcal) {
+    return (
+      <section className="lar-grafico" aria-labelledby="nut-tit">
+        <h2 id="nut-tit">Informação nutricional</h2>
+        <p className="lar-apoio">Adicione ingredientes da TACO com peso para ver as calorias e os nutrientes.</p>
+      </section>
+    );
+  }
+  return (
+    <section className="lar-grafico lar-nutri" aria-labelledby="nut-tit">
+      <h2 id="nut-tit">Informação nutricional <small>por porção</small></h2>
+      <div className="lar-nutri__topo">
+        <div className="lar-anel" role="img"
+          aria-label={`${Math.round(pp.kcal)} calorias: ${d.carbohydrates}% de carboidratos, ${d.protein}% de proteínas e ${d.lipids}% de gorduras`}
+          style={{ background: `conic-gradient(var(--lar-carb) 0 ${d.carbohydrates}%, var(--lar-prot) 0 ${d.carbohydrates + d.protein}%, var(--lar-gord) 0 100%)` }}>
+          <div><b>{Math.round(pp.kcal)}</b><span>kcal</span></div>
+        </div>
+        <ul className="lar-legenda">
+          <li><i style={{ background: 'var(--lar-carb)' }} />Carboidratos <b>{d.carbohydrates}%</b></li>
+          <li><i style={{ background: 'var(--lar-prot)' }} />Proteínas <b>{d.protein}%</b></li>
+          <li><i style={{ background: 'var(--lar-gord)' }} />Gorduras <b>{d.lipids}%</b></li>
+          <li className="lar-legenda__vd">{vd.kcal}% das calorias do dia</li>
+        </ul>
+      </div>
+      <ul className="lar-vd">
+        {linhas.map((l) => (
+          <li key={l.k}>
+            <div><span>{l.nome}</span><b>{l.valor}</b><small>{vd[l.k]}% VD</small></div>
+            <span className="lar-vd__trilho" aria-hidden><span style={{ width: `${Math.min(100, vd[l.k])}%`, background: l.cor }} /></span>
+          </li>
+        ))}
+      </ul>
+      {n.faltando > 0 && <p className="lar-dica">{n.faltando} ingrediente(s) sem peso ou fora da TACO não entraram na conta.</p>}
+      <p className="lar-dica">%VD: valor diário de referência para uma dieta de 2.000 kcal (ANVISA). Valores aproximados, calculados pela TACO (NEPA/UNICAMP). Não substituem orientação de nutricionista.</p>
+    </section>
   );
 }
 
@@ -256,6 +333,7 @@ type Linha = Ingrediente & { chave: string; qtdTexto: string; gramasTexto: strin
 const linhaDe = (i: Ingrediente): Linha => ({
   ...i, chave: novoId(), qtdTexto: mostrarQuantidade(i.quantity).replace('.', ','), gramasTexto: i.grams == null ? '' : String(i.grams).replace('.', ','),
 });
+type Passo = { chave: string; texto: string };
 
 function Editar({ ctx }: { ctx: Ctx }) {
   const { id } = useParams();
@@ -263,9 +341,14 @@ function Editar({ ctx }: { ctx: Ctx }) {
   const atual = ctx.r.receitas.find((y) => y.id === id);
   const [f, setF] = useState(() => ({
     name: atual?.name ?? '', category: atual?.category ?? 'principal', servings: String(atual?.servings ?? 4),
-    prep: atual?.prep_minutes ? String(atual.prep_minutes) : '', steps: atual?.steps ?? '', favorite: atual?.favorite ?? false,
+    prep: atual?.prep_minutes ? String(atual.prep_minutes) : '', cook: atual?.cook_minutes ? String(atual.cook_minutes) : '',
+    difficulty: atual?.difficulty ?? '', tips: atual?.tips ?? '', tags: atual?.tags ?? [], favorite: atual?.favorite ?? false,
   }));
   const [linhas, setLinhas] = useState<Linha[]>(() => (atual?.ingredientes ?? []).map(linhaDe));
+  const [lista, setLista] = useState<Passo[]>(() => {
+    const p = passos(atual?.steps ?? null).map((texto) => ({ chave: novoId(), texto }));
+    return p.length ? p : [{ chave: novoId(), texto: '' }];
+  });
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -278,14 +361,23 @@ function Editar({ ctx }: { ctx: Ctx }) {
     setLinhas((l) => [...l, linhaDe({ food_id: a?.id ?? null, name: a ? (a.shopping_name ?? a.name.split(',')[0]) : nome, quantity: 1, unit: 'xicara', grams: null, note: null })]);
     setBuscando(false);
   };
+  const mudaPasso = (chave: string, texto: string) => setLista((l) => l.map((p) => (p.chave === chave ? { ...p, texto } : p)));
+  const moverPasso = (k: number, d: -1 | 1) => setLista((l) => {
+    const n = [...l]; const j = k + d;
+    if (j < 0 || j >= n.length) return l;
+    [n[k], n[j]] = [n[j], n[k]];
+    return n;
+  });
+  const alternarTag = (t: string) => setF((v) => ({ ...v, tags: v.tags.includes(t) ? v.tags.filter((x) => x !== t) : [...v.tags, t] }));
+  const minutoValido = (s: string) => !s || (Number.isInteger(Number(s)) && Number(s) >= 1 && Number(s) <= 1440);
 
   const salvar = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro('');
-    const porcoes = Number(f.servings), prep = f.prep ? Number(f.prep) : null;
+    const porcoes = Number(f.servings);
     if (!f.name.trim()) return setErro('Escreva o nome da receita.');
-    if (!Number.isInteger(porcoes) || porcoes < 1 || porcoes > 100) return setErro('Porções: um número de 1 a 100.');
-    if (prep != null && (!Number.isInteger(prep) || prep < 1 || prep > 1440)) return setErro('Tempo de preparo: em minutos, de 1 a 1440.');
+    if (!Number.isInteger(porcoes) || porcoes < 1 || porcoes > 100) return setErro('Rendimento: um número de porções de 1 a 100.');
+    if (!minutoValido(f.prep) || !minutoValido(f.cook)) return setErro('Tempos em minutos, de 1 a 1440.');
     const ingredientes: Ingrediente[] = [];
     for (const l of linhas) {
       const q = l.unit === 'gosto' ? 1 : lerQuantidade(l.qtdTexto);
@@ -297,8 +389,10 @@ function Editar({ ctx }: { ctx: Ctx }) {
     }
     setSalvando(true);
     const r = await ctx.r.salvar({
-      id: atual?.id, name: f.name.trim(), category: f.category, servings: porcoes, prep_minutes: prep,
-      steps: f.steps.trim() || null, favorite: f.favorite, ingredientes,
+      id: atual?.id, name: f.name.trim(), category: f.category, servings: porcoes,
+      prep_minutes: f.prep ? Number(f.prep) : null, cook_minutes: f.cook ? Number(f.cook) : null,
+      difficulty: (f.difficulty || null) as Receita['difficulty'], tips: f.tips.trim() || null, tags: f.tags,
+      steps: lista.map((p) => p.texto.trim()).filter(Boolean).join('\n') || null, favorite: f.favorite, ingredientes,
     });
     setSalvando(false);
     if (r.erro) return setErro(r.erro);
@@ -312,57 +406,111 @@ function Editar({ ctx }: { ctx: Ctx }) {
       </div>
       <h1>{atual ? 'Editar receita' : 'Nova receita'}</h1>
 
-      <label className="fin-field"><span className="fin-field__label">Nome</span>
-        <input className="fin-input" value={f.name} maxLength={100} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Ex.: Arroz com feijão" /></label>
-      <div className="lar-duas">
-        <label className="fin-field"><span className="fin-field__label">Porções</span>
-          <input className="fin-input" inputMode="numeric" value={f.servings} onChange={(e) => setF({ ...f, servings: e.target.value })} /></label>
-        <label className="fin-field"><span className="fin-field__label">Preparo (min)</span>
-          <input className="fin-input" inputMode="numeric" value={f.prep} placeholder="Opcional" onChange={(e) => setF({ ...f, prep: e.target.value })} /></label>
-      </div>
-      <label className="fin-field"><span className="fin-field__label">Tipo</span>
-        <select className="fin-input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
-          {CATEGORIAS_RECEITA.map((x) => <option key={x.key} value={x.key}>{x.nome}</option>)}
-        </select></label>
+      <fieldset className="lar-bloco">
+        <legend>Sobre a receita</legend>
+        <label className="fin-field"><span className="fin-field__label">Nome</span>
+          <input className="fin-input" value={f.name} maxLength={100} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Ex.: Arroz com feijão" /></label>
+        <label className="fin-field"><span className="fin-field__label">Tipo</span>
+          <select className="fin-input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
+            {CATEGORIAS_RECEITA.map((x) => <option key={x.key} value={x.key}>{x.nome}</option>)}
+          </select></label>
+        <div className="lar-tres">
+          <label className="fin-field"><span className="fin-field__label">Rendimento (porções)</span>
+            <input className="fin-input" inputMode="numeric" value={f.servings} onChange={(e) => setF({ ...f, servings: e.target.value })} /></label>
+          <label className="fin-field"><span className="fin-field__label">Preparo (min)</span>
+            <input className="fin-input" inputMode="numeric" value={f.prep} placeholder="Ex.: 15" onChange={(e) => setF({ ...f, prep: e.target.value })} /></label>
+          <label className="fin-field"><span className="fin-field__label">Cozimento (min)</span>
+            <input className="fin-input" inputMode="numeric" value={f.cook} placeholder="Ex.: 30" onChange={(e) => setF({ ...f, cook: e.target.value })} /></label>
+        </div>
+        {(f.prep || f.cook) && minutoValido(f.prep) && minutoValido(f.cook) && (
+          <p className="lar-dica">Tempo total: {minutos(Number(f.prep || 0) + Number(f.cook || 0))}</p>
+        )}
+        <div>
+          <p className="lar-rotulo">Dificuldade</p>
+          <div className="lar-chips">
+            {DIFICULDADES.map((d) => (
+              <button key={d.key} type="button" className={`lar-chip${f.difficulty === d.key ? ' lar-chip--on' : ''}`} aria-pressed={f.difficulty === d.key}
+                onClick={() => setF({ ...f, difficulty: f.difficulty === d.key ? '' : d.key })}>{d.nome}</button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="lar-rotulo">Etiquetas</p>
+          <div className="lar-chips">
+            {ETIQUETAS.map((t) => (
+              <button key={t} type="button" className={`lar-chip${f.tags.includes(t) ? ' lar-chip--on' : ''}`} aria-pressed={f.tags.includes(t)} onClick={() => alternarTag(t)}>{t}</button>
+            ))}
+          </div>
+        </div>
+      </fieldset>
 
-      <h2 className="lar-secao">Ingredientes</h2>
-      <ul className="lar-ing-edit">
-        {linhas.map((l) => {
-          const m = MEDIDAS.find((x) => x.key === l.unit);
-          const g = gramasDe({ quantity: lerQuantidade(l.qtdTexto) ?? 0, unit: l.unit, grams: null });
-          const precisaPeso = l.food_id != null && m?.gramas == null;
-          return (
-            <li key={l.chave}>
-              <div className="lar-ing-edit__topo">
-                <b>{l.name}</b>
-                {l.food_id == null && <small className="lar-dica">fora da TACO</small>}
-                <button type="button" className="lar-icone-btn" aria-label={`Tirar ${l.name}`} onClick={() => setLinhas((x) => x.filter((y) => y.chave !== l.chave))}><Trash2 size={18} aria-hidden /></button>
+      <fieldset className="lar-bloco">
+        <legend>Ingredientes</legend>
+        {!linhas.length && <p className="lar-apoio">Nenhum ingrediente ainda.</p>}
+        <ul className="lar-ing-edit">
+          {linhas.map((l) => {
+            const m = MEDIDAS.find((x) => x.key === l.unit);
+            const g = gramasDe({ quantity: lerQuantidade(l.qtdTexto) ?? 0, unit: l.unit, grams: null });
+            const precisaPeso = l.food_id != null && m?.gramas == null;
+            return (
+              <li key={l.chave}>
+                <div className="lar-ing-edit__topo">
+                  <b>{l.name}</b>
+                  {l.food_id == null && <small className="lar-dica">fora da TACO</small>}
+                  <button type="button" className="lar-icone-btn" aria-label={`Tirar ${l.name}`} onClick={() => setLinhas((x) => x.filter((y) => y.chave !== l.chave))}><Trash2 size={18} aria-hidden /></button>
+                </div>
+                <div className="lar-ing-edit__campos">
+                  {l.unit !== 'gosto' && (
+                    <label className="fin-field"><span className="fin-field__label">Qtd.</span>
+                      <input className="fin-input" inputMode="decimal" value={l.qtdTexto} onChange={(e) => muda(l.chave, { qtdTexto: e.target.value })} /></label>
+                  )}
+                  <label className="fin-field"><span className="fin-field__label">Medida</span>
+                    <select className="fin-input" value={l.unit} onChange={(e) => muda(l.chave, { unit: e.target.value })}>
+                      {MEDIDAS.map((x) => <option key={x.key} value={x.key}>{x.nome}</option>)}
+                    </select></label>
+                  {l.unit !== 'gosto' && l.unit !== 'g' && l.unit !== 'kg' && (
+                    <label className="fin-field"><span className="fin-field__label">Peso total (g)</span>
+                      <input className="fin-input" inputMode="decimal" value={l.gramasTexto} placeholder={g != null ? `≈ ${Math.round(g)}` : 'Ex.: 50'}
+                        onChange={(e) => muda(l.chave, { gramasTexto: e.target.value })} /></label>
+                  )}
+                </div>
+                <label className="fin-field"><span className="fin-field__label">Observação</span>
+                  <input className="fin-input" value={l.note ?? ''} maxLength={120} placeholder="Ex.: picado, sem pele" onChange={(e) => muda(l.chave, { note: e.target.value })} /></label>
+                {precisaPeso && !l.gramasTexto && <p className="lar-dica">Informe o peso para calcular nutrientes e custo (ex.: 1 ovo ≈ 50 g).</p>}
+              </li>
+            );
+          })}
+        </ul>
+        <Botao icon={Plus} onClick={() => setBuscando(true)}>Adicionar ingrediente</Botao>
+      </fieldset>
+
+      <fieldset className="lar-bloco">
+        <legend>Modo de preparo</legend>
+        <ol className="lar-passos-edit">
+          {lista.map((p, k) => (
+            <li key={p.chave}>
+              <span className="lar-passo__n" aria-hidden>{k + 1}</span>
+              <label className="sr-only" htmlFor={`passo-${p.chave}`}>Passo {k + 1}</label>
+              <textarea id={`passo-${p.chave}`} className="fin-input lar-textarea lar-textarea--passo" rows={2} maxLength={1000} value={p.texto}
+                placeholder={k === 0 ? 'Ex.: Lave o arroz e deixe escorrer.' : 'Próximo passo'} onChange={(e) => mudaPasso(p.chave, e.target.value)} />
+              <div className="lar-passos-edit__acoes">
+                <button type="button" className="lar-icone-btn" aria-label={`Subir passo ${k + 1}`} disabled={k === 0} onClick={() => moverPasso(k, -1)}><ChevronUp size={18} aria-hidden /></button>
+                <button type="button" className="lar-icone-btn" aria-label={`Descer passo ${k + 1}`} disabled={k === lista.length - 1} onClick={() => moverPasso(k, 1)}><ChevronDown size={18} aria-hidden /></button>
+                <button type="button" className="lar-icone-btn" aria-label={`Apagar passo ${k + 1}`} disabled={lista.length === 1}
+                  onClick={() => setLista((l) => l.filter((x) => x.chave !== p.chave))}><Trash2 size={18} aria-hidden /></button>
               </div>
-              <div className="lar-ing-edit__campos">
-                {l.unit !== 'gosto' && (
-                  <label className="fin-field"><span className="fin-field__label">Qtd.</span>
-                    <input className="fin-input" inputMode="decimal" value={l.qtdTexto} onChange={(e) => muda(l.chave, { qtdTexto: e.target.value })} /></label>
-                )}
-                <label className="fin-field"><span className="fin-field__label">Medida</span>
-                  <select className="fin-input" value={l.unit} onChange={(e) => muda(l.chave, { unit: e.target.value })}>
-                    {MEDIDAS.map((x) => <option key={x.key} value={x.key}>{x.nome}</option>)}
-                  </select></label>
-                {l.unit !== 'gosto' && l.unit !== 'g' && l.unit !== 'kg' && (
-                  <label className="fin-field"><span className="fin-field__label">Peso total (g)</span>
-                    <input className="fin-input" inputMode="decimal" value={l.gramasTexto} placeholder={g != null ? `≈ ${Math.round(g)}` : 'Ex.: 50'}
-                      onChange={(e) => muda(l.chave, { gramasTexto: e.target.value })} /></label>
-                )}
-              </div>
-              {precisaPeso && !l.gramasTexto && <p className="lar-dica">Informe o peso para calcular nutrientes e custo (ex.: 1 ovo ≈ 50 g).</p>}
             </li>
-          );
-        })}
-      </ul>
-      <Botao icon={Plus} onClick={() => setBuscando(true)}>Adicionar ingrediente</Botao>
+          ))}
+        </ol>
+        <Botao icon={Plus} onClick={() => setLista((l) => [...l, { chave: novoId(), texto: '' }])}>Adicionar passo</Botao>
+      </fieldset>
 
-      <label className="fin-field"><span className="fin-field__label">Modo de preparo</span>
-        <textarea className="fin-input lar-textarea" rows={6} maxLength={8000} value={f.steps} onChange={(e) => setF({ ...f, steps: e.target.value })}
-          placeholder={'Um passo por linha.\nEx.: Refogue o alho no óleo.'} /></label>
+      <fieldset className="lar-bloco">
+        <legend>Dicas (opcional)</legend>
+        <label className="sr-only" htmlFor="dicas">Dicas</label>
+        <textarea id="dicas" className="fin-input lar-textarea" rows={3} maxLength={2000} value={f.tips}
+          placeholder="Ex.: Fica melhor no dia seguinte. Dá para congelar por 3 meses." onChange={(e) => setF({ ...f, tips: e.target.value })} />
+      </fieldset>
 
       {erro && <p className="estado estado--erro" role="alert">{erro}</p>}
       <Botao variant="principal" type="submit" disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar receita'}</Botao>

@@ -1,0 +1,28 @@
+/* Receitas Saudáveis (pacote) */
+.lar-saud__oferta { display: grid; gap: 10px; padding: 18px 16px; margin: var(--fin-espaco-2) 0; border-radius: var(--fin-raio-md);
+  background: linear-gradient(160deg, var(--fin-selo-fundo), var(--fin-superficie)); border: 1px solid var(--fin-borda); color: var(--fin-texto); }
+.lar-saud__oferta > svg { color: var(--fin-acao); }
+.lar-saud__oferta h2 { margin: 0; font-size: var(--fin-fs-titulo, 1.25rem); color: var(--fin-titulo); }
+.lar-saud__oferta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lar-saud__oferta li { display: flex; gap: 8px; align-items: flex-start; }
+.lar-saud__oferta li svg { flex: none; margin-top: 3px; color: var(--fin-acao); }
+.lar-saud__oferta .fin-btn { width: 100%; }
+.lar-saud__oferta small { color: var(--fin-texto-apoio); text-align: center; }
+.lar-saud__aviso { padding: 10px 12px; border-radius: var(--fin-raio-md); background: var(--fin-selo-fundo); color: var(--fin-texto); }
+.lar-saud__guia { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: var(--fin-espaco-2) 0; padding: 10px 14px;
+  border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); background: var(--fin-superficie); font: inherit; color: var(--fin-texto); text-align: left; cursor: pointer; }
+.lar-saud__guia svg { flex: none; color: var(--fin-acao); }
+.lar-saud__guia span { display: grid; }
+.lar-saud__guia small { color: var(--fin-texto-apoio); }
+.lar-saud__resumo { display: block; color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); font-weight: 400; margin: 2px 0 4px; }
+.lar-saud__acoes { display: grid; gap: 8px; margin: var(--fin-espaco-2) 0; }
+.lar-saud__acoes .fin-btn { width: 100%; }
+.lar-saud__guardar ul, .lar-saud .lar-dicas ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.lar-saud h1 svg, .lar-saud h2 svg { vertical-align: -3px; }
+
+/* entrada na lista de receitas */
+.lar-saud-banner { display: flex; align-items: center; gap: 12px; width: 100%; margin: var(--fin-espaco-2) 0; padding: 14px; border: 0; border-radius: var(--fin-raio-md);
+  background: linear-gradient(135deg, var(--fin-acao), var(--fin-titulo)); color: var(--fin-acao-texto); font: inherit; text-align: left; cursor: pointer; }
+.lar-saud-banner svg { flex: none; }
+.lar-saud-banner span { display: grid; gap: 2px; }
+.lar-saud-banner small { opacity: .9; }

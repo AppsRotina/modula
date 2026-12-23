@@ -2,9 +2,9 @@
  * Área Receitas: lista da casa, receita com nutrientes (TACO) e custo (memória de preços),
  * edição com ingredientes da TACO e "Mandar para a lista de compras".
  */
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChefHat, ChevronDown, ChevronUp, Clock, Flame, Heart, Lightbulb, Pencil, Plus, Search, ShoppingCart, Trash2, Users, Wallet, X } from 'lucide-react';
+import { ArrowLeft, ChefHat, ChevronDown, ChevronUp, Clock, Flame, Heart, Lightbulb, Pencil, Plus, Search, ShoppingCart, Sparkles, Trash2, Users, Wallet, X } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
 import { categoria } from '../compras/catalogo';
 import { novoId, useCompras } from '../compras/dados';
@@ -18,8 +18,11 @@ import {
 } from './regras';
 import '../compras/compras.css';
 import './receitas.css';
+import './saudaveis.css';
 
-type Ctx = { r: ReturnType<typeof useReceitas>; a: ReturnType<typeof useAlimentos>; c: ReturnType<typeof useCompras> };
+const Saudaveis = lazy(() => import('./Saudaveis'));
+
+export type Ctx = { r: ReturnType<typeof useReceitas>; a: ReturnType<typeof useAlimentos>; c: ReturnType<typeof useCompras> };
 
 export default function ReceitasPage() {
   const ctx: Ctx = { r: useReceitas(), a: useAlimentos(), c: useCompras() };
@@ -28,6 +31,7 @@ export default function ReceitasPage() {
       {ctx.r.erro && <p className="estado estado--erro" role="alert">{ctx.r.erro}</p>}
       <Routes>
         <Route index element={<Lista ctx={ctx} />} />
+        <Route path="saudaveis/*" element={<Suspense fallback={<Estado kind="carregando">Carregando...</Estado>}><Saudaveis ctx={ctx} /></Suspense>} />
         <Route path="nova" element={<Editar ctx={ctx} />} />
         <Route path=":id" element={<Ver ctx={ctx} />} />
         <Route path=":id/editar" element={<Editar ctx={ctx} />} />
@@ -55,6 +59,10 @@ function Lista({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <h1>Receitas</h1>
+      <button type="button" className="lar-saud-banner" onClick={() => navigate('/receitas/saudaveis')}>
+        <Sparkles size={26} aria-hidden />
+        <span><b>Receitas Saudáveis</b><small>150 receitas fáceis e gostosas, com calorias e guia de congelamento</small></span>
+      </button>
       {r.receitas.length > 0 && (
         <>
           <label className="lar-busca"><Search size={20} aria-hidden />
@@ -211,7 +219,7 @@ function Ver({ ctx }: { ctx: Ctx }) {
 }
 
 /** Informação nutricional visual: calorias, de onde vêm (anel) e % do valor diário. */
-function Nutricional({ n }: { n: ReturnType<typeof nutricao> }) {
+export function Nutricional({ n }: { n: ReturnType<typeof nutricao> }) {
   const pp = n.porPorcao;
   const vd = porcentagemVD(pp);
   const d = divisaoCalorias(pp);
@@ -260,7 +268,7 @@ function Nutricional({ n }: { n: ReturnType<typeof nutricao> }) {
   );
 }
 
-function Mandar({ ctx, receita, onFechar, onFeito }: { ctx: Ctx; receita: Receita; onFechar: () => void; onFeito: (m: string) => void }) {
+export function Mandar({ ctx, receita, onFechar, onFeito }: { ctx: Ctx; receita: Receita; onFechar: () => void; onFeito: (m: string) => void }) {
   const [vezes, setVezes] = useState(1);
   const itens = useMemo(() => paraLista(receita.ingredientes, ctx.a.mapa, vezes), [receita, ctx.a.mapa, vezes]);
   const [fora, setFora] = useState<Set<string>>(new Set());

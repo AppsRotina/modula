@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { admin, mp, RECURRING, syncPreapproval } from "../_shared/subscription.ts"
+import { applyPackPayment, parsePackRef } from "../_shared/pack.ts"
 
 // Recebe os avisos do Mercado Pago. O aviso só diz "algo mudou": o estado é sempre buscado
 // no próprio Mercado Pago, então um aviso falso não ativa nada.
@@ -27,6 +28,12 @@ serve(async (req) => {
       }
     } else if (topic === 'payment') {
       const res = await mp(`/v1/payments/${encodeURIComponent(resourceId)}`)
+      if (res.ok && parsePackRef(res.body?.external_reference)) {
+        // compra única de pacote (ex.: Receitas Saudáveis)
+        const r = await applyPackPayment(db, res.body)
+        console.log('webhook pack', resourceId, r)
+        return new Response(r.ok ? 'OK' : 'Retry', { status: r.ok ? 200 : 500 })
+      }
       if (res.ok) {
         preapprovalId = res.body?.metadata?.preapproval_id ?? null
         if (!preapprovalId && res.body?.external_reference) {

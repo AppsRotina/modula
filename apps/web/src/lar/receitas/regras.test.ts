@@ -106,3 +106,13 @@ describe('detalhes da receita', () => {
     expect(divisaoCalorias(n)).toEqual({ carbohydrates: 48, protein: 20, lipids: 32 }); // 240 + 100 + 162 kcal
   });
 });
+
+describe('pacote de receitas saudáveis', () => {
+  it('separa as dicas de como guardar das outras dicas', async () => {
+    const { separarDicas } = await import('./pacote');
+    expect(separarDicas('Use banana madura.\nComo guardar: 3 dias.\nCongelar: até 3 meses.')).toEqual({
+      dicas: ['Use banana madura.'], guardar: ['Como guardar: 3 dias.', 'Congelar: até 3 meses.'],
+    });
+    expect(separarDicas(null)).toEqual({ dicas: [], guardar: [] });
+  });
+});

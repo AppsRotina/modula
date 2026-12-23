@@ -26,3 +26,14 @@
 .lar-saud-banner svg { flex: none; }
 .lar-saud-banner span { display: grid; gap: 2px; }
 .lar-saud-banner small { opacity: .9; }
+
+/* celular: nada pode passar da largura da tela */
+.lar-saud { min-width: 0; max-width: 100%; overflow-x: hidden; overflow-wrap: anywhere; }
+.lar-saud > * , .lar-saud__oferta > *, .lar-saud__oferta li > span { min-width: 0; max-width: 100%; }
+.lar-saud__oferta { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.lar-saud__oferta > svg { width: 28px; height: 28px; justify-self: start; }
+.lar-saud .fin-btn { white-space: normal; height: auto; min-height: 48px; }
+.lar-saud .lar-cartoes, .lar-saud .lar-cartao, .lar-saud .lar-cartao__corpo { min-width: 0; max-width: 100%; }
+.lar-saud .lar-cartao__corpo { white-space: normal; text-align: left; }
+.lar-saud .lar-cartao__info { flex-wrap: wrap; }
+.lar-saud .lar-fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -82,12 +82,12 @@ function Vitrine({ p }: { p: P }) {
           <Sparkles size={28} aria-hidden />
           <h2 id="oferta-tit">{p.vitrine.length || 150} receitas fáceis, saudáveis e gostosas</h2>
           <ul>
-            <li><Check size={18} aria-hidden /> Poucos ingredientes e passo a passo detalhado</li>
-            <li><Check size={18} aria-hidden /> Calorias por porção e quanto do seu dia ela representa</li>
-            <li><Check size={18} aria-hidden /> Como guardar e guia de congelamento</li>
-            <li><Check size={18} aria-hidden /> Opções sem glúten, sem lactose, vegetarianas e veganas</li>
-            <li><Check size={18} aria-hidden /> Ingredientes direto para a lista de compras e para o cardápio</li>
-            <li><Check size={18} aria-hidden /> Pague uma vez: para sempre e para a casa toda</li>
+            <li><Check size={18} aria-hidden /><span>Poucos ingredientes e passo a passo detalhado</span></li>
+            <li><Check size={18} aria-hidden /><span>Calorias por porção e quanto do seu dia ela representa</span></li>
+            <li><Check size={18} aria-hidden /><span>Como guardar e guia de congelamento</span></li>
+            <li><Check size={18} aria-hidden /><span>Opções sem glúten, sem lactose, vegetarianas e veganas</span></li>
+            <li><Check size={18} aria-hidden /><span>Ingredientes direto para a lista de compras e para o cardápio</span></li>
+            <li><Check size={18} aria-hidden /><span>Pague uma vez: para sempre e para a casa toda</span></li>
           </ul>
           <Botao variant="principal" disabled={ocupado} onClick={comprar}>
             {ocupado ? 'Abrindo o pagamento...' : `Liberar por ${p.preco ? reais(p.preco) : 'R$ 39,90'}`}

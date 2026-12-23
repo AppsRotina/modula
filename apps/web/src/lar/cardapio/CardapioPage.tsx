@@ -14,7 +14,7 @@ import { hojeLocal, inicioDaSemana, somaDias } from '../limpeza/regras';
 import { useAlimentos, useReceitas } from '../receitas/dados';
 import { nomeCategoriaReceita } from '../receitas/regras';
 import { useCardapio } from './dados';
-import { GRUPOS, resumoPrato } from './simples';
+import { gruposDa, resumoPrato } from './simples';
 import { copiarSemana, custoDoPeriodo, diasDaSemana, kcalPorPessoa, listaDoPeriodo, REFEICOES, type Entrada, type Refeicao } from './regras';
 import '../compras/compras.css';
 import '../receitas/receitas.css';
@@ -198,7 +198,7 @@ function RefeicaoForm({ valor, dias, receitas, onFechar, onSalvar, onNovaReceita
           {modo === 'simples' ? (
             <>
               {prato.length > 0 && <p className="lar-prato-resumo" aria-live="polite"><b>Prato:</b> {resumoPrato(prato)}</p>}
-              {GRUPOS.map((g) => {
+              {gruposDa(v.meal).map((g) => {
                 const n = g.opcoes.filter((o) => prato.includes(o.nome)).length;
                 return (
                   <fieldset key={g.key} className="lar-grupo">

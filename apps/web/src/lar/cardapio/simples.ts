@@ -6,10 +6,12 @@
 import type { Alimento, Ingrediente } from '../receitas/regras';
 import { semAcento } from '../compras/regras';
 
-export type Grupo = 'carboidrato' | 'leguminosa' | 'proteina' | 'legume' | 'verdura';
-type Opcao = { nome: string; g: number; cat: string; un?: boolean };
+export type Grupo = 'carboidrato' | 'leguminosa' | 'proteina' | 'legume' | 'verdura' | 'bebida' | 'paes' | 'acompanha' | 'fruta' | 'extra';
+/** g = quantidade por pessoa (ml quando ml); compra = nome que vai para a lista, quando é diferente. */
+type Opcao = { nome: string; g: number; cat: string; ml?: boolean; compra?: string };
+type GrupoDef = { key: Grupo; nome: string; dica: string; opcoes: Opcao[] };
 
-export const GRUPOS: { key: Grupo; nome: string; dica: string; opcoes: Opcao[] }[] = [
+export const GRUPOS: GrupoDef[] = [
   { key: 'carboidrato', nome: 'Carboidrato', dica: 'Arroz, massas, pães', opcoes: [
     { nome: 'Arroz', g: 80, cat: 'mercearia' }, { nome: 'Arroz integral', g: 80, cat: 'mercearia' },
     { nome: 'Macarrão', g: 100, cat: 'mercearia' }, { nome: 'Lasanha', g: 120, cat: 'mercearia' },
@@ -50,10 +52,53 @@ export const GRUPOS: { key: Grupo; nome: string; dica: string; opcoes: Opcao[] }
   ] },
 ];
 
-const TODAS = new Map(GRUPOS.flatMap((gr) => gr.opcoes.map((o) => [semAcento(o.nome), o] as const)));
+/** Café da manhã, lanche e ceia: opções leves e saudáveis. */
+export const GRUPOS_LANCHE: GrupoDef[] = [
+  { key: 'bebida', nome: 'Bebidas', dica: 'Café, leite, suco, chá', opcoes: [
+    { nome: 'Café', g: 10, cat: 'mercearia', compra: 'Café em pó' }, { nome: 'Leite', g: 200, cat: 'frios', ml: true },
+    { nome: 'Café com leite', g: 150, cat: 'frios', ml: true, compra: 'Leite' }, { nome: 'Suco natural', g: 250, cat: 'hortifruti', compra: 'Laranja' },
+    { nome: 'Chá', g: 2, cat: 'mercearia' }, { nome: 'Vitamina de frutas', g: 120, cat: 'hortifruti', compra: 'Banana' },
+    { nome: 'Iogurte natural', g: 170, cat: 'frios' }, { nome: 'Água de coco', g: 300, cat: 'bebidas', ml: true },
+  ] },
+  { key: 'paes', nome: 'Pães e salgados', dica: 'Sanduíche, tapioca, torta', opcoes: [
+    { nome: 'Sanduíche natural', g: 50, cat: 'padaria', compra: 'Pão de forma integral' }, { nome: 'Pão francês', g: 50, cat: 'padaria' },
+    { nome: 'Pão integral', g: 50, cat: 'padaria' }, { nome: 'Tapioca', g: 60, cat: 'mercearia', compra: 'Goma de tapioca' },
+    { nome: 'Crepioca', g: 30, cat: 'mercearia', compra: 'Goma de tapioca' }, { nome: 'Cuscuz', g: 60, cat: 'mercearia', compra: 'Flocão de milho' },
+    { nome: 'Torta salgada', g: 120, cat: 'padaria' }, { nome: 'Bolinho de carne', g: 80, cat: 'acougue', compra: 'Carne moída' },
+    { nome: 'Bolo caseiro', g: 60, cat: 'padaria' }, { nome: 'Panqueca de banana', g: 60, cat: 'hortifruti', compra: 'Banana' },
+    { nome: 'Biscoito integral', g: 30, cat: 'mercearia' }, { nome: 'Wrap integral', g: 40, cat: 'padaria' },
+  ] },
+  { key: 'acompanha', nome: 'Proteínas e recheios', dica: 'Ovo, queijo, frango', opcoes: [
+    { nome: 'Omelete', g: 100, cat: 'frios', compra: 'Ovo' }, { nome: 'Ovo mexido', g: 100, cat: 'frios', compra: 'Ovo' },
+    { nome: 'Ovo cozido', g: 50, cat: 'frios', compra: 'Ovo' }, { nome: 'Queijo branco', g: 30, cat: 'frios' },
+    { nome: 'Ricota', g: 30, cat: 'frios' }, { nome: 'Requeijão', g: 20, cat: 'frios' },
+    { nome: 'Peito de peru', g: 30, cat: 'frios' }, { nome: 'Frango desfiado', g: 50, cat: 'acougue', compra: 'Peito de frango' },
+    { nome: 'Atum', g: 40, cat: 'mercearia' }, { nome: 'Pasta de amendoim', g: 15, cat: 'mercearia' },
+  ] },
+  { key: 'fruta', nome: 'Frutas', dica: 'Banana, mamão, maçã', opcoes: [
+    { nome: 'Banana', g: 100, cat: 'hortifruti' }, { nome: 'Maçã', g: 130, cat: 'hortifruti' },
+    { nome: 'Mamão', g: 150, cat: 'hortifruti' }, { nome: 'Laranja', g: 150, cat: 'hortifruti' },
+    { nome: 'Melancia', g: 200, cat: 'hortifruti' }, { nome: 'Melão', g: 150, cat: 'hortifruti' },
+    { nome: 'Morango', g: 100, cat: 'hortifruti' }, { nome: 'Uva', g: 100, cat: 'hortifruti' },
+    { nome: 'Abacate', g: 80, cat: 'hortifruti' }, { nome: 'Manga', g: 150, cat: 'hortifruti' },
+    { nome: 'Pera', g: 130, cat: 'hortifruti' }, { nome: 'Abacaxi', g: 120, cat: 'hortifruti' },
+  ] },
+  { key: 'extra', nome: 'Extras', dica: 'Aveia, granola, castanhas', opcoes: [
+    { nome: 'Aveia', g: 20, cat: 'mercearia' }, { nome: 'Granola', g: 30, cat: 'mercearia' },
+    { nome: 'Chia', g: 10, cat: 'mercearia' }, { nome: 'Mel', g: 10, cat: 'mercearia' },
+    { nome: 'Castanhas', g: 20, cat: 'mercearia' }, { nome: 'Linhaça', g: 10, cat: 'mercearia' },
+  ] },
+];
+
+/** Grupos que aparecem para cada refeição. */
+export const gruposDa = (meal: string) => (meal === 'cafe' || meal === 'lanche' || meal === 'ceia' ? GRUPOS_LANCHE : GRUPOS);
+
+const TODAS = new Map([...GRUPOS, ...GRUPOS_LANCHE].flatMap((gr) => gr.opcoes.map((o) => [semAcento(o.nome), o] as const)));
+
+const COMPRA = new Map([...GRUPOS, ...GRUPOS_LANCHE].flatMap((gr) => gr.opcoes.filter((o) => o.compra).map((o) => [semAcento(o.compra!), o.cat] as const)));
 
 /** Categoria do mercado de um alimento do prato simples (null se não for do catálogo). */
-export const categoriaSimples = (nome: string) => TODAS.get(semAcento(nome))?.cat ?? null;
+export const categoriaSimples = (nome: string) => TODAS.get(semAcento(nome))?.cat ?? COMPRA.get(semAcento(nome)) ?? null;
 
 /** Texto curto do prato: "Arroz, Feijão carioca e Frango". */
 export function resumoPrato(itens: string[]): string {
@@ -72,6 +117,7 @@ function acharAlimento(nome: string, alimentos: Map<number, Alimento>): number |
 export function ingredientesSimples(itens: string[], pessoas: number, alimentos: Map<number, Alimento>): Ingrediente[] {
   return itens.map((nome) => {
     const o = TODAS.get(semAcento(nome));
-    return { food_id: acharAlimento(nome, alimentos), name: nome, quantity: (o?.g ?? 100) * pessoas, unit: 'g', grams: null, note: null };
+    const compra = o?.compra ?? nome;
+    return { food_id: acharAlimento(compra, alimentos), name: compra, quantity: (o?.g ?? 100) * pessoas, unit: o?.ml ? 'ml' : 'g', grams: null, note: null };
   });
 }

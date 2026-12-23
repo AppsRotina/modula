@@ -75,3 +75,20 @@ describe('prato simples', () => {
     expect(custoDoPeriodo([simples({ items: ['Arroz'] })], receitas, alimentos, precos)).toEqual({ total: 1.2, incompletas: 0 });
   });
 });
+
+describe('lanches', () => {
+  it('café, lanche e ceia mostram opções leves; almoço e jantar o prato', async () => {
+    const { gruposDa } = await import('./simples');
+    expect(gruposDa('lanche').map((g) => g.nome)).toEqual(['Bebidas', 'Pães e salgados', 'Proteínas e recheios', 'Frutas', 'Extras']);
+    expect(gruposDa('cafe')).toBe(gruposDa('ceia'));
+    expect(gruposDa('almoco')[0].nome).toBe('Carboidrato');
+  });
+  it('itens preparados viram o que se compra (omelete → ovo, tapioca → goma, leite em ml)', () => {
+    const l = listaDoPeriodo([ent({ meal: 'lanche', recipe_id: null, free_text: 'x', items: ['Omelete', 'Tapioca', 'Leite'], servings: 2 })], receitas, alimentos);
+    expect(l).toEqual([
+      { name: 'Ovo', category: 'frios', food_id: 2, quantity: 200, unit: 'g' },
+      { name: 'Goma de tapioca', category: 'mercearia', food_id: null, quantity: 120, unit: 'g' },
+      { name: 'Leite', category: 'frios', food_id: null, quantity: 400, unit: 'ml' },
+    ]);
+  });
+});

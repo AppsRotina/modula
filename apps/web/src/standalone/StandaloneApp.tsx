@@ -27,13 +27,14 @@ import { AssinaturaPagina } from './AssinaturaPagina';
 import './assinatura.css';
 import { configLooksValid, readInviteToken } from './inviteToken';
 import { ErroArea } from './ErroArea';
-import { AREAS, CardapioPage } from './LarAreas';
+import { AREAS } from './LarAreas';
 
 const PeoplePage = lazy(() => import('./PeoplePage'));
 const PerfilPage = lazy(() => import('./PerfilPage'));
 const LimpezaPage = lazy(() => import('../lar/limpeza/LimpezaPage'));
 const ComprasPage = lazy(() => import('../lar/compras/ComprasPage'));
 const ReceitasPage = lazy(() => import('../lar/receitas/ReceitasPage'));
+const CardapioPage = lazy(() => import('../lar/cardapio/CardapioPage'));
 
 function Splash() {
   return <div className="fin-root"><div className="fin-wrap fin-narrow"><Estado kind="carregando">Carregando...</Estado></div></div>;
@@ -134,7 +135,7 @@ function StandaloneInner() {
             {available.map((m) => { const Page = pageFor(m); return <Route key={m.id} path={`${m.route}/*`} element={<Page />} />; })}
             <Route path="/limpeza/*" element={<LimpezaPage />} />
             <Route path="/receitas/*" element={<ReceitasPage />} />
-            {!prontas.has('/cardapio') && <Route path="/cardapio" element={<CardapioPage />} />}
+            <Route path="/cardapio/*" element={<CardapioPage />} />
             <Route path="/compras/*" element={<ComprasPage />} />
             <Route path="/perfil" element={<PerfilPage />} />
             <Route path="/pessoas" element={<PeoplePage />} />

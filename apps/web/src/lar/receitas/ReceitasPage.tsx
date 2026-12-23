@@ -8,6 +8,7 @@ import { ArrowLeft, ChefHat, ChevronDown, ChevronUp, Clock, Flame, Heart, Lightb
 import { Botao, Estado } from '../../lib/ui';
 import { categoria } from '../compras/catalogo';
 import { novoId, useCompras } from '../compras/dados';
+import { avisoDaLista, juntarNaLista } from '../compras/juntar';
 import { precoLembrado, qtd, reais, semAcento } from '../compras/regras';
 import { useAlimentos, useReceitas } from './dados';
 import {
@@ -259,27 +260,6 @@ function Nutricional({ n }: { n: ReturnType<typeof nutricao> }) {
   );
 }
 
-/** Junta os itens na lista de compras (soma se já existe com a mesma unidade). */
-function juntarNaLista(c: Ctx['c'], itens: ItemDeLista[]) {
-  let novos = 0, somados = 0;
-  for (const it of itens) {
-    const igual = c.itens.find((i) => !i.in_cart && semAcento(i.name) === semAcento(it.name));
-    if (igual && igual.unit === it.unit) {
-      c.salvar({ ...igual, quantity: Math.round((igual.quantity + it.quantity) * 1000) / 1000 });
-      somados++;
-    } else if (igual) {
-      somados++; // unidade diferente: mantém o que já estava (a pessoa ajusta)
-    } else {
-      c.salvar({
-        id: novoId(), name: it.name, category: it.category, food_id: it.food_id, quantity: it.quantity, unit: it.unit,
-        expected_price: precoLembrado(c.precos, it), paid_price: null, in_cart: false, note: null,
-      });
-      novos++;
-    }
-  }
-  return { novos, somados };
-}
-
 function Mandar({ ctx, receita, onFechar, onFeito }: { ctx: Ctx; receita: Receita; onFechar: () => void; onFeito: (m: string) => void }) {
   const [vezes, setVezes] = useState(1);
   const itens = useMemo(() => paraLista(receita.ingredientes, ctx.a.mapa, vezes), [receita, ctx.a.mapa, vezes]);
@@ -287,7 +267,7 @@ function Mandar({ ctx, receita, onFechar, onFeito }: { ctx: Ctx; receita: Receit
   const escolhidos = itens.filter((i) => !fora.has(i.name));
   const enviar = () => {
     const r = juntarNaLista(ctx.c, escolhidos);
-    onFeito(`${r.novos} item(ns) novo(s) na lista${r.somados ? `, ${r.somados} já estava(m) e foi(ram) somado(s)` : ''}.`);
+    onFeito(avisoDaLista(r));
   };
   return (
     <div className="lar-sheet__fundo" onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}>

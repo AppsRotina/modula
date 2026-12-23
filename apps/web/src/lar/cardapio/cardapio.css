@@ -1,0 +1,33 @@
+/* Cardápio (usa as peças de Limpeza, Compras e Receitas) */
+.lar-semana { margin-top: var(--fin-espaco-2); }
+.lar-semana strong { text-align: center; flex: 1; }
+.lar-cardapio__acoes { display: grid; gap: 8px; margin-bottom: var(--fin-espaco-2); }
+.lar-cardapio__acoes .fin-btn { width: 100%; }
+
+.lar-dias-cardapio { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.lar-dia-card { background: var(--fin-superficie); border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); padding: 12px 14px 8px; }
+.lar-dia-card--hoje { border: 2px solid var(--fin-acao); }
+.lar-dia-card__topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lar-dia-card__topo h2 { margin: 0; font-size: var(--fin-fs-corpo-lg); color: var(--fin-titulo); }
+.lar-dia-card__topo h2 span { font-weight: 400; color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); margin-left: 4px; }
+.lar-selo-hoje { padding: 2px 10px; border-radius: var(--fin-raio-pill); background: var(--fin-acao); color: var(--fin-acao-texto); font-size: var(--fin-fs-selo); font-weight: 700; }
+
+.lar-refeicoes { list-style: none; margin: 8px 0 0; padding: 0; }
+.lar-refeicoes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tipo acoes" "nome acoes" "info acoes"; column-gap: 8px; padding: 8px 0; border-top: 1px solid var(--fin-borda); }
+.lar-refeicao__tipo { grid-area: tipo; font-size: var(--fin-fs-selo); font-weight: 700; color: var(--fin-selo-texto); text-transform: uppercase; letter-spacing: .04em; }
+.lar-refeicao__nome { grid-area: nome; justify-self: start; text-align: left; padding: 2px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--fin-texto); min-width: 0; overflow-wrap: anywhere; }
+button.lar-refeicao__nome { cursor: pointer; text-decoration: underline; text-decoration-color: var(--fin-borda); text-underline-offset: 3px; }
+.lar-refeicao__info { grid-area: info; display: flex; flex-wrap: wrap; gap: 10px; color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); }
+.lar-refeicao__acoes { grid-area: acoes; align-self: center; display: flex; }
+.lar-refeicao__acoes .lar-icone-btn { width: 44px; height: 44px; }
+.lar-dia-card__add { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--fin-selo-texto); cursor: pointer; }
+
+/* segmento com botões (sem links) */
+.lar-seg--botoes button { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 0; border-radius: var(--fin-raio-pill); background: none; font: inherit; color: var(--fin-texto-apoio); font-weight: 600; cursor: pointer; }
+.lar-seg--botoes button.active { background: var(--fin-superficie); color: var(--fin-titulo); box-shadow: 0 1px 4px rgba(36,0,69,.1); }
+
+.lar-opcoes--receitas { max-height: 280px; overflow-y: auto; }
+.lar-opcao--on { background: var(--fin-selo-fundo) !important; }
+.lar-opcao__marca { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--fin-borda); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--fin-acao-texto); }
+.lar-opcao--on .lar-opcao__marca { background: var(--fin-acao); border-color: var(--fin-acao); }
+.lar-apoio svg { vertical-align: -3px; }

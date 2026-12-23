@@ -41,11 +41,26 @@ export function useLimpeza() {
     setCarregando(true);
     carregar();
     if (!casa) return;
-    const canal = supabase.channel(`limpeza-${casa}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'cleaning_tasks', filter: `organization_id=eq.${casa}` }, () => carregar())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'cleaning_occurrences', filter: `organization_id=eq.${casa}` }, () => carregar())
-      .subscribe();
-    return () => { supabase.removeChannel(canal); };
+    // Tempo real usa WebSocket. Alguns navegadores bloqueiam (Safari com proteção avançada / Modo de Isolamento).
+    // Nesse caso o app segue funcionando e atualiza a cada 20 s e ao voltar para a tela.
+    let canal: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      canal = supabase.channel(`limpeza-${casa}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cleaning_tasks', filter: `organization_id=eq.${casa}` }, () => carregar())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cleaning_occurrences', filter: `organization_id=eq.${casa}` }, () => carregar())
+        .subscribe();
+    } catch (e) {
+      console.warn('tempo real indisponível', e);
+      canal = null;
+    }
+    const aoVoltar = () => { if (document.visibilityState === 'visible') carregar(); };
+    document.addEventListener('visibilitychange', aoVoltar);
+    const intervalo = canal ? null : setInterval(carregar, 20000);
+    return () => {
+      document.removeEventListener('visibilitychange', aoVoltar);
+      if (intervalo) clearInterval(intervalo);
+      if (canal) { try { supabase.removeChannel(canal); } catch { /* sem tempo real */ } }
+    };
   }, [casa, carregar]);
 
   /** Conclui (ou dispensa) os dias informados de uma tarefa. */

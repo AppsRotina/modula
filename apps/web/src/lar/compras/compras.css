@@ -61,3 +61,7 @@
 .lar-opcoes small { color: var(--fin-texto-apoio); font-size: var(--fin-fs-selo); }
 .lar-opcoes__livre { color: var(--fin-selo-texto) !important; font-weight: 700; }
 .lar-fonte { margin-top: var(--fin-espaco-4); text-align: center; font-size: var(--fin-fs-selo); color: var(--fin-texto-apoio); }
+.lar-cat__valor { font-weight: 700; color: var(--fin-titulo); font-size: var(--fin-fs-legenda); }
+.lar-pilula__marca { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(31,26,46,.45); background: rgba(255,255,255,.6); flex: none; }
+.lar-pilula__corpo:hover .lar-pilula__marca { border-color: #1f1a2e; }
+.lar-dica--marcar { margin: var(--fin-espaco-2) 0 0; }

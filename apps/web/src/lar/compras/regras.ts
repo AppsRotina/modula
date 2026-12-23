@@ -128,3 +128,29 @@ export function buscarOpcoes(texto: string, opcoes: Opcao[], limite = 8): Opcao[
   const porTamanho = (a: Opcao, b: Opcao) => a.nome.length - b.nome.length || a.nome.localeCompare(b.nome, 'pt-BR');
   return [...comeca.sort(porTamanho), ...palavra.sort(porTamanho)].slice(0, limite);
 }
+
+/** Um preço pago no passado (para a memória de preços da casa). */
+export type PrecoPago = { name: string; food_id: number | null; quantity: number; unit: string; paid_price: number; quando: string };
+
+/**
+ * Memória de preços: o preço por unidade da última vez que a casa pagou este item
+ * (mesmo alimento da TACO ou mesmo nome) na mesma unidade. null se nunca pagou.
+ */
+export function precoLembrado(historico: PrecoPago[], item: { name: string; food_id?: number | null; unit: string }): number | null {
+  const nome = semAcento(item.name).trim();
+  const iguais = historico
+    .filter((h) => h.unit === item.unit && h.quantity > 0 && ((item.food_id != null && h.food_id === item.food_id) || semAcento(h.name).trim() === nome))
+    .sort((a, b) => b.quando.localeCompare(a.quando));
+  return iguais.length ? Math.round((iguais[0].paid_price / iguais[0].quantity) * 100) / 100 : null;
+}
+
+/** Soma por categoria do que ainda falta comprar (esperado). */
+export function totalPorCategoria(itens: Item[]) {
+  const m = new Map<string, number>();
+  for (const i of itens) {
+    if (i.in_cart) continue;
+    const e = esperadoDoItem(i);
+    if (e != null) m.set(i.category, Math.round(((m.get(i.category) ?? 0) + e) * 100) / 100);
+  }
+  return m;
+}

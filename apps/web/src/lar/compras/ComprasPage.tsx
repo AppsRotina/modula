@@ -8,7 +8,7 @@ import { ChevronDown, CloudOff, Pencil, Plus, ShoppingBasket, Trash2, X } from '
 import { Botao, Estado } from '../../lib/ui';
 import { CATEGORIAS, categoria, UNIDADES } from './catalogo';
 import { novoId, useCompras, useOpcoes } from './dados';
-import { adivinharCategoria, buscarOpcoes, esperadoDoItem, lerEntrada, lerValor, porCategoria, qtd, reais, semAcento, totais, type Item, type Opcao } from './regras';
+import { adivinharCategoria, buscarOpcoes, esperadoDoItem, precoLembrado, totalPorCategoria, lerEntrada, lerValor, porCategoria, qtd, reais, semAcento, totais, type Item, type Opcao } from './regras';
 import './compras.css';
 
 type Compras = ReturnType<typeof useCompras>;
@@ -43,6 +43,7 @@ function Lista({ c }: { c: Compras }) {
   const opcoes = useOpcoes();
   const t = useMemo(() => totais(c.itens), [c.itens]);
   const grupos = useMemo(() => porCategoria(c.itens), [c.itens]);
+  const porCat = useMemo(() => totalPorCategoria(c.itens), [c.itens]);
   const cesta = useMemo(() => c.itens.filter((i) => i.in_cart).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), [c.itens]);
   const achados = useMemo(() => buscarOpcoes(texto, opcoes), [texto, opcoes]);
 
@@ -58,7 +59,7 @@ function Lista({ c }: { c: Compras }) {
     else c.salvar({
       id: novoId(), name: nome, quantity: lido.quantity, unit: lido.unit,
       category: escolha ? escolha.category : adivinharCategoria(nome), food_id: escolha?.food_id ?? null,
-      expected_price: null, paid_price: null, in_cart: false, note: null,
+      expected_price: precoLembrado(c.precos, { name: nome, food_id: escolha?.food_id ?? null, unit: lido.unit }), paid_price: null, in_cart: false, note: null,
     });
     setTexto('');
   };
@@ -122,6 +123,7 @@ function Lista({ c }: { c: Compras }) {
         </div>
       )}
 
+      {grupos.length > 0 && <p className="lar-dica lar-dica--marcar">Toque no item quando ele for para o carrinho. Ele vai para “Já comprados”.</p>}
       {grupos.map((g) => {
         const cat = categoria(g.key);
         const aberta = !fechadas.has(g.key);
@@ -130,7 +132,8 @@ function Lista({ c }: { c: Compras }) {
             <button type="button" className="lar-cat__topo" aria-expanded={aberta} onClick={() => alternar(g.key)}>
               <span className="lar-cat__bola" aria-hidden />
               <span className="lar-cat__nome">{cat.nome}</span>
-              <span className="lar-cat__n">{g.itens.length}</span>
+              {porCat.get(g.key) != null && <span className="lar-cat__valor">{reais(porCat.get(g.key)!)}</span>}
+              <span className="lar-cat__n" aria-label={`${g.itens.length} itens`}>{g.itens.length}</span>
               <ChevronDown size={20} aria-hidden className={aberta ? 'lar-gira' : ''} />
             </button>
             {aberta && (
@@ -138,6 +141,7 @@ function Lista({ c }: { c: Compras }) {
                 {g.itens.map((i) => (
                   <li key={i.id} className="lar-pilula">
                     <button type="button" className="lar-pilula__corpo" onClick={() => c.salvar({ ...i, in_cart: true })} aria-label={`Colocar ${i.name} na cesta`}>
+                      <span className="lar-pilula__marca" aria-hidden />
                       <span>{i.name}</span>
                       {(i.quantity !== 1 || i.unit !== 'un') && <b>{qtd(i)}</b>}
                       {esperadoDoItem(i) != null && <small>{reais(esperadoDoItem(i)!)}</small>}
@@ -153,7 +157,7 @@ function Lista({ c }: { c: Compras }) {
 
       {cesta.length > 0 && (
         <section className="lar-cesta" aria-labelledby="cesta-tit">
-          <h2 id="cesta-tit" className="lar-secao"><ShoppingBasket size={20} aria-hidden /> Na cesta de compras ({cesta.length})</h2>
+          <h2 id="cesta-tit" className="lar-secao"><ShoppingBasket size={20} aria-hidden /> Já comprados, na cesta ({cesta.length})</h2>
           <ul className="lar-cartoes">
             {cesta.map((i) => (
               <li key={i.id} className="lar-cesta__item" style={{ ['--cat' as string]: categoria(i.category).cor }}>

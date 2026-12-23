@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useOrg } from '../../org/OrgProvider';
-import type { Item, Opcao } from './regras';
+import type { Item, Opcao, PrecoPago } from './regras';
 import { ITENS_CASA } from './catalogo';
 
 export type Compra = { id: string; store: string | null; total_expected: number | null; total_paid: number | null; finished_at: string };
@@ -41,6 +41,8 @@ export function useCompras() {
   const [listaId, setListaId] = useState<string | null>(() => ler(kLista, null));
   const [itens, setItens] = useState<Item[]>(() => ler(kItens, []));
   const [historico, setHistorico] = useState<Compra[]>([]);
+  const kPrecos = `lar-compras-precos-${casa}`;
+  const [precos, setPrecos] = useState<PrecoPago[]>(() => ler(kPrecos, []));
   const [carregando, setCarregando] = useState(() => !ler<Item[] | null>(kItens, null));
   const [offline, setOffline] = useState(typeof navigator !== 'undefined' && !navigator.onLine);
   const [pendentes, setPendentes] = useState(() => ler<Op[]>(kFila, []).length);
@@ -94,10 +96,13 @@ export function useCompras() {
     try {
       await enviarFila();
       const lista = await listaAberta();
-      const [i, h] = await Promise.all([
+      const [i, h, p] = await Promise.all([
         supabase.from('shopping_items').select(CAMPOS).eq('list_id', lista!).order('created_at'),
         supabase.from('shopping_lists').select('id, store, total_expected, total_paid, finished_at')
           .eq('organization_id', casa).eq('status', 'done').order('finished_at', { ascending: false }).limit(24),
+        // memória de preços: o que a casa já pagou (mais recentes primeiro)
+        supabase.from('shopping_items').select('name, food_id, quantity, unit, paid_price, created_at').eq('organization_id', casa)
+          .not('paid_price', 'is', null).order('created_at', { ascending: false }).limit(600),
       ]);
       if (i.error) throw i.error;
       // mudanças ainda na fila continuam valendo por cima do que veio do banco
@@ -109,6 +114,7 @@ export function useCompras() {
       setItens(lista2); guardar(kItens, lista2);
       setListaId(lista); guardar(kLista, lista);
       setHistorico(((h.data ?? []) as Compra[]).map((c) => ({ ...c, total_expected: num(c.total_expected), total_paid: num(c.total_paid) })));
+      if (!p.error) { const lista3 = ((p.data ?? []) as Record<string, unknown>[]).map((x) => ({ name: x.name as string, food_id: (x.food_id as number | null) ?? null, quantity: Number(x.quantity), unit: x.unit as string, paid_price: Number(x.paid_price), quando: x.created_at as string })); setPrecos(lista3); guardar(kPrecos, lista3); }
       setOffline(false); setErro('');
     } catch (e) {
       const msg = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);
@@ -116,7 +122,7 @@ export function useCompras() {
       else setErro(`Não foi possível carregar a lista. Detalhe: ${msg}`);
     }
     setCarregando(false);
-  }, [casa, enviarFila, listaAberta, kItens, kLista, kFila]);
+  }, [casa, enviarFila, listaAberta, kItens, kLista, kFila, kPrecos]);
 
   useEffect(() => {
     setItens(ler(kItens, [])); setListaId(ler(kLista, null)); setPendentes(ler<Op[]>(kFila, []).length);
@@ -172,7 +178,7 @@ export function useCompras() {
     return '';
   }, [casa, enviarFila, carregar, kFila]);
 
-  return { casa, listaId, itens, historico, carregando, offline, pendentes, erro, salvar, apagar, finalizar, recarregar: carregar };
+  return { casa, listaId, itens, historico, precos, carregando, offline, pendentes, erro, salvar, apagar, finalizar, recarregar: carregar };
 }
 
 /**

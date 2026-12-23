@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adivinharCategoria, buscarOpcoes, lerEntrada, lerValor, porCategoria, qtd, totais, type Item, type Opcao } from './regras';
+import { adivinharCategoria, buscarOpcoes, lerEntrada, lerValor, porCategoria, precoLembrado, qtd, totais, totalPorCategoria, type Item, type Opcao, type PrecoPago } from './regras';
 
 const item = (p: Partial<Item>): Item => ({
   id: Math.random().toString(36), name: 'Arroz', category: 'mercearia', quantity: 1, unit: 'un',
@@ -88,5 +88,36 @@ describe('busca de alimentos', () => {
   });
   it('não sugere nada com menos de 2 letras', () => {
     expect(buscarOpcoes('a', opcoes)).toEqual([]);
+  });
+});
+
+describe('memória de preços', () => {
+  const h: PrecoPago[] = [
+    { name: 'Arroz', food_id: 5, quantity: 5, unit: 'kg', paid_price: 25, quando: '2026-12-01' },
+    { name: 'Arroz', food_id: 5, quantity: 5, unit: 'kg', paid_price: 30, quando: '2026-12-15' },
+    { name: 'Arroz', food_id: 5, quantity: 2, unit: 'un', paid_price: 14, quando: '2026-12-20' },
+    { name: 'Detergente', food_id: null, quantity: 3, unit: 'un', paid_price: 7.5, quando: '2026-12-10' },
+  ];
+  it('usa o último preço pago, por unidade, na mesma unidade', () => {
+    expect(precoLembrado(h, { name: 'Arroz', food_id: 5, unit: 'kg' })).toBe(6);
+    expect(precoLembrado(h, { name: 'Arroz', food_id: 5, unit: 'un' })).toBe(7);
+  });
+  it('acha pelo nome quando não tem alimento da TACO', () => {
+    expect(precoLembrado(h, { name: 'detergente', unit: 'un' })).toBe(2.5);
+  });
+  it('sem histórico, não inventa preço', () => {
+    expect(precoLembrado(h, { name: 'Feijão', food_id: 9, unit: 'kg' })).toBeNull();
+  });
+});
+
+describe('total por categoria', () => {
+  it('soma o esperado do que falta, por categoria', () => {
+    const m = totalPorCategoria([
+      item({ category: 'mercearia', quantity: 2, expected_price: 5 }),
+      item({ category: 'mercearia', quantity: 1, expected_price: 3.5 }),
+      item({ category: 'limpeza', expected_price: 4, in_cart: true }),
+      item({ category: 'limpeza' }),
+    ]);
+    expect(Object.fromEntries(m)).toEqual({ mercearia: 13.5 });
   });
 });

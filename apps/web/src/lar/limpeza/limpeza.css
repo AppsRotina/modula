@@ -109,3 +109,5 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-cartao--rodando { border-color: var(--fin-acao); box-shadow: inset 6px 0 0 var(--fin-acao); }
 .lar-cronometro { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--fin-raio-pill); background: var(--fin-selo-fundo); color: var(--fin-selo-texto); font-weight: 700; font-variant-numeric: tabular-nums; }
 .lar-hbar:has(.lar-hbar__tempo) { grid-template-columns: minmax(90px, 35%) 1fr 84px; }
+.lar-fab--texto { width: auto; height: 56px; padding: 0 22px 0 18px; border-radius: var(--fin-raio-pill); gap: 8px; font: inherit; font-weight: 700; font-size: var(--fin-fs-corpo-lg); }
+.lar-tempo-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; margin-top: 4px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-pill); background: var(--fin-superficie); color: var(--fin-selo-texto); font: inherit; font-size: var(--fin-fs-legenda); font-weight: 600; cursor: pointer; }

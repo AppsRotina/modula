@@ -98,6 +98,14 @@ export function useLimpeza() {
     carregar();
   }, [casa, carregar]);
 
+  /** Corrige à mão quanto tempo a tarefa levou (null apaga o tempo). */
+  const ajustarTempo = useCallback(async (taskId: string, data: string, segundos: number | null) => {
+    setRegistros((rs) => rs.map((x) => (x.task_id === taskId && x.due_date === data ? { ...x, duration_seconds: segundos } : x)));
+    const r = await supabase.from('cleaning_occurrences').update({ duration_seconds: segundos }).eq('task_id', taskId).eq('due_date', data);
+    if (r.error) setErro(`Não foi possível salvar o tempo. Detalhe: ${r.error.message}`);
+    carregar();
+  }, [carregar]);
+
   /** Desfaz um registro (desmarcar a tarefa do dia). */
   const desfazer = useCallback(async (taskId: string, data: string) => {
     setRegistros((rs) => rs.filter((x) => !(x.task_id === taskId && x.due_date === data)));
@@ -122,7 +130,7 @@ export function useLimpeza() {
     return r.error ? 'Não foi possível remover. Tente de novo.' : null;
   }, [carregar]);
 
-  return { casa, tarefas, registros, membros, carregando, erro, registrar, iniciar, desfazer, salvarTarefa, removerTarefa, recarregar: carregar };
+  return { casa, tarefas, registros, membros, carregando, erro, registrar, iniciar, ajustarTempo, desfazer, salvarTarefa, removerTarefa, recarregar: carregar };
 }
 
 /** Registros de um período qualquer (estatísticas). */

@@ -114,8 +114,9 @@ describe('controle de tempo', () => {
   it('relógio e duração em texto', () => {
     expect(relogio(75)).toBe('1:15');
     expect(relogio(3725)).toBe('1:02:05');
-    expect(duracao(30)).toBe('menos de 1 min');
-    expect(duracao(90)).toBe('2 min');
+    expect(duracao(30)).toBe('30 s');
+    expect(duracao(90)).toBe('1 min 30 s');
+    expect(duracao(600)).toBe('10 min');
     expect(duracao(3900)).toBe('1 h 5 min');
     expect(duracao(7200)).toBe('2 h');
   });

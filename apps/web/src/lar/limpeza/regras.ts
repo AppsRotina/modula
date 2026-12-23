@@ -174,10 +174,11 @@ export function relogio(s: number): string {
 
 /** 90 → "2 min"; 3900 → "1 h 5 min"; menos de 1 minuto → "menos de 1 min" */
 export function duracao(s: number): string {
-  if (s < 60) return 'menos de 1 min';
-  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-  if (!h) return `${m} min`;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  s = Math.max(0, Math.round(s));
+  if (s < 60) return `${s} s`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), seg = s % 60;
+  if (h) return m ? `${h} h ${m} min` : `${h} h`;
+  return seg ? `${m} min ${seg} s` : `${m} min`;
 }
 
 function tempos(feitas: Registro[], porId: Map<string, Tarefa>) {

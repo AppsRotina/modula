@@ -51,6 +51,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
   const hoje = hojeLocal();
   const [dia, setDia] = useState(hoje);
   const [filtroAberto, setFiltroAberto] = useState(false);
+  const [tempoDe, setTempoDe] = useState<{ id: string; nome: string; min: string } | null>(null);
   const [comodos, setComodos] = useState<string[]>([]);
   const [busca, setBusca] = useState('');
   const ferias = { inicio: org.active?.vacation_start ?? null, fim: org.active?.vacation_end ?? null };
@@ -122,7 +123,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
           ) : (
             <div className="lar-vazio lar-vazio--leve">
               <p>{dia > hoje ? 'Nada previsto para este dia.' : feitas.length ? 'Tudo feito por hoje. Bom trabalho!' : 'Nenhuma tarefa prevista para este dia.'}</p>
-              <button type="button" className="lar-link" onClick={() => navigate('/limpeza/biblioteca')}>Adicionar tarefas da Biblioteca</button>
+              <button type="button" className="lar-link" onClick={() => navigate('/limpeza/biblioteca')}>Escolher tarefas na Biblioteca</button>
             </div>
           )}
 
@@ -162,8 +163,14 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
                       <span className="lar-cartao__info">
                         <span className="lar-tag">{nomeComodo(i.tarefa.room)}</span>
                         {i.registro!.status === 'skipped' ? 'Dispensada' : `Feita${nomeDe(i.registro!.done_by) ? ` por ${nomeDe(i.registro!.done_by)}` : ''}`}
-                        {typeof i.registro!.duration_seconds === 'number' && <span className="lar-hora"><Timer size={15} aria-hidden />{duracao(i.registro!.duration_seconds)}</span>}
                       </span>
+                      {i.registro!.status === 'done' && (
+                        <button type="button" className="lar-tempo-btn"
+                          onClick={() => setTempoDe({ id: i.tarefa.id, nome: i.tarefa.name, min: typeof i.registro!.duration_seconds === 'number' ? String(Math.round(i.registro!.duration_seconds / 60)) : '' })}>
+                          <Timer size={15} aria-hidden />
+                          {typeof i.registro!.duration_seconds === 'number' ? `${duracao(i.registro!.duration_seconds)} · alterar` : 'Informar tempo'}
+                        </button>
+                      )}
                     </div>
                     <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${i.tarefa.name}`} onClick={() => editar(i.tarefa)}><Pencil size={20} aria-hidden /></button>
                     <button type="button" className="lar-check lar-check--on" aria-label={`Desmarcar ${i.tarefa.name}`} onClick={() => l.desfazer(i.tarefa.id, dia)}>
@@ -177,7 +184,40 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
         </>
       )}
 
-      <button type="button" className="lar-fab" aria-label="Nova tarefa" onClick={() => editar(novaTarefa({ start_date: dia < hoje ? hoje : dia }))}><Plus size={28} aria-hidden /></button>
+      <button type="button" className="lar-fab lar-fab--texto" onClick={() => navigate('/limpeza/biblioteca')}><Plus size={24} aria-hidden /> Adicionar</button>
+
+      {tempoDe && (
+        <div className="lar-sheet__fundo" onClick={(e) => { if (e.target === e.currentTarget) setTempoDe(null); }}>
+          <form className="lar-sheet" role="dialog" aria-modal="true" aria-labelledby="tempo-tit"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const n = Number(tempoDe.min.replace(',', '.'));
+              l.ajustarTempo(tempoDe.id, dia, tempoDe.min.trim() === '' || !(n >= 0) ? null : Math.round(n * 60));
+              setTempoDe(null);
+            }}>
+            <div className="lar-sheet__topo">
+              <h2 id="tempo-tit">Quanto tempo levou?</h2>
+              <button type="button" className="lar-icone-btn" aria-label="Fechar" onClick={() => setTempoDe(null)}><X size={22} aria-hidden /></button>
+            </div>
+            <div className="lar-sheet__corpo">
+              <p className="lar-apoio">{tempoDe.nome} · {dataBR(dia)}</p>
+              <div className="lar-chips">
+                {[5, 10, 15, 20, 30, 45, 60].map((m) => (
+                  <button key={m} type="button" className={`lar-chip${tempoDe.min === String(m) ? ' lar-chip--on' : ''}`} onClick={() => setTempoDe({ ...tempoDe, min: String(m) })}>
+                    {m === 60 ? '1 h' : `${m} min`}
+                  </button>
+                ))}
+              </div>
+              <label className="fin-field">
+                <span className="fin-field__label">Ou digite os minutos</span>
+                <input className="fin-input" inputMode="decimal" value={tempoDe.min} placeholder="Ex.: 25" onChange={(e) => setTempoDe({ ...tempoDe, min: e.target.value })} />
+              </label>
+              <Botao variant="principal" type="submit">Salvar tempo</Botao>
+              {tempoDe.min !== '' && <button type="button" className="lar-link-perigo" onClick={() => { l.ajustarTempo(tempoDe.id, dia, null); setTempoDe(null); }}>Apagar o tempo</button>}
+            </div>
+          </form>
+        </div>
+      )}
 
       {filtroAberto && (
         <div className="lar-sheet__fundo" onClick={() => setFiltroAberto(false)}>

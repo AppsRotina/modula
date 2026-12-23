@@ -25,7 +25,8 @@ export function Biblioteca({ l, editar }: { l: Limpeza; editar: (t: Rascunho) =>
   return (
     <>
       <h1>Biblioteca de tarefas</h1>
-      <p className="lar-apoio">Toque em + para colocar a tarefa na sua rotina e escolher dias, horário e responsável.</p>
+      <p className="lar-apoio">Escolha uma tarefa pronta e toque em + para colocar na sua rotina. Não achou a que queria? Crie a sua.</p>
+      <Botao icon={Plus} onClick={() => editar(novaTarefa())}>Criar tarefa nova</Botao>
       <div className="lar-chips lar-chips--abas" role="tablist" aria-label="Seções da biblioteca">
         {([['popular', 'Popular'], ['comodos', 'Cômodos'], ['estacoes', 'Estações'], ['minhas', 'Minhas tarefas']] as [Aba, string][]).map(([k, n]) => (
           <button key={k} type="button" role="tab" aria-selected={aba === k} className={`lar-chip${aba === k ? ' lar-chip--on' : ''}`} onClick={() => setAba(k)}>{n}</button>

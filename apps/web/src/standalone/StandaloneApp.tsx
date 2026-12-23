@@ -26,6 +26,7 @@ import { SubscriptionBanner } from './SubscriptionBanner';
 import { AssinaturaPagina } from './AssinaturaPagina';
 import './assinatura.css';
 import { configLooksValid, readInviteToken } from './inviteToken';
+import { ErroArea } from './ErroArea';
 import { AREAS, CardapioPage, ComprasPage, ReceitasPage } from './LarAreas';
 
 const PeoplePage = lazy(() => import('./PeoplePage'));
@@ -126,7 +127,7 @@ function StandaloneInner() {
         ) : <strong className="fin-shellbar__name">{org.active?.name}</strong>}
       </header>
       <main className="lar-main">
-        <Suspense fallback={<Splash />}>
+        <ErroArea><Suspense fallback={<Splash />}>
           <Routes>
             {available.map((m) => { const Page = pageFor(m); return <Route key={m.id} path={`${m.route}/*`} element={<Page />} />; })}
             <Route path="/limpeza/*" element={<LimpezaPage />} />
@@ -139,7 +140,7 @@ function StandaloneInner() {
             <Route path="/convite" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/limpeza" replace />} />
           </Routes>
-        </Suspense>
+        </Suspense></ErroArea>
       </main>
       <nav className="lar-tabbar" aria-label="Áreas do app">
         {AREAS.map((a) => (

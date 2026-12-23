@@ -16,7 +16,7 @@ export function useCardapio(inicio: string) {
   // carrega a semana pedida e a anterior (para "Repetir semana passada")
   const carregar = useCallback(async () => {
     if (!casa) return;
-    const r = await supabase.from('meal_plan').select('id, day, meal, recipe_id, free_text, servings')
+    const r = await supabase.from('meal_plan').select('id, day, meal, recipe_id, free_text, servings, items')
       .eq('organization_id', casa).gte('day', somaDias(inicio, -7)).lte('day', somaDias(inicio, 6)).order('created_at');
     if (r.error) {
       if (!/fetch|network|Load failed/i.test(r.error.message)) setErro(`Não foi possível carregar o cardápio. Detalhe: ${r.error.message}`);

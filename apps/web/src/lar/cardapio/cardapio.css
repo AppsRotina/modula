@@ -31,3 +31,13 @@ button.lar-refeicao__nome { cursor: pointer; text-decoration: underline; text-de
 .lar-opcao__marca { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--fin-borda); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--fin-acao-texto); }
 .lar-opcao--on .lar-opcao__marca { background: var(--fin-acao); border-color: var(--fin-acao); }
 .lar-apoio svg { vertical-align: -3px; }
+
+/* prato simples */
+.lar-seg--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lar-seg--3 button { font-size: var(--fin-fs-legenda); padding: 0 4px; }
+.lar-prato-resumo { margin: 0; padding: 10px 12px; border-radius: var(--fin-raio-md); background: var(--fin-selo-fundo); color: var(--fin-texto); }
+.lar-grupo { margin: 0; padding: 10px 12px 4px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); min-width: 0; }
+.lar-grupo legend { padding: 0 6px; font-weight: 700; color: var(--fin-titulo); }
+.lar-grupo legend small { font-weight: 400; color: var(--fin-texto-apoio); margin-left: 4px; }
+.lar-grupo__n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: var(--fin-raio-pill); background: var(--fin-acao); color: var(--fin-acao-texto); font-size: 12px; }
+.lar-grupo .lar-chips { margin: 4px 0 8px; }

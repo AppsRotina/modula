@@ -14,6 +14,7 @@ import { hojeLocal, inicioDaSemana, somaDias } from '../limpeza/regras';
 import { useAlimentos, useReceitas } from '../receitas/dados';
 import { nomeCategoriaReceita } from '../receitas/regras';
 import { useCardapio } from './dados';
+import { GRUPOS, resumoPrato } from './simples';
 import { copiarSemana, custoDoPeriodo, diasDaSemana, kcalPorPessoa, listaDoPeriodo, REFEICOES, type Entrada, type Refeicao } from './regras';
 import '../compras/compras.css';
 import '../receitas/receitas.css';
@@ -40,7 +41,7 @@ export default function CardapioPage() {
   const passada = useMemo(() => copiarSemana(card.entradas, somaDias(inicio, -7), inicio), [card.entradas, inicio]);
   const mapaRec = useMemo(() => new Map(rec.receitas.map((r) => [r.id, r])), [rec.receitas]);
   const cu = useMemo(() => custoDoPeriodo(daSemana, mapaRec, ali.mapa, compras.precos), [daSemana, mapaRec, ali.mapa, compras.precos]);
-  const comReceita = daSemana.filter((e) => e.recipe_id).length;
+  const comReceita = daSemana.filter((e) => e.recipe_id || e.items?.length).length;
 
   const ordemRefeicao = (m: Refeicao) => REFEICOES.findIndex((r) => r.key === m);
   const titulo = `${dataCurta(dias[0])} a ${dataCurta(dias[6])}`;
@@ -59,7 +60,7 @@ export default function CardapioPage() {
       {card.erro && <p className="estado estado--erro" role="alert">{card.erro}</p>}
 
       <div className="lar-resumo lar-resumo--2">
-        <div><span>Refeições planejadas</span><b>{daSemana.length}</b><small>{comReceita} com receita</small></div>
+        <div><span>Refeições planejadas</span><b>{daSemana.length}</b><small>{comReceita} entram na lista</small></div>
         <div><span>Custo estimado</span><b>{cu.total ? reais(cu.total) : '—'}</b>
           {cu.incompletas > 0 && <small>parcial: {cu.incompletas} sem preço completo</small>}</div>
       </div>
@@ -94,7 +95,7 @@ export default function CardapioPage() {
                             <button type="button" className="lar-refeicao__nome" onClick={() => navigate(`/receitas/${r.id}`)}>{r.name}</button>
                           ) : <span className="lar-refeicao__nome">{e.free_text ?? 'Receita removida'}</span>}
                           <span className="lar-refeicao__info">
-                            {r && <span className="lar-hora"><Users size={14} aria-hidden />{e.servings}</span>}
+                            {(r || !!e.items?.length) && <span className="lar-hora"><Users size={14} aria-hidden />{e.servings}</span>}
                             {k != null && <span className="lar-hora"><Flame size={14} aria-hidden />{k} kcal</span>}
                           </span>
                           <span className="lar-refeicao__acoes">
@@ -107,7 +108,7 @@ export default function CardapioPage() {
                   </ul>
                 )}
                 <button type="button" className="lar-dia-card__add"
-                  onClick={() => setEditando({ day: d, meal: proximaRefeicao(doDia.map((x) => x.meal)), recipe_id: null, free_text: null, servings: 4 })}>
+                  onClick={() => setEditando({ day: d, meal: proximaRefeicao(doDia.map((x) => x.meal)), recipe_id: null, free_text: null, items: null, servings: 4 })}>
                   <Plus size={18} aria-hidden /> Adicionar refeição
                 </button>
               </li>
@@ -140,7 +141,9 @@ function RefeicaoForm({ valor, dias, receitas, onFechar, onSalvar, onNovaReceita
   onFechar: () => void; onSalvar: (v: Omit<Entrada, 'id'> & { id?: string }) => Promise<string>; onNovaReceita: () => void;
 }) {
   const [v, setV] = useState(valor);
-  const [modo, setModo] = useState<'receita' | 'livre'>(valor.free_text ? 'livre' : 'receita');
+  const [modo, setModo] = useState<'receita' | 'simples' | 'livre'>(valor.items?.length ? 'simples' : valor.free_text ? 'livre' : 'receita');
+  const [prato, setPrato] = useState<string[]>(valor.items ?? []);
+  const alternar = (nome: string) => setPrato((p) => (p.includes(nome) ? p.filter((x) => x !== nome) : [...p, nome]));
   const [busca, setBusca] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -154,9 +157,13 @@ function RefeicaoForm({ valor, dias, receitas, onFechar, onSalvar, onNovaReceita
   const salvar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (modo === 'receita' && !v.recipe_id) return setErro('Escolha uma receita.');
+    if (modo === 'simples' && !prato.length) return setErro('Escolha pelo menos um alimento do prato.');
     if (modo === 'livre' && !v.free_text?.trim()) return setErro('Escreva o que vai ter nesta refeição.');
     setSalvando(true);
-    const m = await onSalvar(modo === 'receita' ? { ...v, free_text: null } : { ...v, recipe_id: null, free_text: v.free_text!.trim(), servings: 1 });
+    const m = await onSalvar(
+      modo === 'receita' ? { ...v, free_text: null, items: null }
+        : modo === 'simples' ? { ...v, recipe_id: null, items: prato, free_text: resumoPrato(prato).slice(0, 80) }
+          : { ...v, recipe_id: null, items: null, free_text: v.free_text!.trim(), servings: 1 });
     setSalvando(false);
     if (m) setErro(m);
   };
@@ -182,12 +189,39 @@ function RefeicaoForm({ valor, dias, receitas, onFechar, onSalvar, onNovaReceita
               ))}
             </div>
           </div>
-          <div className="lar-seg lar-seg--2 lar-seg--botoes" role="group" aria-label="O que vai ter">
+          <div className="lar-seg lar-seg--3 lar-seg--botoes" role="group" aria-label="O que vai ter">
+            <button type="button" className={modo === 'simples' ? 'active' : ''} aria-pressed={modo === 'simples'} onClick={() => setModo('simples')}>Prato simples</button>
             <button type="button" className={modo === 'receita' ? 'active' : ''} aria-pressed={modo === 'receita'} onClick={() => setModo('receita')}>Receita</button>
-            <button type="button" className={modo === 'livre' ? 'active' : ''} aria-pressed={modo === 'livre'} onClick={() => setModo('livre')}>Outro (texto)</button>
+            <button type="button" className={modo === 'livre' ? 'active' : ''} aria-pressed={modo === 'livre'} onClick={() => setModo('livre')}>Outro</button>
           </div>
 
-          {modo === 'receita' ? (
+          {modo === 'simples' ? (
+            <>
+              {prato.length > 0 && <p className="lar-prato-resumo" aria-live="polite"><b>Prato:</b> {resumoPrato(prato)}</p>}
+              {GRUPOS.map((g) => {
+                const n = g.opcoes.filter((o) => prato.includes(o.nome)).length;
+                return (
+                  <fieldset key={g.key} className="lar-grupo">
+                    <legend>{g.nome}{n > 0 && <span className="lar-grupo__n">{n}</span>} <small>{g.dica}</small></legend>
+                    <div className="lar-chips">
+                      {g.opcoes.map((o) => (
+                        <button key={o.nome} type="button" className={`lar-chip${prato.includes(o.nome) ? ' lar-chip--on' : ''}`}
+                          aria-pressed={prato.includes(o.nome)} onClick={() => alternar(o.nome)}>{o.nome}</button>
+                      ))}
+                    </div>
+                  </fieldset>
+                );
+              })}
+              <div className="lar-vezes">
+                <span>Pessoas <small className="lar-dica">(para a lista de compras)</small></span>
+                <div className="lar-vezes__ctl">
+                  <button type="button" className="lar-chip" aria-label="Menos uma pessoa" onClick={() => setV({ ...v, servings: Math.max(1, v.servings - 1) })}>−</button>
+                  <b aria-live="polite">{v.servings}</b>
+                  <button type="button" className="lar-chip" aria-label="Mais uma pessoa" onClick={() => setV({ ...v, servings: Math.min(100, v.servings + 1) })}>+</button>
+                </div>
+              </div>
+            </>
+          ) : modo === 'receita' ? (
             <>
               {!receitas.length ? (
                 <div className="lar-vazio lar-vazio--leve">
@@ -253,7 +287,7 @@ function GerarLista({ itens, titulo, onFechar, onConfirmar }: {
           <button type="button" className="lar-icone-btn" aria-label="Fechar" onClick={onFechar}><X size={22} aria-hidden /></button>
         </div>
         <div className="lar-sheet__corpo">
-          <p className="lar-apoio"><CalendarDays size={16} aria-hidden /> {titulo}. Ingredientes de todas as receitas, já somados e ajustados às porções. Desmarque o que já tem em casa.</p>
+          <p className="lar-apoio"><CalendarDays size={16} aria-hidden /> {titulo}. Ingredientes das receitas e pratos simples, já somados e ajustados às porções. Desmarque o que já tem em casa.</p>
           <ul className="lar-marcar">
             {itens.map((i) => (
               <li key={i.name}>
@@ -267,7 +301,7 @@ function GerarLista({ itens, titulo, onFechar, onConfirmar }: {
               </li>
             ))}
           </ul>
-          {!itens.length && <p className="lar-apoio">As receitas da semana não têm ingredientes para comprar.</p>}
+          {!itens.length && <p className="lar-apoio">As refeições da semana não têm ingredientes para comprar.</p>}
           <Botao variant="principal" icon={Wallet} disabled={!escolhidos.length} onClick={() => onConfirmar(escolhidos)}>Adicionar {escolhidos.length} item(ns) à lista</Botao>
         </div>
       </div>

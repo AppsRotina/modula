@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PrecoPago } from '../compras/regras';
 import type { Alimento, Receita } from '../receitas/regras';
+import { resumoPrato } from './simples';
 import { copiarSemana, custoDoPeriodo, diasDaSemana, kcalPorPessoa, listaDoPeriodo, type Entrada } from './regras';
 
 const alimentos = new Map<number, Alimento>([
@@ -51,5 +52,26 @@ describe('custo e calorias', () => {
   it('calorias por pessoa vêm da porção da receita', () => {
     expect(kcalPorPessoa(ent({}), receitas, alimentos)).toBe(358); // 400 g × 3,58 ÷ 4
     expect(kcalPorPessoa(ent({ recipe_id: null, free_text: 'Pizza' }), receitas, alimentos)).toBeNull();
+  });
+});
+
+describe('prato simples', () => {
+  const simples = (p: Partial<Entrada>) => ent({ recipe_id: null, free_text: 'Arroz, Ovo e Alface', items: ['Arroz', 'Ovo', 'Alface'], servings: 3, ...p });
+  it('resume o prato em texto', () => {
+    expect(resumoPrato(['Arroz', 'Feijão carioca', 'Frango'])).toBe('Arroz, Feijão carioca e Frango');
+    expect(resumoPrato(['Arroz'])).toBe('Arroz');
+  });
+  it('entra na lista pela quantidade típica por pessoa e soma com receitas', () => {
+    const l = listaDoPeriodo([simples({}), ent({})], receitas, alimentos);
+    expect(l).toEqual([
+      { name: 'Arroz', category: 'mercearia', food_id: 1, quantity: 640, unit: 'g' }, // 3 × 80 g + 400 g da receita
+      { name: 'Ovo', category: 'frios', food_id: 2, quantity: 300, unit: 'g' },
+      { name: 'Alface', category: 'hortifruti', food_id: null, quantity: 120, unit: 'g' }, // fora da TACO de teste: categoria do catálogo
+    ]);
+  });
+  it('calorias por pessoa e custo do prato simples', () => {
+    expect(kcalPorPessoa(simples({}), receitas, alimentos)).toBe(Math.round(80 * 3.58 + 100 * 1.43));
+    const precos: PrecoPago[] = [{ name: 'Arroz', food_id: 1, quantity: 1, unit: 'kg', paid_price: 5, quando: '2026-12-20' }];
+    expect(custoDoPeriodo([simples({ items: ['Arroz'] })], receitas, alimentos, precos)).toEqual({ total: 1.2, incompletas: 0 });
   });
 });

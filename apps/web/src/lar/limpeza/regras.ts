@@ -196,3 +196,15 @@ function tempos(feitas: Registro[], porId: Map<string, Tarefa>) {
       .sort((a, b) => b.medio - a.medio),
   };
 }
+
+/** Média de tempo por tarefa nos últimos 7 dias (hoje incluído), só das feitas com tempo. */
+export function mediasDaSemana(regs: Registro[], hoje: string) {
+  const de = somaDias(hoje, -6);
+  const soma = new Map<string, { total: number; vezes: number }>();
+  for (const r of regs) {
+    if (r.status !== 'done' || typeof r.duration_seconds !== 'number' || r.due_date < de || r.due_date > hoje) continue;
+    const s = soma.get(r.task_id) ?? { total: 0, vezes: 0 };
+    soma.set(r.task_id, { total: s.total + r.duration_seconds, vezes: s.vezes + 1 });
+  }
+  return new Map([...soma].map(([id, s]) => [id, { medio: Math.round(s.total / s.vezes), vezes: s.vezes }]));
+}

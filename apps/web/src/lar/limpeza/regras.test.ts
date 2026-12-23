@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atrasadas, doDia, duracao, estatisticas, indexar, noPrazo, previstaEm, relogio, segundosDesde, type Registro, type Tarefa } from './regras';
+import { atrasadas, doDia, duracao, estatisticas, mediasDaSemana, indexar, noPrazo, previstaEm, relogio, segundosDesde, type Registro, type Tarefa } from './regras';
 
 const t = (p: Partial<Tarefa>): Tarefa => ({
   id: 'a', room: 'cozinha', name: 'Limpar fogão', frequency: 'daily', weekdays: [],
@@ -134,5 +134,17 @@ describe('controle de tempo', () => {
     expect(e.tempoTotal).toBe(1800);
     expect(e.tempoMedio).toBe(900);
     expect(e.porTarefaTempo).toEqual([{ nome: 'Limpar fogão', vezes: 2, medio: 900 }]);
+  });
+});
+
+describe('média da semana', () => {
+  it('usa só os últimos 7 dias com tempo', () => {
+    const m = mediasDaSemana([
+      reg({ due_date: '2026-12-10', duration_seconds: 600 }),
+      reg({ due_date: '2026-12-12', duration_seconds: 1200 }),
+      reg({ due_date: '2026-12-13' }),
+      reg({ due_date: '2026-12-01', duration_seconds: 9999 }),
+    ], '2026-12-13');
+    expect(m.get('a')).toEqual({ medio: 900, vezes: 2 });
   });
 });

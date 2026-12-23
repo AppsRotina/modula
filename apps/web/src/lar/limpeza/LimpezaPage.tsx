@@ -8,7 +8,7 @@ import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
 import { COMODOS, corComodo, nomeComodo } from './catalogo';
 import { iniciais, useLimpeza } from './dados';
-import { atrasadas, diaDaSemana, doDia, duracao, emFerias, fechado, hojeLocal, indexar, inicioDaSemana, relogio, segundosDesde, somaDias, type Registro, type Tarefa } from './regras';
+import { atrasadas, diaDaSemana, doDia, duracao, mediasDaSemana, emFerias, fechado, hojeLocal, indexar, inicioDaSemana, relogio, segundosDesde, somaDias, type Registro, type Tarefa } from './regras';
 import { novaTarefa, TarefaForm, type Rascunho } from './TarefaForm';
 import { Biblioteca } from './Biblioteca';
 import { Estatisticas } from './Estatisticas';
@@ -63,6 +63,8 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
   const itens = doDia(visiveis, dia, regs, ferias);
   const pendentes = itens.filter((i) => !fechado(i.registro));
   const feitas = itens.filter((i) => fechado(i.registro));
+  // média de tempo dos últimos 7 dias, por tarefa
+  const medias = useMemo(() => mediasDaSemana(l.registros, hoje), [l.registros, hoje]);
   const atrasos = dia === hoje ? atrasadas(visiveis, hoje, regs, ferias) : [];
   const semana = Array.from({ length: 7 }, (_, i) => somaDias(inicioDaSemana(dia), i));
   const nomeDe = (id: string | null) => l.membros.find((m) => m.user_id === id)?.display_name ?? '';
@@ -106,8 +108,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
       ) : !l.tarefas.length ? (
         <div className="lar-vazio">
           <h2>Sua rotina de limpeza está vazia</h2>
-          <p>Escolha na Biblioteca as tarefas que fazem sentido para a sua casa.</p>
-          <Botao variant="principal" onClick={() => navigate('/limpeza/biblioteca')}>Abrir a Biblioteca</Botao>
+          <p>Toque em <b>+ Adicionar</b> e escolha na Biblioteca as tarefas que fazem sentido para a sua casa.</p>
         </div>
       ) : (
         <>
@@ -115,7 +116,7 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
           {pendentes.length ? (
             <ul className="lar-cartoes">
               {pendentes.map((i) => (
-                <CartaoTarefa key={i.tarefa.id} t={i.tarefa} responsavel={nomeDe(i.tarefa.assignee)} onAbrir={() => editar(i.tarefa)}
+                <CartaoTarefa key={i.tarefa.id} t={i.tarefa} responsavel={nomeDe(i.tarefa.assignee)} media={medias.get(i.tarefa.id)} onAbrir={() => editar(i.tarefa)}
                   registro={i.registro} podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')}
                   onIniciar={() => l.iniciar(i.tarefa.id, dia)} onCancelar={() => l.desfazer(i.tarefa.id, dia)} />
               ))}
@@ -123,7 +124,6 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
           ) : (
             <div className="lar-vazio lar-vazio--leve">
               <p>{dia > hoje ? 'Nada previsto para este dia.' : feitas.length ? 'Tudo feito por hoje. Bom trabalho!' : 'Nenhuma tarefa prevista para este dia.'}</p>
-              <button type="button" className="lar-link" onClick={() => navigate('/limpeza/biblioteca')}>Escolher tarefas na Biblioteca</button>
             </div>
           )}
 
@@ -255,8 +255,8 @@ function Cronometro({ inicio }: { inicio: string }) {
   return <span className="lar-cronometro" role="timer" aria-live="off"><Timer size={16} aria-hidden />{relogio(segundosDesde(inicio))}</span>;
 }
 
-function CartaoTarefa({ t, responsavel, registro, onAbrir, onConcluir, onIniciar, onCancelar, podeConcluir }: {
-  t: Tarefa; responsavel: string; registro: Registro | null; onAbrir: () => void; onConcluir: () => void;
+function CartaoTarefa({ t, responsavel, media, registro, onAbrir, onConcluir, onIniciar, onCancelar, podeConcluir }: {
+  t: Tarefa; responsavel: string; media?: { medio: number; vezes: number }; registro: Registro | null; onAbrir: () => void; onConcluir: () => void;
   onIniciar: () => void; onCancelar: () => void; podeConcluir: boolean;
 }) {
   const rodando = registro?.status === 'doing' && registro.started_at ? registro.started_at : null;
@@ -268,6 +268,7 @@ function CartaoTarefa({ t, responsavel, registro, onAbrir, onConcluir, onIniciar
           <span className="lar-tag">{nomeComodo(t.room)}</span>
           {t.reminder_time && <span className="lar-hora"><Bell size={15} aria-hidden />{t.reminder_time}</span>}
           {rodando && <Cronometro inicio={rodando} />}
+          {!rodando && media && <span className="lar-hora" title={`Média de ${media.vezes} vez(es) nos últimos 7 dias`}><Timer size={15} aria-hidden />média {duracao(media.medio)}</span>}
         </span>
       </button>
       <button type="button" className="lar-icone-btn" aria-label={`Editar ou remover ${t.name}`} onClick={onAbrir}><Pencil size={20} aria-hidden /></button>

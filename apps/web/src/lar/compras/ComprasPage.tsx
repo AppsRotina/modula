@@ -6,9 +6,9 @@ import { useMemo, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import { ChevronDown, CloudOff, Pencil, Plus, ShoppingBasket, Trash2, X } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
-import { CATEGORIAS, categoria, SUGESTOES, UNIDADES } from './catalogo';
-import { novoId, useCompras } from './dados';
-import { adivinharCategoria, esperadoDoItem, lerEntrada, lerValor, porCategoria, qtd, reais, totais, type Item } from './regras';
+import { CATEGORIAS, categoria, UNIDADES } from './catalogo';
+import { novoId, useCompras, useOpcoes } from './dados';
+import { adivinharCategoria, buscarOpcoes, esperadoDoItem, lerEntrada, lerValor, porCategoria, qtd, reais, semAcento, totais, type Item, type Opcao } from './regras';
 import './compras.css';
 
 type Compras = ReturnType<typeof useCompras>;
@@ -40,20 +40,33 @@ function Lista({ c }: { c: Compras }) {
   const [editando, setEditando] = useState<Item | null>(null);
   const [finalizando, setFinalizando] = useState(false);
   const [fechadas, setFechadas] = useState<Set<string>>(new Set());
+  const opcoes = useOpcoes();
   const t = useMemo(() => totais(c.itens), [c.itens]);
   const grupos = useMemo(() => porCategoria(c.itens), [c.itens]);
   const cesta = useMemo(() => c.itens.filter((i) => i.in_cart).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), [c.itens]);
+  const achados = useMemo(() => buscarOpcoes(texto, opcoes), [texto, opcoes]);
 
   if (c.carregando) return <Estado kind="carregando">Carregando a lista...</Estado>;
 
+  /** Põe na lista: com uma opção escolhida usa o nome e a categoria dela; senão, o que foi digitado. */
+  const incluir = (escolha?: Opcao) => {
+    if (!texto.trim() && !escolha) return;
+    const lido = lerEntrada(texto);
+    const nome = escolha ? escolha.nome : lido.name;
+    const igual = c.itens.find((i) => !i.in_cart && i.name.toLowerCase() === nome.toLowerCase());
+    if (igual) c.salvar({ ...igual, quantity: igual.unit === lido.unit ? igual.quantity + lido.quantity : lido.quantity, unit: lido.unit });
+    else c.salvar({
+      id: novoId(), name: nome, quantity: lido.quantity, unit: lido.unit,
+      category: escolha ? escolha.category : adivinharCategoria(nome), food_id: escolha?.food_id ?? null,
+      expected_price: null, paid_price: null, in_cart: false, note: null,
+    });
+    setTexto('');
+  };
   const adicionar = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!texto.trim()) return;
-    const lido = lerEntrada(texto);
-    const igual = c.itens.find((i) => !i.in_cart && i.name.toLowerCase() === lido.name.toLowerCase());
-    if (igual) c.salvar({ ...igual, quantity: igual.unit === lido.unit ? igual.quantity + lido.quantity : lido.quantity, unit: lido.unit });
-    else c.salvar({ id: novoId(), ...lido, category: adivinharCategoria(lido.name), expected_price: null, paid_price: null, in_cart: false, note: null });
-    setTexto('');
+    // Enter: se o digitado é igual a uma opção, usa ela (fica ligada à TACO)
+    const exata = achados.find((o) => semAcento(o.nome) === semAcento(lerEntrada(texto).name));
+    incluir(exata);
   };
   const alternar = (k: string) => setFechadas((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
@@ -63,12 +76,31 @@ function Lista({ c }: { c: Compras }) {
 
       <form className="lar-add-item" onSubmit={adicionar}>
         <label className="sr-only" htmlFor="novo-item">Adicionar item</label>
-        <input id="novo-item" className="fin-input" list="sugestoes" value={texto} onChange={(e) => setTexto(e.target.value)}
-          placeholder="Ex.: 2 kg arroz" autoComplete="off" enterKeyHint="done" />
-        <datalist id="sugestoes">{SUGESTOES.map((s) => <option key={s} value={s} />)}</datalist>
+        <input id="novo-item" className="fin-input" value={texto} onChange={(e) => setTexto(e.target.value)}
+          placeholder="Ex.: arroz, 2 kg feijão" autoComplete="off" enterKeyHint="done"
+          role="combobox" aria-expanded={achados.length > 0} aria-controls="opcoes-item" aria-autocomplete="list" />
         <button type="submit" className="lar-add" aria-label="Adicionar item"><Plus size={24} aria-hidden /></button>
       </form>
-      <p className="lar-dica">Digite o item e, se quiser, a quantidade. A categoria é escolhida sozinha.</p>
+      {achados.length > 0 ? (
+        <ul id="opcoes-item" className="lar-opcoes" role="listbox" aria-label="Escolha o item">
+          {achados.map((o) => (
+            <li key={`${o.food_id ?? 'c'}-${o.nome}`} role="option" aria-selected={false}>
+              <button type="button" onClick={() => incluir(o)} style={{ ['--cat' as string]: categoria(o.category).cor }}>
+                <span className="lar-cat__bola" aria-hidden />
+                <span>{o.nome}</span>
+                <small>{categoria(o.category).nome}</small>
+              </button>
+            </li>
+          ))}
+          {!achados.some((o) => semAcento(o.nome) === semAcento(lerEntrada(texto).name)) && (
+            <li role="option" aria-selected={false}>
+              <button type="button" className="lar-opcoes__livre" onClick={() => incluir()}>
+                <Plus size={16} aria-hidden /> Adicionar “{lerEntrada(texto).name}”
+              </button>
+            </li>
+          )}
+        </ul>
+      ) : <p className="lar-dica">Comece a digitar e escolha o item. Para mais de um, escreva a quantidade antes: “2 kg arroz”.</p>}
 
       {(t.esperadoLista > 0 || t.naCesta > 0) && (
         <div className="lar-resumo" aria-label="Resumo da compra">
@@ -138,6 +170,8 @@ function Lista({ c }: { c: Compras }) {
           <Botao variant="principal" onClick={() => setFinalizando(true)}>Finalizar compra</Botao>
         </section>
       )}
+
+      <p className="lar-fonte">Nomes dos alimentos: TACO, NEPA/UNICAMP.</p>
 
       {editando && <ItemForm item={editando} onFechar={() => setEditando(null)} onSalvar={(i) => { c.salvar(i); setEditando(null); }} onApagar={() => { c.apagar(editando.id); setEditando(null); }} />}
       {finalizando && <Finalizar c={c} t={t} onFechar={() => setFinalizando(false)} />}

@@ -5,16 +5,17 @@
  *   esperam numa fila até a conexão voltar (cada item tem id próprio, então
  *   reenviar não duplica).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useOrg } from '../../org/OrgProvider';
-import type { Item } from './regras';
+import type { Item, Opcao } from './regras';
+import { ITENS_CASA } from './catalogo';
 
 export type Compra = { id: string; store: string | null; total_expected: number | null; total_paid: number | null; finished_at: string };
 
 type Op = { tipo: 'salvar'; item: Item } | { tipo: 'apagar'; id: string };
 
-const CAMPOS = 'id, name, category, quantity, unit, expected_price, paid_price, in_cart, note';
+const CAMPOS = 'id, name, category, quantity, unit, expected_price, paid_price, in_cart, note, food_id';
 
 /** id novo no aparelho (funciona também em navegadores antigos). */
 export function novoId(): string {
@@ -172,4 +173,24 @@ export function useCompras() {
   }, [casa, enviarFila, carregar, kFila]);
 
   return { casa, listaId, itens, historico, carregando, offline, pendentes, erro, salvar, apagar, finalizar, recarregar: carregar };
+}
+
+/**
+ * Opções para a busca da lista: alimentos da TACO (nome simples de compra) + itens de casa.
+ * Os alimentos são os mesmos para todos, então ficam guardados no aparelho.
+ */
+export function useOpcoes(): Opcao[] {
+  const chave = 'lar-alimentos-v1';
+  const [alimentos, setAlimentos] = useState<Opcao[]>(() => ler<Opcao[]>(chave, []));
+  useEffect(() => {
+    if (alimentos.length) return;
+    supabase.from('lar_foods').select('id, shopping_name, shop_category').not('shopping_name', 'is', null).order('id')
+      .then(({ data, error }) => {
+        if (error || !data) return;
+        const lista = data.map((f) => ({ nome: f.shopping_name as string, category: (f.shop_category as string) ?? 'outros', food_id: f.id as number }));
+        setAlimentos(lista);
+        guardar(chave, lista);
+      });
+  }, [alimentos.length]);
+  return useMemo(() => [...alimentos, ...ITENS_CASA.map((i) => ({ ...i, food_id: null }))], [alimentos]);
 }

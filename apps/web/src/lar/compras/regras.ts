@@ -13,9 +13,10 @@ export type Item = {
   paid_price: number | null;     // total pago pelo item
   in_cart: boolean;
   note: string | null;
+  food_id?: number | null;     // alimento da TACO (quando escolhido da lista)
 };
 
-const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Adivinha a categoria pelo nome: procura a palavra mais longa que aparece no nome. */
 export function adivinharCategoria(nome: string): string {
@@ -104,4 +105,26 @@ export const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency
 export function qtd(i: Pick<Item, 'quantity' | 'unit'>) {
   const n = i.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
   return i.unit === 'un' ? n : `${n} ${i.unit}`;
+}
+
+/** Opção que aparece enquanto a pessoa digita: alimento da TACO ou item de casa (limpeza, higiene...). */
+export type Opcao = { nome: string; category: string; food_id: number | null };
+
+/**
+ * Busca as opções para o que foi digitado (ignora quantidade e acentos).
+ * Primeiro as que começam com o texto, depois as que têm uma palavra começando com ele.
+ */
+export function buscarOpcoes(texto: string, opcoes: Opcao[], limite = 8): Opcao[] {
+  const termo = semAcento(lerEntrada(texto).name).trim();
+  if (termo.length < 2) return [];
+  const comeca: Opcao[] = [], palavra: Opcao[] = [];
+  const vistos = new Set<string>();
+  for (const o of opcoes) {
+    const n = semAcento(o.nome);
+    if (vistos.has(n)) continue;
+    if (n.startsWith(termo)) { comeca.push(o); vistos.add(n); }
+    else if (n.split(/[\s,]+/).some((p) => p.startsWith(termo))) { palavra.push(o); vistos.add(n); }
+  }
+  const porTamanho = (a: Opcao, b: Opcao) => a.nome.length - b.nome.length || a.nome.localeCompare(b.nome, 'pt-BR');
+  return [...comeca.sort(porTamanho), ...palavra.sort(porTamanho)].slice(0, limite);
 }

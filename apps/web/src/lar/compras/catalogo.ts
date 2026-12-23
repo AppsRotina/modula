@@ -29,3 +29,15 @@ export const SUGESTOES = [
 ];
 
 export const UNIDADES = ['un', 'kg', 'g', 'L', 'ml', 'pct', 'cx', 'dz'];
+
+/** Itens de casa que não são alimento (a TACO só tem alimentos). */
+export const ITENS_CASA: { nome: string; category: string }[] = [
+  ...['Detergente', 'Sabão em pó', 'Sabão líquido', 'Sabão em barra', 'Amaciante', 'Água sanitária', 'Desinfetante', 'Multiuso', 'Limpa vidros', 'Lustra-móveis',
+    'Esponja', 'Palha de aço', 'Pano de chão', 'Pano multiuso', 'Saco de lixo', 'Álcool 70%', 'Tira-manchas', 'Limpador de banheiro', 'Luva de limpeza', 'Vassoura', 'Rodo',
+    'Papel toalha', 'Guardanapo', 'Papel alumínio', 'Filme plástico', 'Filtro de café', 'Fósforo', 'Pilha', 'Lâmpada']
+    .map((nome) => ({ nome, category: nome.startsWith('Papel toalha') || ['Guardanapo', 'Papel alumínio', 'Filme plástico', 'Filtro de café', 'Fósforo', 'Pilha', 'Lâmpada'].includes(nome) ? 'outros' : 'limpeza' })),
+  ...['Papel higiênico', 'Sabonete', 'Sabonete líquido', 'Shampoo', 'Condicionador', 'Creme dental', 'Escova de dente', 'Fio dental', 'Enxaguante bucal', 'Desodorante',
+    'Absorvente', 'Fralda', 'Lenço umedecido', 'Algodão', 'Cotonete', 'Protetor solar', 'Aparelho de barbear', 'Hidratante']
+    .map((nome) => ({ nome, category: 'higiene' })),
+  ...['Ração de cachorro', 'Ração de gato', 'Areia de gato', 'Petisco pet'].map((nome) => ({ nome, category: 'pet' })),
+];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adivinharCategoria, lerEntrada, lerValor, porCategoria, qtd, totais, type Item } from './regras';
+import { adivinharCategoria, buscarOpcoes, lerEntrada, lerValor, porCategoria, qtd, totais, type Item, type Opcao } from './regras';
 
 const item = (p: Partial<Item>): Item => ({
   id: Math.random().toString(36), name: 'Arroz', category: 'mercearia', quantity: 1, unit: 'un',
@@ -66,5 +66,27 @@ describe('esperado x pago', () => {
     ]);
     expect(g.map((x) => x.key)).toEqual(['hortifruti', 'limpeza']);
     expect(g[0].itens.map((i) => i.name)).toEqual(['Banana', 'Tomate']);
+  });
+});
+
+describe('busca de alimentos', () => {
+  const opcoes: Opcao[] = [
+    { nome: 'Arroz integral', category: 'mercearia', food_id: 1 },
+    { nome: 'Arroz tipo 1', category: 'mercearia', food_id: 3 },
+    { nome: 'Arroz', category: 'mercearia', food_id: 5 },
+    { nome: 'Feijão carioca', category: 'mercearia', food_id: 9 },
+    { nome: 'Farinha de arroz', category: 'mercearia', food_id: 7 },
+    { nome: 'Feijao carioca', category: 'mercearia', food_id: 10 },
+    { nome: 'Detergente', category: 'limpeza', food_id: null },
+  ];
+  it('mostra primeiro o que começa com o texto, o mais curto antes', () => {
+    expect(buscarOpcoes('arr', opcoes).map((o) => o.nome)).toEqual(['Arroz', 'Arroz tipo 1', 'Arroz integral', 'Farinha de arroz']);
+  });
+  it('ignora acento, quantidade e nomes repetidos', () => {
+    expect(buscarOpcoes('2 kg feija', opcoes).map((o) => o.nome)).toEqual(['Feijão carioca']);
+    expect(buscarOpcoes('deter', opcoes)[0]).toEqual({ nome: 'Detergente', category: 'limpeza', food_id: null });
+  });
+  it('não sugere nada com menos de 2 letras', () => {
+    expect(buscarOpcoes('a', opcoes)).toEqual([]);
   });
 });

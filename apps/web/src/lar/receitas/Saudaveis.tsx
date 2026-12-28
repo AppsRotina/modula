@@ -5,12 +5,12 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, ChefHat, Clock, Flame, Lightbulb, Lock, Refrigerator, Search, ShoppingCart, Snowflake, Sparkles, Users } from 'lucide-react';
+import { ArrowLeft, Check, Copy, QrCode, CreditCard, ChefHat, Clock, Flame, Lightbulb, Lock, Refrigerator, Search, ShoppingCart, Snowflake, Sparkles, Users } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
 import { reais, semAcento } from '../compras/regras';
 import { CATEGORIAS_RECEITA, escalar, minutos, mostrarQuantidade, nomeCategoriaReceita, nomeDificuldade, nomeMedida, nutricao, passos, type Receita } from './regras';
 import { Mandar, Nutricional, type Ctx } from './ReceitasPage';
-import { separarDicas, usePacote, type ReceitaPacote } from './pacote';
+import { separarDicas, usePacote, type Pix, type ReceitaPacote } from './pacote';
 import './saudaveis.css';
 
 type P = ReturnType<typeof usePacote>;
@@ -39,6 +39,30 @@ function Vitrine({ p }: { p: P }) {
   const [filtro, setFiltro] = useState('');
   const [msg, setMsg] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [pix, setPix] = useState<Pix | null>(null);
+  const [copiado, setCopiado] = useState(false);
+
+  // com o Pix na tela, confere a cada 5 s se já caiu
+  useEffect(() => {
+    if (!pix || p.tem) return;
+    const id = setInterval(async () => {
+      const s = await p.conferir();
+      if (s === 'approved') { setPix(null); setMsg('Pix recebido! As 150 receitas estão liberadas para a casa toda.'); }
+    }, 5000);
+    return () => clearInterval(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pix, p.tem]);
+
+  const pagarPix = async () => {
+    setOcupado(true); setMsg('');
+    const r = await p.gerarPix();
+    setOcupado(false);
+    if (r.pix) setPix(r.pix); else setMsg(r.erro ?? '');
+  };
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(pix!.copia); setCopiado(true); setTimeout(() => setCopiado(false), 3000); }
+    catch { setMsg('Não consegui copiar. Segure o código e copie à mão.'); }
+  };
 
   // voltou do Mercado Pago: confere o pagamento
   useEffect(() => {
@@ -89,10 +113,25 @@ function Vitrine({ p }: { p: P }) {
             <li><Check size={18} aria-hidden /><span>Ingredientes direto para a lista de compras e para o cardápio</span></li>
             <li><Check size={18} aria-hidden /><span>Pague uma vez: para sempre e para a casa toda</span></li>
           </ul>
-          <Botao variant="principal" disabled={ocupado} onClick={comprar}>
-            {ocupado ? 'Abrindo o pagamento...' : `Liberar por ${p.preco ? reais(p.preco) : 'R$ 39,90'}`}
-          </Botao>
-          <small>Pagamento único pelo Mercado Pago (Pix ou cartão). Sem mensalidade.</small>
+          {pix ? (
+            <div className="lar-saud__pix" aria-live="polite">
+              <b>Pague o Pix de {p.preco ? reais(p.preco) : 'R$ 39,90'}</b>
+              <img src={`data:image/png;base64,${pix.imagem}`} alt="QR Code do Pix" width={200} height={200} />
+              <small>No app do seu banco, escolha Pix → Pix copia e cola, ou leia o QR Code de outro celular.</small>
+              <code className="lar-saud__copia">{pix.copia}</code>
+              <Botao variant="principal" icon={Copy} onClick={copiar}>{copiado ? 'Código copiado!' : 'Copiar código Pix'}</Botao>
+              <p className="lar-saud__espera">Esperando o pagamento… as receitas liberam sozinhas assim que o Pix cair. O código vale 30 minutos.</p>
+              <button type="button" className="lar-link" onClick={() => setPix(null)}>Escolher outra forma de pagamento</button>
+            </div>
+          ) : (
+            <>
+              <Botao variant="principal" icon={QrCode} disabled={ocupado} onClick={pagarPix}>
+                {ocupado ? 'Gerando o Pix...' : `Pagar ${p.preco ? reais(p.preco) : 'R$ 39,90'} com Pix`}
+              </Botao>
+              <Botao icon={CreditCard} disabled={ocupado} onClick={comprar}>Cartão ou outras formas</Botao>
+              <small>Pagamento único pelo Mercado Pago. Sem mensalidade.</small>
+            </>
+          )}
         </section>
       ) : (
         <button type="button" className="lar-saud__guia" onClick={() => navigate('/receitas/saudaveis/guia')}>

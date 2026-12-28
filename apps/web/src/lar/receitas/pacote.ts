@@ -22,6 +22,8 @@ export function separarDicas(tips: string | null) {
   return { dicas: linhas.filter((l) => !guardar.includes(l)), guardar };
 }
 
+export type Pix = { id: number; copia: string; imagem: string; expira: string };
+
 export function usePacote() {
   const casa = useOrg().activeOrgId;
   const [preco, setPreco] = useState<number | null>(null);
@@ -71,5 +73,15 @@ export function usePacote() {
     return (r.data as { status?: string | null } | null)?.status ?? null;
   }, [casa, carregar]);
 
-  return { preco, vitrine, conteudo, tem, carregando, erro, comprar, conferir };
+  /** Gera um Pix (QR Code e copia e cola) para pagar sem sair do app. */
+  const gerarPix = useCallback(async (): Promise<{ pix?: Pix; erro?: string }> => {
+    if (!casa) return { erro: 'Nenhuma casa ativa.' };
+    const r = await supabase.functions.invoke('buy-pack', { body: { organizationId: casa, product: PACOTE, action: 'pix' } });
+    let d = r.data as { pix?: Pix; error?: string } | null;
+    if (!d && r.error && 'context' in r.error) { try { d = await (r.error as { context: Response }).context.json(); } catch { /* sem corpo */ } }
+    if (d?.pix) return { pix: d.pix };
+    return { erro: d?.error || 'Não foi possível gerar o Pix agora. Tente de novo em instantes.' };
+  }, [casa]);
+
+  return { preco, vitrine, conteudo, tem, carregando, erro, comprar, conferir, gerarPix };
 }

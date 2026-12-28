@@ -35,6 +35,8 @@ export default function CardapioPage() {
   const [editando, setEditando] = useState<(Omit<Entrada, 'id'> & { id?: string }) | null>(null);
   const [gerando, setGerando] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [quadro, setQuadro] = useState(() => localStorage.getItem('lar-cardapio-vista') !== 'lista');
+  const mudarVista = (q: boolean) => { setQuadro(q); localStorage.setItem('lar-cardapio-vista', q ? 'quadro' : 'lista'); };
 
   const dias = useMemo(() => diasDaSemana(inicio), [inicio]);
   const daSemana = useMemo(() => card.entradas.filter((e) => dias.includes(e.day)), [card.entradas, dias]);
@@ -73,8 +75,13 @@ export default function CardapioPage() {
         )}
       </div>
 
+      <div className="lar-chips" role="tablist" aria-label="Visualização">
+        <button type="button" role="tab" aria-selected={quadro} className={`lar-chip${quadro ? " lar-chip--on" : ""}`} onClick={() => mudarVista(true)}>Quadro da semana</button>
+        <button type="button" role="tab" aria-selected={!quadro} className={`lar-chip${!quadro ? " lar-chip--on" : ""}`} onClick={() => mudarVista(false)}>Lista</button>
+      </div>
+
       {card.carregando ? <Estado kind="carregando">Carregando o cardápio...</Estado> : (
-        <ol className="lar-dias-cardapio">
+        <ol className={`lar-dias-cardapio${quadro ? " lar-dias-cardapio--quadro" : ""}`}>
           {dias.map((d, i) => {
             const doDia = daSemana.filter((e) => e.day === d).sort((a, b) => ordemRefeicao(a.meal) - ordemRefeicao(b.meal));
             return (

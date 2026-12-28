@@ -41,3 +41,9 @@ button.lar-refeicao__nome { cursor: pointer; text-decoration: underline; text-de
 .lar-grupo legend small { font-weight: 400; color: var(--fin-texto-apoio); margin-left: 4px; }
 .lar-grupo__n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: var(--fin-raio-pill); background: var(--fin-acao); color: var(--fin-acao-texto); font-size: 12px; }
 .lar-grupo .lar-chips { margin: 4px 0 8px; }
+/* Quadro da semana: uma coluna por dia, igual à Limpeza */
+.lar-dias-cardapio--quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 78%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: start; padding: 4px 2px 12px; }
+@media (min-width: 900px) { .lar-dias-cardapio--quadro { grid-auto-columns: minmax(200px, 1fr); } }
+.lar-dias-cardapio--quadro > li { scroll-snap-align: start; min-width: 0; margin: 0; }
+.lar-dias-cardapio--quadro .lar-refeicoes > li { flex-wrap: wrap; }
+.lar-dias-cardapio--quadro .lar-refeicao__nome { font-size: .82rem; overflow-wrap: anywhere; }

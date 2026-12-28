@@ -176,7 +176,7 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-ac__por > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .lar-ac__grupo th { text-align: left; background: var(--fin-realce); font-weight: 700; padding: 6px 8px; position: sticky; left: 0; }
 .lar-ac__grupo small { font-weight: 400; opacity: .75; margin-left: 4px; }
-.lar-quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 78%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; }
+.lar-quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 78%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; align-items: start; }
 @media (min-width: 900px) { .lar-quadro { grid-auto-columns: minmax(200px, 1fr); } }
 .lar-quadro__col { scroll-snap-align: start; background: var(--fin-superficie, #fff); border: 1px solid var(--fin-borda, #e6e2dc); border-radius: var(--fin-raio-md); padding: 10px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .lar-quadro__col--hoje { border-color: var(--fin-primaria); box-shadow: 0 0 0 1px var(--fin-primaria); }

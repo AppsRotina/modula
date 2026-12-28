@@ -219,7 +219,7 @@ export interface Acompanhamento {
   taxa: number;                // % das previstas que foram feitas (0 a 100)
   porDia: { data: string; previstas: number; feitas: number; segundos: number }[];
   porDiaSemana: { dia: number; feitas: number; segundos: number }[];
-  porTarefa: { id: string; nome: string; comodo: string; previstas: number; feitas: number; pendentes: number; taxa: number; celulas: Celula[] }[];
+  porTarefa: { id: string; nome: string; comodo: string; freq: Frequencia; previstas: number; feitas: number; pendentes: number; taxa: number; celulas: Celula[] }[];
 }
 
 /**
@@ -235,7 +235,7 @@ export function acompanhamento(tarefas: Tarefa[], regs: Registro[], de: string, 
   let previstas = 0, feitas = 0, dispensadas = 0, pendentes = 0;
 
   const porTarefa = tarefas.map((t) => {
-    const lin = { id: t.id, nome: t.name, comodo: t.room, previstas: 0, feitas: 0, pendentes: 0, taxa: 0, celulas: [] as Celula[] };
+    const lin = { id: t.id, nome: t.name, comodo: t.room, freq: t.frequency, previstas: 0, feitas: 0, pendentes: 0, taxa: 0, celulas: [] as Celula[] };
     dias.forEach((d, i) => {
       const r = idx.get(chave(t.id, d));
       const prev = previstaEm(t, d);

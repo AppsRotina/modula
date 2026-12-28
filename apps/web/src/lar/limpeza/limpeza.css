@@ -172,3 +172,7 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-ac__dica--parabens { background: #dcfce7; } .lar-ac__dica--parabens svg { color: #15803d; }
 .lar-ac__dica--atencao { background: #fef3c7; } .lar-ac__dica--atencao svg { color: #b45309; }
 .lar-ac__dica--tempo svg, .lar-ac__dica--dia svg { color: var(--fin-acao); }
+.lar-ac__por { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lar-ac__por > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.lar-ac__grupo th { text-align: left; background: var(--fin-realce); font-weight: 700; padding: 6px 8px; position: sticky; left: 0; }
+.lar-ac__grupo small { font-weight: 400; opacity: .75; margin-left: 4px; }

@@ -12,6 +12,7 @@ export const COMODOS: { key: string; nome: string; cor: string }[] = [
   { key: 'escritorio', nome: 'Escritório', cor: '#e6e8f5' },
   { key: 'externa', nome: 'Área externa', cor: '#dff3d8' },
   { key: 'casa', nome: 'Toda a casa', cor: '#f1ecf7' },
+  { key: 'pets', nome: 'Pets', cor: '#fbefd5' },
 ];
 export const nomeComodo = (k: string) => COMODOS.find((c) => c.key === k)?.nome ?? k;
 export const corComodo = (k: string) => COMODOS.find((c) => c.key === k)?.cor ?? '#f1ecf7';

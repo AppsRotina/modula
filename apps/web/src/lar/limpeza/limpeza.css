@@ -139,3 +139,26 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-ac__sub2 { display: block; color: var(--fin-texto-apoio); font-size: var(--fin-fs-selo); }
 .lar-ac__trilho-pend span { background: #ef4444 !important; }
 .lar-ac .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Montar cronograma (questionário) */
+.lar-montar { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.lar-montar__barra { height: 6px; border-radius: 99px; background: var(--fin-realce); overflow: hidden; margin: 4px 0 12px; }
+.lar-montar__barra span { display: block; height: 100%; background: var(--fin-acao); transition: width .2s; }
+.lar-montar__cont { display: grid; grid-template-columns: 1fr 48px 40px 48px; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--fin-borda); }
+.lar-montar__cont b { text-align: center; font-size: 1.25rem; color: var(--fin-titulo); }
+.lar-montar__check { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; min-height: 44px; color: var(--fin-texto); }
+.lar-montar__check input { width: 22px; height: 22px; accent-color: var(--fin-acao); }
+.lar-montar__check small { color: var(--fin-texto-apoio); }
+.lar-montar__dia { padding: 6px 0; border-bottom: 1px solid var(--fin-borda); }
+.lar-montar__dia .lar-chips { margin: 6px 0 0; }
+.lar-montar__semana { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lar-montar__semana li { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); background: var(--fin-superficie); }
+.lar-montar__semana li > div:first-child { display: grid; }
+.lar-montar__semana small { color: var(--fin-texto-apoio); font-size: var(--fin-fs-selo); }
+.lar-montar__lugares { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.lar-montar__lugar { padding: 3px 10px; border-radius: 99px; background: var(--fin-lilas-palido, var(--fin-realce)); color: var(--fin-titulo); font-size: var(--fin-fs-legenda); font-weight: 600; }
+.lar-montar__min { color: var(--fin-titulo); white-space: nowrap; }
+.lar-montar__passa { border-color: #f59e0b !important; background: #fffbeb !important; }
+.lar-montar__acoes { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--fin-fundo, #fff) 30%); }
+.lar-montar__acoes .fin-btn { width: 100%; }
+.lar-montar__dia .lar-chip { padding-inline: 10px; }

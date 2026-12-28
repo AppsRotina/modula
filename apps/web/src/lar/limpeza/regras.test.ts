@@ -163,3 +163,18 @@ describe('acompanhamento', () => {
     expect(a.porDia[0].segundos).toBe(600);
   });
 });
+
+describe('montar cronograma', () => {
+  it('diárias todo dia, 1 ou 2 cômodos por dia e mais cômodos onde há mais tempo', async () => {
+    const { montarCronograma, RESPOSTAS_INICIAIS } = await import('./cronograma');
+    const r = { ...RESPOSTAS_INICIAIS, quartos: 2, banheiros: 2, tempo: [0, 200, 200, 200, 200, 200, 400] };
+    const c = montarCronograma(r, '2026-12-28');
+    expect(c.itens.filter((i) => i.tarefa.frequency === 'daily').length).toBeGreaterThan(20);
+    expect(c.porDia[0].lugares).toEqual([]); // domingo sem tempo
+    for (const d of c.porDia) expect(d.lugares.length).toBeLessThanOrEqual(2);
+    expect(c.porDia[6].lugares.length).toBeGreaterThanOrEqual(1);
+    expect(new Set(c.itens.map((i) => i.tarefa.catalog_key)).size).toBe(c.itens.length);
+    for (const i of c.itens) expect(i.tarefa.start_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    console.log(c.porDia.map((d) => `${d.dia}: ${d.lugares.join(', ')} ${d.minutos}min`).join(' | '), c.minutosDiarios, c.itens.length);
+  });
+});

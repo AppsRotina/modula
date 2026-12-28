@@ -124,13 +124,24 @@ export function useLimpeza() {
     return null;
   }, [casa, carregar]);
 
+  /** Cria várias tarefas de uma vez (cronograma montado pelo questionário). */
+  const criarVarias = useCallback(async (ts: Omit<Tarefa, 'id'>[]) => {
+    if (!casa) return 'Nenhuma casa ativa.';
+    for (let i = 0; i < ts.length; i += 100) {
+      const r = await supabase.from('cleaning_tasks').insert(ts.slice(i, i + 100).map((t) => ({ ...t, organization_id: casa })));
+      if (r.error) { console.error('criar tarefas', r.error); await carregar(); return `Não foi possível criar as tarefas. Detalhe: ${r.error.message}`; }
+    }
+    await carregar();
+    return null;
+  }, [casa, carregar]);
+
   const removerTarefa = useCallback(async (id: string) => {
     const r = await supabase.from('cleaning_tasks').delete().eq('id', id);
     await carregar();
     return r.error ? 'Não foi possível remover. Tente de novo.' : null;
   }, [carregar]);
 
-  return { casa, tarefas, registros, membros, carregando, erro, registrar, iniciar, ajustarTempo, desfazer, salvarTarefa, removerTarefa, recarregar: carregar };
+  return { casa, tarefas, registros, membros, carregando, erro, registrar, iniciar, ajustarTempo, desfazer, salvarTarefa, criarVarias, removerTarefa, recarregar: carregar };
 }
 
 /** Registros de um período qualquer (estatísticas). */

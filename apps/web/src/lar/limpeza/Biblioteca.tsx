@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, Pencil, Plus } from 'lucide-react';
+import { Check, Pencil, Plus, Wand2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Botao } from '../../lib/ui';
 import { CATALOGO, COMODOS, corComodo, ESTACOES, nomeComodo, type TarefaCatalogo } from './catalogo';
 import { NOME_FREQUENCIA } from './regras';
@@ -10,6 +11,7 @@ type Aba = 'popular' | 'comodos' | 'estacoes' | 'minhas';
 
 /** A pessoa escolhe quais tarefas entram na rotina. Tarefa já adicionada aparece marcada. */
 export function Biblioteca({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
+  const navigate = useNavigate();
   const [aba, setAba] = useState<Aba>('popular');
   const [comodo, setComodo] = useState(COMODOS[0].key);
   const [estacao, setEstacao] = useState(ESTACOES[0]);
@@ -26,7 +28,10 @@ export function Biblioteca({ l, editar }: { l: Limpeza; editar: (t: Rascunho) =>
     <>
       <h1>Biblioteca de tarefas</h1>
       <p className="lar-apoio">Escolha uma tarefa pronta e toque em + para colocar na sua rotina. Não achou a que queria? Crie a sua.</p>
-      <Botao icon={Plus} onClick={() => editar(novaTarefa())}>Criar tarefa nova</Botao>
+      <div className='lar-duas'>
+        <Botao variant='principal' icon={Wand2} onClick={() => navigate('/limpeza/montar')}>Montar cronograma</Botao>
+        <Botao icon={Plus} onClick={() => editar(novaTarefa())}>Criar tarefa nova</Botao>
+      </div>
       <div className="lar-chips lar-chips--abas" role="tablist" aria-label="Seções da biblioteca">
         {([['popular', 'Popular'], ['comodos', 'Cômodos'], ['estacoes', 'Estações'], ['minhas', 'Minhas tarefas']] as [Aba, string][]).map(([k, n]) => (
           <button key={k} type="button" role="tab" aria-selected={aba === k} className={`lar-chip${aba === k ? ' lar-chip--on' : ''}`} onClick={() => setAba(k)}>{n}</button>

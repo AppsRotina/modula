@@ -12,6 +12,7 @@ import { atrasadas, diaDaSemana, doDia, duracao, mediasDaSemana, emFerias, fecha
 import { novaTarefa, TarefaForm, type Rascunho } from './TarefaForm';
 import { Biblioteca } from './Biblioteca';
 import { Estatisticas } from './Estatisticas';
+import { Montar } from './Montar';
 import './limpeza.css';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -35,6 +36,7 @@ export default function LimpezaPage() {
         <Route index element={<Hoje l={l} editar={setEditando} />} />
         <Route path="biblioteca" element={<Biblioteca l={l} editar={setEditando} />} />
         <Route path="estatisticas" element={<Estatisticas l={l} />} />
+        <Route path="montar" element={<Montar l={l} />} />
       </Routes>
       {editando && (
         <TarefaForm inicial={editando} membros={l.membros} onFechar={() => setEditando(null)}
@@ -108,7 +110,9 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
       ) : !l.tarefas.length ? (
         <div className="lar-vazio">
           <h2>Sua rotina de limpeza está vazia</h2>
-          <p>Toque em <b>+ Adicionar</b> e escolha na Biblioteca as tarefas que fazem sentido para a sua casa.</p>
+          <p>Responda algumas perguntas sobre a sua casa e o app monta o cronograma da semana para você.</p>
+          <Botao variant='principal' onClick={() => navigate('/limpeza/montar')}>Montar minha rotina</Botao>
+          <p className='lar-dica'>Ou escolha tarefas uma a uma na Biblioteca.</p>
         </div>
       ) : (
         <>

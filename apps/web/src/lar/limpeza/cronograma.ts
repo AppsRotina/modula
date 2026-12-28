@@ -25,7 +25,7 @@ export interface Respostas {
 export const RESPOSTAS_INICIAIS: Respostas = {
   comodos: { cozinha: true, sala: true, lavanderia: true, externa: false },
   quartos: 1, banheiros: 1,
-  tempo: [60, 30, 30, 30, 30, 30, 120],
+  tempo: [120, 60, 60, 60, 60, 60, 180],
   diasRoupa: [6],
   cachorro: false, gato: false, administracao: true,
   // começa só com as diárias de prioridade alta (sem preparar refeições) (a pessoa pode ligar)
@@ -38,6 +38,7 @@ export interface Cronograma {
   itens: Item[];
   porDia: { dia: number; lugares: string[]; minutos: number; livre: number }[];
   minutosDiarios: number;
+  espacadas: number;          // tarefas que ficaram quinzenais ou mensais para caber no tempo
 }
 
 /** Instâncias de cada ambiente: "Banheiro 1", "Banheiro 2"... */
@@ -128,24 +129,44 @@ export function montarCronograma(r: Respostas, hoje: string): Cronograma {
     }
   }
 
-  const diaDoLugar = new Map<string, number>();
+  // Semanais: cada cômodo vai inteiro para o dia com mais tempo sobrando (no máximo 2 cômodos por dia).
+  // O que não cabe no tempo do dia vai para outro dia; se não couber em nenhum, a tarefa fica
+  // a cada 2 semanas, e depois mensal. Assim nenhum dia passa do tempo que a pessoa disse ter.
   const comTempo = dias.filter((d) => r.tempo[d.dia] > 0);
   const candidatos = comTempo.length ? comTempo : dias;
-  const limite = Math.max(2, Math.ceil(grupos.size / candidatos.length));
-  for (const g of [...grupos.values()].sort((a, b) => b.minutos - a.minutos)) {
-    const d = candidatos.filter((x) => x.lugares.length < limite)
-      .sort((a, b) => (r.tempo[b.dia] - b.minutos) - (r.tempo[a.dia] - a.minutos) || a.lugares.length - b.lugares.length)[0];
-    d.lugares.push(g.lugar.nome); d.minutos += g.minutos;
-    diaDoLugar.set(g.lugar.nome, d.dia);
-    for (const l of g.linhas) add(l, g.lugar, 'weekly', [d.dia], proxima(hoje, d.dia));
+  const sobra = (d: typeof dias[number]) => d.livre - d.minutos;
+  const melhor = (ok: (d: typeof dias[number]) => boolean) => candidatos.filter(ok).sort((x, y) => sobra(y) - sobra(x))[0];
+  const marca = (d: typeof dias[number], nome: string) => { if (!d.lugares.includes(nome)) d.lugares.push(nome); };
+  const diaDoLugar = new Map<string, number>();
+  let espacadas = 0;
+  const encaixa = (l: LinhaRotina, lug: Lugar, base?: typeof dias[number]) => {
+    const custo = l[6];
+    const cabe = (c: number) => (d: typeof dias[number]) => sobra(d) >= c && (d.lugares.includes(lug.nome) || d.lugares.length < 2);
+    let d = base && cabe(custo)(base) ? base : melhor(cabe(custo));
+    if (d) { d.minutos += custo; marca(d, lug.nome); add(l, lug, 'weekly', [d.dia], proxima(hoje, d.dia)); return d; }
+    d = melhor(cabe(custo / 2));
+    if (d) { d.minutos += custo / 2; marca(d, lug.nome); espacadas++; add(l, lug, 'biweekly', [d.dia], proxima(hoje, d.dia)); return null; }
+    d = melhor(() => true);
+    espacadas++;
+    add(l, lug, 'monthly', [], proxima(hoje, d.dia, espacadas % 4));
+    return null;
+  };
+  for (const g of [...grupos.values()].sort((x, y) => y.minutos - x.minutos)) {
+    let base = melhor((d) => d.lugares.length < 2) ?? melhor(() => true);
+    for (const l of [...g.linhas].sort((x, y) => y[4] - x[4] || x[6] - y[6])) {
+      const d = encaixa(l, g.lugar, base);
+      if (d) { base = d; if (!diaDoLugar.has(g.lugar.nome)) diaDoLugar.set(g.lugar.nome, d.dia); }
+    }
   }
 
-  // 4) quinzenais: no dia do cômodo
-  const ordemTempo = [...candidatos].sort((a, b) => r.tempo[b.dia] - r.tempo[a.dia]).map((d) => d.dia);
+  // quinzenais: no dia do cômodo se couber (contam meia semana)
+  const ordemTempo = [...candidatos].sort((x, y) => r.tempo[y.dia] - r.tempo[x.dia]).map((d) => d.dia);
   for (const l of ROTINA.filter((x) => x[5] === 'q' && temAmbiente(x[2], r))) {
     for (const lug of instancias(l[2], r)) {
-      const dia = diaDoLugar.get(lug.nome) ?? ordemTempo[0];
-      add(l, lug, 'biweekly', [dia], proxima(hoje, dia, 1));
+      const pref = dias[diaDoLugar.get(lug.nome) ?? ordemTempo[0]];
+      const d = sobra(pref) >= l[6] / 2 ? pref : melhor((x) => sobra(x) >= l[6] / 2);
+      if (d) { d.minutos += l[6] / 2; add(l, lug, 'biweekly', [d.dia], proxima(hoje, d.dia, 1)); }
+      else { espacadas++; add(l, lug, 'monthly', [], proxima(hoje, pref.dia, espacadas % 4)); }
     }
   }
 
@@ -166,5 +187,5 @@ export function montarCronograma(r: Respostas, hoje: string): Cronograma {
     }
   }
 
-  return { itens, porDia: dias, minutosDiarios };
+  return { itens, porDia: dias.map((d) => ({ ...d, minutos: Math.round(d.minutos) })), minutosDiarios, espacadas };
 }

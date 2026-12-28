@@ -117,8 +117,11 @@ export function Montar({ l }: { l: Limpeza }) {
               );
             })}
           </ul>
+          {crono.espacadas > 0 && (
+            <p className='lar-aviso'>Para caber no seu tempo, <b>{crono.espacadas}</b> tarefas semanais ficaram a cada 2 semanas ou uma vez por mês. Quer fazer mais vezes? Aumente o tempo dos dias ou tire algumas tarefas diárias.</p>
+          )}
           {crono.porDia.some((d) => d.livre > 0 && d.minutos > d.livre) && (
-            <p className="lar-aviso">Em alguns dias as tarefas passam do tempo que você tem. Volte e tire algumas tarefas diárias ou aumente o tempo do dia.</p>
+            <p className="lar-aviso">Em alguns dias só as tarefas de todo dia (e a roupa) já passam do tempo que você tem. Volte e tire algumas tarefas diárias ou aumente o tempo do dia.</p>
           )}
           <p className="lar-dica">Também entram as tarefas quinzenais (no dia do cômodo) e as mensais, trimestrais e anuais, espalhadas nos dias com mais tempo. Depois você pode editar ou apagar qualquer tarefa.</p>
           <p className="lar-apoio"><b>{novos.length}</b> tarefas serão criadas{crono.itens.length > novos.length ? ` (${crono.itens.length - novos.length} já estavam na sua rotina)` : ''}.</p>

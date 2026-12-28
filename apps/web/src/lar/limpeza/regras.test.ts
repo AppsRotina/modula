@@ -172,9 +172,9 @@ describe('montar cronograma', () => {
     expect(c.itens.filter((i) => i.tarefa.frequency === 'daily').length).toBeGreaterThan(8);
     expect(c.porDia[0].lugares).toEqual([]); // domingo sem tempo
     for (const d of c.porDia) expect(d.lugares.length).toBeLessThanOrEqual(2);
+    for (const d of c.porDia) if (d.livre >= c.minutosDiarios) expect(d.minutos).toBeLessThanOrEqual(d.livre);
     expect(c.porDia[6].lugares.length).toBeGreaterThanOrEqual(1);
     expect(new Set(c.itens.map((i) => i.tarefa.catalog_key)).size).toBe(c.itens.length);
     for (const i of c.itens) expect(i.tarefa.start_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    console.log(c.porDia.map((d) => `${d.dia}: ${d.lugares.join(', ')} ${d.minutos}min`).join(' | '), c.minutosDiarios, c.itens.length);
   });
 });

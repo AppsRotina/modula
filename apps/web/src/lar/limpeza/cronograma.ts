@@ -19,7 +19,7 @@ export interface Respostas {
   cachorro: boolean;
   gato: boolean;
   administracao: boolean;     // contas, compras, cardápio
-  diariasDesligadas: number[]; // ids do catálogo que a pessoa tirou
+  desligadas: number[];       // ids do catálogo que a pessoa desmarcou (qualquer frequência)
 }
 
 export const RESPOSTAS_INICIAIS: Respostas = {
@@ -28,8 +28,8 @@ export const RESPOSTAS_INICIAIS: Respostas = {
   tempo: [120, 60, 60, 60, 60, 60, 180],
   diasRoupa: [6],
   cachorro: false, gato: false, administracao: true,
-  // começa só com as diárias de prioridade alta (sem preparar refeições) (a pessoa pode ligar)
-  diariasDesligadas: ROTINA.filter((l) => l[5] === 'd' && (l[4] < 3 || l[3].startsWith('Preparar'))).map((l) => l[0]),
+  // começa com: diárias só de prioridade alta (sem preparar refeições); nas outras, sem as de prioridade baixa
+  desligadas: ROTINA.filter((l) => (l[5] === 'd' ? l[4] < 3 || l[3].startsWith('Preparar') : l[4] === 1)).map((l) => l[0]),
 };
 
 export type NovaTarefa = Omit<Tarefa, 'id'>;
@@ -54,6 +54,29 @@ const PET_MENSAL = /^(Dar banho|Comprar produtos)/;
 const PET_ANUAL = /^(Agendar vacinação|Agendar consulta)/;
 const SO_GATO = /areia/i;
 const SO_CACHORRO = /fezes|Dar banho/i;
+
+/** Frequência em que cada tarefa do catálogo entra nesta casa (null = não entra). 'r' = dia de lavar roupa. */
+export type Pagina = 'd' | 's' | 'q' | 'm' | 'e';
+export function periodoDe(l: LinhaRotina, r: Respostas): 'd' | 's' | 'r' | 'q' | 'm' | 't' | 'x' | 'a' | null {
+  if (!temAmbiente(l[2], r)) return null;
+  if (l[2] === 'pets') {
+    if ((!r.gato && SO_GATO.test(l[3])) || (!r.cachorro && SO_CACHORRO.test(l[3]))) return null;
+    return PET_DIARIA.test(l[3]) ? 'd' : PET_MENSAL.test(l[3]) ? 'm' : PET_ANUAL.test(l[3]) ? 'a' : 's';
+  }
+  if (l[5] === 'd') return diariasPossiveis(r).includes(l) ? 'd' : null;
+  if (l[5] === 's') return l[1] !== 'Administração' || r.administracao ? 's' : null;
+  if (l[5] === 'c') return ROUPA_DIA.test(l[3]) ? (r.diasRoupa.length ? 'r' : null) : 'm';
+  if (l[5] === 'p') return null; // organização "quando precisar" fica de fora
+  return l[5];
+}
+const PAGINA: Record<string, Pagina> = { d: 'd', s: 's', r: 's', q: 'q', m: 'm', t: 'e', x: 'e', a: 'e' };
+/** Tarefas que aparecem numa página do questionário, com quantas vezes repetem (quartos, banheiros, dias de roupa). */
+export function possiveis(r: Respostas, p: Pagina): { linha: LinhaRotina; vezes: number; periodo: string }[] {
+  return ROTINA.flatMap((l) => {
+    const per = periodoDe(l, r);
+    return per && PAGINA[per] === p ? [{ linha: l, vezes: per === 'r' ? r.diasRoupa.length : instancias(l[2], r).length, periodo: per }] : [];
+  });
+}
 
 /** Tarefas diárias que entram, para a pessoa poder tirar algumas no questionário. */
 export function diariasPossiveis(r: Respostas): LinhaRotina[] {
@@ -93,18 +116,13 @@ export function montarCronograma(r: Respostas, hoje: string): Cronograma {
     minutos: l[6], lugar: lugar.nome,
     tarefa: { room: lugar.room, name: l[3] + lugar.sufixo, frequency, weekdays, start_date: start, reminder_time: null, assignee: null, catalog_key: `r${l[0]}${lugar.sufixo ? `#${lugar.nome}` : ''}` },
   });
-  const pets = (l: LinhaRotina) => l[2] !== 'pets' || ((r.gato || !SO_GATO.test(l[3])) && (r.cachorro || !SO_CACHORRO.test(l[3])));
 
   // 1) diárias
-  const desligadas = new Set(r.diariasDesligadas);
+  const desligadas = new Set(r.desligadas);
+  const on = (l: LinhaRotina, per: string) => !desligadas.has(l[0]) && periodoDe(l, r) === per;
   let minutosDiarios = 0;
-  for (const l of diariasPossiveis(r)) {
-    if (desligadas.has(l[0])) continue;
+  for (const l of ROTINA.filter((x) => on(x, 'd'))) {
     for (const lug of instancias(l[2], r)) { add(l, lug, 'daily', [], hoje); minutosDiarios += l[6]; }
-  }
-  for (const l of ROTINA.filter((x) => x[2] === 'pets' && x[5] === 'p' && PET_DIARIA.test(x[3]) && temAmbiente('pets', r) && pets(x))) {
-    if (desligadas.has(l[0])) continue;
-    add(l, instancias('pets', r)[0], 'daily', [], hoje); minutosDiarios += l[6];
   }
 
   // 2) semanais agrupadas por lugar
@@ -114,16 +132,13 @@ export function montarCronograma(r: Respostas, hoje: string): Cronograma {
     g.linhas.push(l); g.minutos += l[6]; grupos.set(lug.nome, g);
   };
   for (const l of ROTINA) {
-    if (!temAmbiente(l[2], r) || !pets(l)) continue;
-    const semanal = l[5] === 's' && (l[1] !== 'Administração' || r.administracao);
-    const petSemanal = l[2] === 'pets' && l[5] === 'p' && !PET_DIARIA.test(l[3]) && !PET_MENSAL.test(l[3]) && !PET_ANUAL.test(l[3]);
-    if (semanal || petSemanal) for (const lug of instancias(l[2], r)) noGrupo(l, lug);
+    if (on(l, 's')) for (const lug of instancias(l[2], r)) noGrupo(l, lug);
   }
 
   const dias = [0, 1, 2, 3, 4, 5, 6].map((dia) => ({ dia, lugares: [] as string[], minutos: minutosDiarios, livre: r.tempo[dia] }));
   // roupa nos dias de lavar (entra antes, para os cômodos irem para os outros dias)
   if (r.diasRoupa.length) {
-    for (const l of ROTINA.filter((x) => x[5] === 'c' && ROUPA_DIA.test(x[3]))) {
+    for (const l of ROTINA.filter((x) => on(x, 'r'))) {
       add(l, { room: 'lavanderia', nome: 'Lavanderia', sufixo: '' }, 'weekly', [...r.diasRoupa], proxima(hoje, r.diasRoupa[0]));
       for (const d of r.diasRoupa) dias[d].minutos += l[6];
     }
@@ -161,7 +176,7 @@ export function montarCronograma(r: Respostas, hoje: string): Cronograma {
 
   // quinzenais: no dia do cômodo se couber (contam meia semana)
   const ordemTempo = [...candidatos].sort((x, y) => r.tempo[y.dia] - r.tempo[x.dia]).map((d) => d.dia);
-  for (const l of ROTINA.filter((x) => x[5] === 'q' && temAmbiente(x[2], r))) {
+  for (const l of ROTINA.filter((x) => on(x, 'q'))) {
     for (const lug of instancias(l[2], r)) {
       const pref = dias[diaDoLugar.get(lug.nome) ?? ordemTempo[0]];
       const d = sobra(pref) >= l[6] / 2 ? pref : melhor((x) => sobra(x) >= l[6] / 2);
@@ -174,9 +189,8 @@ export function montarCronograma(r: Respostas, hoje: string): Cronograma {
   let i = 0;
   const espalha = () => { const dia = ordemTempo[i % Math.min(2, ordemTempo.length)]; const sem = Math.floor(i / 2) % 4; i++; return proxima(hoje, dia, sem); };
   for (const l of ROTINA) {
-    if (!temAmbiente(l[2], r) || !pets(l)) continue;
-    const per = l[2] === 'pets' && l[5] === 'p' ? (PET_MENSAL.test(l[3]) ? 'm' : PET_ANUAL.test(l[3]) ? 'a' : null)
-      : l[5] === 'c' ? (ROUPA_DIA.test(l[3]) ? null : 'm') : l[5];
+    if (desligadas.has(l[0])) continue;
+    const per = periodoDe(l, r);
     if (per === 'm') for (const lug of instancias(l[2], r)) add(l, lug, 'monthly', [], espalha());
     if (per === 't') for (const lug of instancias(l[2], r)) add(l, lug, 'quarterly', [], espalha());
     if (per === 'a') for (const lug of instancias(l[2], r)) add(l, lug, 'yearly', [], espalha());

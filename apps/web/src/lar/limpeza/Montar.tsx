@@ -1,17 +1,25 @@
 /** Questionário que monta o cronograma da casa: cômodos, tempo por dia, roupa, diárias e prévia. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, Minus, Plus } from 'lucide-react';
 import { Botao } from '../../lib/ui';
 import { corComodo, nomeComodo } from './catalogo';
-import { diariasPossiveis, montarCronograma, RESPOSTAS_INICIAIS, type Respostas } from './cronograma';
+import { montarCronograma, possiveis, RESPOSTAS_INICIAIS, type Pagina, type Respostas } from './cronograma';
 import { duracao, hojeLocal } from './regras';
 import type { Limpeza } from './LimpezaPage';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const TEMPOS: [number, string][] = [[0, 'Folga'], [30, '30 min'], [60, '1 h'], [120, '2 h'], [180, '3 h+']];
-const PASSOS = ['Sua casa', 'Seu tempo', 'Roupas', 'Todo dia', 'Seu cronograma'];
+const PASSOS = ['Sua casa', 'Seu tempo', 'Roupas', 'Todo dia', 'Toda semana', 'A cada 15 dias', 'Todo mês', 'A cada 3, 6 ou 12 meses', 'Seu cronograma'];
+/** Páginas de escolha: passo do questionário -> frequência. */
+const ESCOLHA: Record<number, { p: Pagina; quando: string; texto: string }> = {
+  3: { p: 'd', quando: 'por dia', texto: 'Estas tarefas aparecem todos os dias.' },
+  4: { p: 's', quando: 'por semana', texto: 'Estas tarefas aparecem uma vez por semana (as de roupa, nos dias de lavar).' },
+  5: { p: 'q', quando: 'a cada 15 dias', texto: 'Estas tarefas aparecem a cada 2 semanas.' },
+  6: { p: 'm', quando: 'por mês', texto: 'Estas tarefas aparecem uma vez por mês.' },
+  7: { p: 'e', quando: 'por ano', texto: 'Tarefas mais espaçadas: a cada 3 meses, a cada 6 meses ou uma vez por ano.' },
+};
 const min = (m: number) => duracao(m * 60);
 
 export function Montar({ l }: { l: Limpeza }) {
@@ -19,6 +27,7 @@ export function Montar({ l }: { l: Limpeza }) {
   const [passo, setPasso] = useState(0);
   const [r, setR] = useState<Respostas>(RESPOSTAS_INICIAIS);
   const [salvando, setSalvando] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [passo]);
   const [erro, setErro] = useState('');
   const hoje = hojeLocal();
   const set = <K extends keyof Respostas>(k: K, v: Respostas[K]) => setR((x) => ({ ...x, [k]: v }));
@@ -98,9 +107,9 @@ export function Montar({ l }: { l: Limpeza }) {
         </>
       )}
 
-      {passo === 3 && <Diarias r={r} set={set} total={crono.minutosDiarios} />}
+      {ESCOLHA[passo] && <Escolher r={r} set={set} {...ESCOLHA[passo]} />}
 
-      {passo === 4 && (
+      {passo === PASSOS.length - 1 && (
         <>
           <p className="lar-apoio">Todo dia: <b>{min(crono.minutosDiarios)}</b> de tarefas diárias. Os cômodos de cada dia ficam assim:</p>
           <ul className="lar-montar__semana">
@@ -149,27 +158,47 @@ function Contador({ rotulo, valor, max, onMudar }: { rotulo: string; valor: numb
   );
 }
 
-function Diarias({ r, set, total }: { r: Respostas; set: <K extends keyof Respostas>(k: K, v: Respostas[K]) => void; total: number }) {
-  const lista = diariasPossiveis(r);
-  const off = new Set(r.diariasDesligadas);
+const VEZES_ANO: Record<string, number> = { t: 4, x: 2, a: 1 };
+const NOME_PER: Record<string, string> = { t: 'a cada 3 meses', x: 'a cada 6 meses', a: '1 vez por ano', r: 'nos dias de roupa' };
+
+function Escolher({ r, set, p, quando, texto }: { r: Respostas; set: <K extends keyof Respostas>(k: K, v: Respostas[K]) => void; p: Pagina; quando: string; texto: string }) {
+  const lista = possiveis(r, p);
+  const off = new Set(r.desligadas);
+  // minutos de uma tarefa no período da página (anual na última página)
+  const custo = (x: (typeof lista)[number]) => x.linha[6] * x.vezes * (p === 'e' ? VEZES_ANO[x.periodo] ?? 1 : 1);
+  const marcadas = lista.filter((x) => !off.has(x.linha[0]));
+  const total = marcadas.reduce((s, x) => s + custo(x), 0);
   const grupos = new Map<string, typeof lista>();
-  for (const x of lista) grupos.set(x[2], [...(grupos.get(x[2]) ?? []), x]);
-  const vezes = (amb: string) => (amb === 'quarto' ? r.quartos : amb === 'banheiro' ? r.banheiros : 1);
+  for (const x of lista) grupos.set(x.linha[2], [...(grupos.get(x.linha[2]) ?? []), x]);
+  const ids = lista.map((x) => x.linha[0]);
+  const todas = (ligar: boolean) => set('desligadas', ligar ? r.desligadas.filter((i) => !ids.includes(i)) : [...new Set([...r.desligadas, ...ids])]);
+  const Total = ({ fixo = false }: { fixo?: boolean }) => (
+    <p className={`lar-montar__total${fixo ? " lar-montar__total--fixo" : ""}`} aria-live="polite"><b>{marcadas.length}</b> de {lista.length} tarefas · <b>{min(total)}</b> {quando}</p>
+  );
+  if (!lista.length) return <p className="lar-apoio">Nenhuma tarefa desta frequência para os cômodos da sua casa.</p>;
   return (
     <>
-      <p className="lar-apoio">Estas tarefas aparecem <b>todos os dias</b>. Desmarque o que você não faz. Total: <b>{min(total)}</b> por dia.</p>
+      <p className="lar-apoio">{texto} Marque só o que você realmente faz.</p>
+      <Total fixo />
+      <div className="lar-chips">
+        <button type="button" className="lar-chip" onClick={() => todas(true)}>Marcar todas</button>
+        <button type="button" className="lar-chip" onClick={() => todas(false)}>Desmarcar todas</button>
+      </div>
       {[...grupos].map(([amb, ls]) => (
-        <section key={amb} className="lar-grafico" style={{ borderLeft: `6px solid ${corComodo(amb)}` }}>
-          <h2>{nomeComodo(amb === 'lavanderia' ? 'lavanderia' : amb)}{vezes(amb) > 1 ? ` (x${vezes(amb)})` : ''}</h2>
+        <section key={amb} className="lar-grafico" style={{ borderLeft: `6px solid ${corComodo(amb === 'quarto_sala' ? 'quarto' : amb)}` }}>
+          <h2>{amb === 'quarto_sala' ? 'Quartos e sala' : amb === 'lavanderia' ? 'Área de serviço e roupa' : nomeComodo(amb)}</h2>
           {ls.map((x) => (
-            <label key={x[0]} className="lar-montar__check">
-              <input type="checkbox" checked={!off.has(x[0])}
-                onChange={() => set('diariasDesligadas', off.has(x[0]) ? r.diariasDesligadas.filter((i) => i !== x[0]) : [...r.diariasDesligadas, x[0]])} />
-              <span>{x[3]}</span><small>{x[6]} min</small>
+            <label key={x.linha[0]} className="lar-montar__check">
+              <input type="checkbox" checked={!off.has(x.linha[0])}
+                onChange={() => set('desligadas', off.has(x.linha[0]) ? r.desligadas.filter((i) => i !== x.linha[0]) : [...r.desligadas, x.linha[0]])} />
+              <span>{x.linha[3]}{NOME_PER[x.periodo] && <small className="lar-montar__per"> · {NOME_PER[x.periodo]}</small>}</span>
+              <small>{x.linha[6]} min{x.vezes > 1 ? ` × ${x.vezes}` : ''}</small>
             </label>
           ))}
         </section>
       ))}
+      <Total />
+      {p === 'e' && <p className="lar-dica">"Por ano" soma quantas vezes cada tarefa acontece: 4 vezes as de 3 em 3 meses, 2 vezes as de 6 em 6 meses.</p>}
     </>
   );
 }

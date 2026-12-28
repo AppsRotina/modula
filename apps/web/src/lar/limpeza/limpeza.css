@@ -162,3 +162,6 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-montar__acoes { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--fin-fundo, #fff) 30%); }
 .lar-montar__acoes .fin-btn { width: 100%; }
 .lar-montar__dia .lar-chip { padding-inline: 10px; }
+.lar-montar__total--fixo { position: sticky; top: 0; z-index: 2; }
+.lar-montar__total { margin: 8px 0; padding: 10px 12px; border-radius: var(--fin-raio-md); background: var(--fin-lilas-palido, var(--fin-realce)); color: var(--fin-titulo); text-align: center; }
+.lar-montar__per { color: var(--fin-texto-apoio); }

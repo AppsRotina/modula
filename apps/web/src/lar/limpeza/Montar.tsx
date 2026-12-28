@@ -111,7 +111,7 @@ export function Montar({ l }: { l: Limpeza }) {
 
       {passo === PASSOS.length - 1 && (
         <>
-          <p className="lar-apoio">Todo dia: <b>{min(crono.minutosDiarios)}</b> de tarefas diárias. Os cômodos de cada dia ficam assim:</p>
+          <p className="lar-apoio">As tarefas de todo dia entram em todos os dias. Os cômodos de cada dia ficam assim:</p>
           <ul className="lar-montar__semana">
             {crono.porDia.map((d) => {
               const passa = d.livre > 0 && d.minutos > d.livre;
@@ -121,7 +121,6 @@ export function Montar({ l }: { l: Limpeza }) {
                   <div className="lar-montar__lugares">
                     {d.lugares.length ? d.lugares.map((x) => <span key={x} className="lar-montar__lugar">{x}</span>) : <span className="lar-dica">Só as diárias</span>}
                   </div>
-                  <b className="lar-montar__min">{min(d.minutos)}</b>
                 </li>
               );
             })}
@@ -164,16 +163,13 @@ const NOME_PER: Record<string, string> = { t: 'a cada 3 meses', x: 'a cada 6 mes
 function Escolher({ r, set, p, quando, texto }: { r: Respostas; set: <K extends keyof Respostas>(k: K, v: Respostas[K]) => void; p: Pagina; quando: string; texto: string }) {
   const lista = possiveis(r, p);
   const off = new Set(r.desligadas);
-  // minutos de uma tarefa no período da página (anual na última página)
-  const custo = (x: (typeof lista)[number]) => x.linha[6] * x.vezes * (p === 'e' ? VEZES_ANO[x.periodo] ?? 1 : 1);
   const marcadas = lista.filter((x) => !off.has(x.linha[0]));
-  const total = marcadas.reduce((s, x) => s + custo(x), 0);
   const grupos = new Map<string, typeof lista>();
   for (const x of lista) grupos.set(x.linha[2], [...(grupos.get(x.linha[2]) ?? []), x]);
   const ids = lista.map((x) => x.linha[0]);
   const todas = (ligar: boolean) => set('desligadas', ligar ? r.desligadas.filter((i) => !ids.includes(i)) : [...new Set([...r.desligadas, ...ids])]);
   const Total = ({ fixo = false }: { fixo?: boolean }) => (
-    <p className={`lar-montar__total${fixo ? " lar-montar__total--fixo" : ""}`} aria-live="polite"><b>{marcadas.length}</b> de {lista.length} tarefas · <b>{min(total)}</b> {quando}</p>
+    <p className={`lar-montar__total${fixo ? " lar-montar__total--fixo" : ""}`} aria-live="polite"><b>{marcadas.length}</b> de {lista.length} tarefas marcadas</p>
   );
   if (!lista.length) return <p className="lar-apoio">Nenhuma tarefa desta frequência para os cômodos da sua casa.</p>;
   return (
@@ -192,13 +188,11 @@ function Escolher({ r, set, p, quando, texto }: { r: Respostas; set: <K extends 
               <input type="checkbox" checked={!off.has(x.linha[0])}
                 onChange={() => set('desligadas', off.has(x.linha[0]) ? r.desligadas.filter((i) => i !== x.linha[0]) : [...r.desligadas, x.linha[0]])} />
               <span>{x.linha[3]}{NOME_PER[x.periodo] && <small className="lar-montar__per"> · {NOME_PER[x.periodo]}</small>}</span>
-              <small>{x.linha[6]} min{x.vezes > 1 ? ` × ${x.vezes}` : ''}</small>
             </label>
           ))}
         </section>
       ))}
       <Total />
-      {p === 'e' && <p className="lar-dica">"Por ano" soma quantas vezes cada tarefa acontece: 4 vezes as de 3 em 3 meses, 2 vezes as de 6 em 6 meses.</p>}
     </>
   );
 }

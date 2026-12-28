@@ -28,8 +28,8 @@ export const RESPOSTAS_INICIAIS: Respostas = {
   tempo: [60, 30, 30, 30, 30, 30, 120],
   diasRoupa: [6],
   cachorro: false, gato: false, administracao: true,
-  // começa sem as diárias de prioridade baixa e sem preparar refeições (a pessoa pode ligar)
-  diariasDesligadas: ROTINA.filter((l) => l[5] === 'd' && (l[4] === 1 || l[3].startsWith('Preparar'))).map((l) => l[0]),
+  // começa só com as diárias de prioridade alta (sem preparar refeições) (a pessoa pode ligar)
+  diariasDesligadas: ROTINA.filter((l) => l[5] === 'd' && (l[4] < 3 || l[3].startsWith('Preparar'))).map((l) => l[0]),
 };
 
 export type NovaTarefa = Omit<Tarefa, 'id'>;

@@ -169,7 +169,7 @@ describe('montar cronograma', () => {
     const { montarCronograma, RESPOSTAS_INICIAIS } = await import('./cronograma');
     const r = { ...RESPOSTAS_INICIAIS, quartos: 2, banheiros: 2, tempo: [0, 200, 200, 200, 200, 200, 400] };
     const c = montarCronograma(r, '2026-12-28');
-    expect(c.itens.filter((i) => i.tarefa.frequency === 'daily').length).toBeGreaterThan(20);
+    expect(c.itens.filter((i) => i.tarefa.frequency === 'daily').length).toBeGreaterThan(8);
     expect(c.porDia[0].lugares).toEqual([]); // domingo sem tempo
     for (const d of c.porDia) expect(d.lugares.length).toBeLessThanOrEqual(2);
     expect(c.porDia[6].lugares.length).toBeGreaterThanOrEqual(1);

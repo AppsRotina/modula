@@ -13,6 +13,7 @@ import { novaTarefa, TarefaForm, type Rascunho } from './TarefaForm';
 import { Biblioteca } from './Biblioteca';
 import { Estatisticas } from './Estatisticas';
 import { Montar } from './Montar';
+import { Semana } from './Semana';
 import './limpeza.css';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -28,6 +29,7 @@ export default function LimpezaPage() {
     <div className="lar-pagina lar-limpeza">
       <nav className="lar-seg" aria-label="Limpeza">
         <NavLink end to="/limpeza">Hoje</NavLink>
+        <NavLink to="/limpeza/semana">Semana</NavLink>
         <NavLink to="/limpeza/biblioteca">Biblioteca</NavLink>
         <NavLink to="/limpeza/estatisticas">Acompanhamento</NavLink>
       </nav>
@@ -36,6 +38,7 @@ export default function LimpezaPage() {
         <Route index element={<Hoje l={l} editar={setEditando} />} />
         <Route path="biblioteca" element={<Biblioteca l={l} editar={setEditando} />} />
         <Route path="estatisticas" element={<Estatisticas l={l} />} />
+        <Route path="semana" element={<Semana l={l} />} />
         <Route path="montar" element={<Montar l={l} />} />
       </Routes>
       {editando && (

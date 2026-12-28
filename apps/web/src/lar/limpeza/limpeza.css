@@ -176,3 +176,19 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-ac__por > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .lar-ac__grupo th { text-align: left; background: var(--fin-realce); font-weight: 700; padding: 6px 8px; position: sticky; left: 0; }
 .lar-ac__grupo small { font-weight: 400; opacity: .75; margin-left: 4px; }
+.lar-quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 78%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; }
+@media (min-width: 900px) { .lar-quadro { grid-auto-columns: minmax(200px, 1fr); } }
+.lar-quadro__col { scroll-snap-align: start; background: var(--fin-superficie, #fff); border: 1px solid var(--fin-borda, #e6e2dc); border-radius: var(--fin-raio-md); padding: 10px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lar-quadro__col--hoje { border-color: var(--fin-primaria); box-shadow: 0 0 0 1px var(--fin-primaria); }
+.lar-quadro__dia { font-size: 1rem; margin: 0; }
+.lar-quadro__dia small { font-weight: 400; opacity: .7; }
+.lar-quadro__grupo { display: flex; flex-direction: column; gap: 4px; }
+.lar-quadro__tag { align-self: flex-start; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 8px; border-radius: 6px; color: #3a2f4a; }
+.lar-quadro__item { display: flex; gap: 8px; align-items: center; font-size: .82rem; text-transform: uppercase; min-height: 32px; cursor: pointer; }
+.lar-quadro__item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lar-quadro__item input { width: 18px; height: 18px; flex: none; accent-color: var(--fin-primaria); }
+.lar-quadro__item--on span { text-decoration: line-through; opacity: .6; }
+.lar-quadro__prog { display: flex; align-items: center; gap: 8px; font-size: .75rem; }
+.lar-quadro__prog > span { flex: 1; height: 4px; border-radius: 4px; background: var(--fin-realce, #eee); overflow: hidden; }
+.lar-quadro__prog > span > span { display: block; height: 100%; background: var(--fin-primaria); }
+.lar-quadro__dur { font-size: .75rem; opacity: .75; }

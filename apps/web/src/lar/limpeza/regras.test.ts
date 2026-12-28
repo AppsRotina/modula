@@ -178,3 +178,17 @@ describe('montar cronograma', () => {
     for (const i of c.itens) expect(i.tarefa.start_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
+
+describe('dicas do acompanhamento', () => {
+  it('aponta tarefa deixada de lado e cômodo que levou mais tempo', async () => {
+    const { acompanhamento } = await import('./regras');
+    const { dicasDoPeriodo } = await import('./dicas');
+    const T = (id: string, name: string, room: string, key: string) => ({ id, name, room, frequency: 'daily' as const, weekdays: [], start_date: '2026-12-21', reminder_time: null, assignee: null, catalog_key: key });
+    const ts = [T('a', 'Dobrar roupas', 'lavanderia', 'r47'), T('b', 'Limpar vaso sanitário', 'banheiro', 'r19')];
+    const regs = ['2026-12-21', '2026-12-22', '2026-12-23'].map((d) => ({ task_id: 'b', due_date: d, status: 'done' as const, done_at: '', done_by: null, on_time: true, duration_seconds: 25 * 60 }));
+    const a = acompanhamento(ts, regs, '2026-12-21', '2026-12-27', '2026-12-28', { inicio: null, fim: null });
+    const d = dicasDoPeriodo(a, ts, regs, '2026-12-21', '2026-12-27');
+    expect(d.some((x) => x.titulo === 'Tarefas que você tem deixado de fazer' && x.texto.includes('Dobrar roupas'))).toBe(true);
+    expect(d.some((x) => x.titulo.includes('Banheiro'))).toBe(true);
+  });
+});

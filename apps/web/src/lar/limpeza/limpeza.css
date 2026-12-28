@@ -165,3 +165,10 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-montar__total--fixo { position: sticky; top: 0; z-index: 2; }
 .lar-montar__total { margin: 8px 0; padding: 10px 12px; border-radius: var(--fin-raio-md); background: var(--fin-lilas-palido, var(--fin-realce)); color: var(--fin-titulo); text-align: center; }
 .lar-montar__per { color: var(--fin-texto-apoio); }
+.lar-ac__dicas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lar-ac__dica { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: var(--fin-raio-md); background: var(--fin-realce); }
+.lar-ac__dica span { display: grid; gap: 2px; min-width: 0; }
+.lar-ac__dica b { color: var(--fin-titulo); }
+.lar-ac__dica--parabens { background: #dcfce7; } .lar-ac__dica--parabens svg { color: #15803d; }
+.lar-ac__dica--atencao { background: #fef3c7; } .lar-ac__dica--atencao svg { color: #b45309; }
+.lar-ac__dica--tempo svg, .lar-ac__dica--dia svg { color: var(--fin-acao); }

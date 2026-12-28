@@ -5,6 +5,7 @@ import { corComodo, nomeComodo } from './catalogo';
 import { registrosDoPeriodo } from './dados';
 import { useOrg } from '../../org/OrgProvider';
 import { Acompanhar } from './Acompanhar';
+import { dicasDoPeriodo } from './dicas';
 import { acompanhamento, duracao, estatisticas, hojeLocal, inicioDaSemana, somaDias, type Registro } from './regras';
 import { dataBR, type Limpeza } from './LimpezaPage';
 
@@ -57,7 +58,7 @@ export function Estatisticas({ l }: { l: Limpeza }) {
 
       {regs === null ? <Estado kind="carregando">Calculando...</Estado> : (
         <>
-          <Acompanhar a={ac} curto={aba === 'semana'} />
+          <Acompanhar a={ac} curto={aba === 'semana'} dicas={dicasDoPeriodo(ac, l.tarefas, regs, periodo[0], periodo[1])} />
           <h2 className="lar-ac__sub">Mais números</h2>
           <div className="lar-indicadores">
             <div className="lar-ind"><CheckCircle2 size={28} aria-hidden /><b>{e.concluidas}</b><span>Tarefas concluídas</span></div>

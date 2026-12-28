@@ -1,5 +1,6 @@
 /** Previsto x feito: semana ou mês, por dia, por tarefa e em grade (tarefa x dia). */
-import { AlertTriangle, CalendarCheck, CheckCircle2, Trophy } from 'lucide-react';
+import { AlertTriangle, CalendarCheck, CheckCircle2, Clock, Lightbulb, PartyPopper, Trophy } from 'lucide-react';
+import type { Dica } from './dicas';
 import { corComodo, nomeComodo } from './catalogo';
 import { duracao, type Acompanhamento, type Celula } from './regras';
 
@@ -11,7 +12,9 @@ const TXT: Record<Exclude<Celula, null>, string> = {
 };
 const SIMBOLO: Record<Exclude<Celula, null>, string> = { feita: '✓', dispensada: '–', pendente: '✕', hoje: '•', futura: '', ferias: '' };
 
-export function Acompanhar({ a, curto }: { a: Acompanhamento; curto: boolean }) {
+const ICONE = { parabens: PartyPopper, atencao: AlertTriangle, tempo: Clock, dia: CalendarCheck };
+
+export function Acompanhar({ a, curto, dicas = [] }: { a: Acompanhamento; curto: boolean; dicas?: Dica[] }) {
   if (a.previstas === 0 && a.feitas === 0) {
     return <div className="lar-vazio"><h2>Nada previsto neste período</h2><p>Crie tarefas com dias da semana e o acompanhamento aparece aqui.</p></div>;
   }
@@ -33,6 +36,17 @@ export function Acompanhar({ a, curto }: { a: Acompanhamento; curto: boolean }) 
         <div className="lar-ind"><CheckCircle2 size={26} aria-hidden /><b>{a.feitas}</b><span>Feitas</span></div>
         <div className="lar-ind lar-ind--alerta"><AlertTriangle size={26} aria-hidden /><b>{a.pendentes}</b><span>Ficaram pendentes</span></div>
       </div>
+
+      {dicas.length > 0 && (
+        <section className="lar-grafico lar-ac__dicas" aria-labelledby="ac-dicas">
+          <h2 id="ac-dicas"><Lightbulb size={20} aria-hidden /> O que você pode melhorar</h2>
+          <ul>
+            {dicas.map((d) => { const I = ICONE[d.tipo]; return (
+              <li key={d.titulo} className={`lar-ac__dica lar-ac__dica--${d.tipo}`}><I size={22} aria-hidden /><span><b>{d.titulo}</b>{d.texto}</span></li>
+            ); })}
+          </ul>
+        </section>
+      )}
 
       <section className="lar-grafico" aria-labelledby="ac-dia">
         <h2 id="ac-dia">Previsto x feito por dia</h2>

@@ -148,3 +148,18 @@ describe('média da semana', () => {
     expect(m.get('a')).toEqual({ medio: 900, vezes: 2 });
   });
 });
+
+describe('acompanhamento', () => {
+  it('compara previsto com feito e acha pendências', async () => {
+    const { acompanhamento } = await import('./regras');
+    const t = { id: 'a', room: 'cozinha', name: 'Lavar louça', frequency: 'daily' as const, weekdays: [], start_date: '2026-12-01', reminder_time: null, assignee: null, catalog_key: null };
+    const regs = [
+      { task_id: 'a', due_date: '2026-12-01', status: 'done' as const, done_at: '', done_by: null, on_time: true, duration_seconds: 600 },
+      { task_id: 'a', due_date: '2026-12-02', status: 'skipped' as const, done_at: '', done_by: null, on_time: false },
+    ];
+    const a = acompanhamento([t], regs, '2026-12-01', '2026-12-05', '2026-12-04', { inicio: null, fim: null });
+    expect([a.previstas, a.feitas, a.dispensadas, a.pendentes, a.taxa]).toEqual([4, 1, 1, 1, 25]);
+    expect(a.porTarefa[0].celulas).toEqual(['feita', 'dispensada', 'pendente', 'hoje', 'futura']);
+    expect(a.porDia[0].segundos).toBe(600);
+  });
+});

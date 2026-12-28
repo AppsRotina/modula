@@ -208,3 +208,61 @@ export function mediasDaSemana(regs: Registro[], hoje: string) {
   }
   return new Map([...soma].map(([id, s]) => [id, { medio: Math.round(s.total / s.vezes), vezes: s.vezes }]));
 }
+
+export type Celula = 'feita' | 'dispensada' | 'pendente' | 'hoje' | 'futura' | 'ferias' | null;
+
+export interface Acompanhamento {
+  previstas: number;           // até hoje, sem contar férias
+  feitas: number;
+  dispensadas: number;
+  pendentes: number;           // passaram sem ser feitas nem dispensadas
+  taxa: number;                // % das previstas que foram feitas (0 a 100)
+  porDia: { data: string; previstas: number; feitas: number; segundos: number }[];
+  porDiaSemana: { dia: number; feitas: number; segundos: number }[];
+  porTarefa: { id: string; nome: string; comodo: string; previstas: number; feitas: number; pendentes: number; taxa: number; celulas: Celula[] }[];
+}
+
+/**
+ * Previsto x feito no período [de, ate]: quais tarefas foram feitas, quais ficaram pendentes,
+ * em que dias, e quanto tempo cada dia teve (só cronometradas). Dias depois de hoje não contam.
+ */
+export function acompanhamento(tarefas: Tarefa[], regs: Registro[], de: string, ate: string, hoje: string, f: Ferias): Acompanhamento {
+  const idx = indexar(regs);
+  const dias: string[] = [];
+  for (let d = de; d <= ate; d = somaDias(d, 1)) dias.push(d);
+  const porDia = dias.map((data) => ({ data, previstas: 0, feitas: 0, segundos: 0 }));
+  const semana = [0, 1, 2, 3, 4, 5, 6].map((dia) => ({ dia, feitas: 0, segundos: 0 }));
+  let previstas = 0, feitas = 0, dispensadas = 0, pendentes = 0;
+
+  const porTarefa = tarefas.map((t) => {
+    const lin = { id: t.id, nome: t.name, comodo: t.room, previstas: 0, feitas: 0, pendentes: 0, taxa: 0, celulas: [] as Celula[] };
+    dias.forEach((d, i) => {
+      const r = idx.get(chave(t.id, d));
+      const prev = previstaEm(t, d);
+      let c: Celula = null;
+      if (r?.status === 'done') c = 'feita';
+      else if (r?.status === 'skipped') c = 'dispensada';
+      else if (prev) c = emFerias(d, f) ? 'ferias' : d > hoje ? 'futura' : d === hoje ? 'hoje' : 'pendente';
+      lin.celulas.push(c);
+      if (prev && d <= hoje && !emFerias(d, f)) { lin.previstas++; porDia[i].previstas++; }
+      if (c === 'feita') {
+        lin.feitas++; porDia[i].feitas++;
+        const s = r!.duration_seconds ?? 0;
+        porDia[i].segundos += s;
+        semana[diaDaSemana(d)].feitas++; semana[diaDaSemana(d)].segundos += s;
+      }
+      if (c === 'dispensada') dispensadas++;
+      if (c === 'pendente') lin.pendentes++;
+    });
+    lin.taxa = lin.previstas ? Math.min(100, Math.round((lin.feitas / lin.previstas) * 100)) : 0;
+    previstas += lin.previstas; feitas += lin.feitas; pendentes += lin.pendentes;
+    return lin;
+  }).filter((l) => l.previstas > 0 || l.feitas > 0);
+
+  return {
+    previstas, feitas, dispensadas, pendentes,
+    taxa: previstas ? Math.min(100, Math.round((feitas / previstas) * 100)) : 0,
+    porDia, porDiaSemana: semana,
+    porTarefa: porTarefa.sort((a, b) => b.taxa - a.taxa || b.feitas - a.feitas),
+  };
+}

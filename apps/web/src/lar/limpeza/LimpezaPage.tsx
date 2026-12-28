@@ -28,7 +28,7 @@ export default function LimpezaPage() {
       <nav className="lar-seg" aria-label="Limpeza">
         <NavLink end to="/limpeza">Hoje</NavLink>
         <NavLink to="/limpeza/biblioteca">Biblioteca</NavLink>
-        <NavLink to="/limpeza/estatisticas">Estatísticas</NavLink>
+        <NavLink to="/limpeza/estatisticas">Acompanhamento</NavLink>
       </nav>
       {l.erro && <p className="estado estado--erro" role="alert">{l.erro}</p>}
       <Routes>

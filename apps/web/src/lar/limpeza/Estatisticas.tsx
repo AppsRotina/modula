@@ -3,7 +3,9 @@ import { CheckCircle2, Clock, Flame, Timer } from 'lucide-react';
 import { Campo, Estado } from '../../lib/ui';
 import { corComodo, nomeComodo } from './catalogo';
 import { registrosDoPeriodo } from './dados';
-import { duracao, estatisticas, hojeLocal, inicioDaSemana, somaDias, type Registro } from './regras';
+import { useOrg } from '../../org/OrgProvider';
+import { Acompanhar } from './Acompanhar';
+import { acompanhamento, duracao, estatisticas, hojeLocal, inicioDaSemana, somaDias, type Registro } from './regras';
 import { dataBR, type Limpeza } from './LimpezaPage';
 
 type Aba = 'semana' | 'mes' | 'periodo';
@@ -28,13 +30,18 @@ export function Estatisticas({ l }: { l: Limpeza }) {
   }, [l.casa, periodo[0], periodo[1], l.registros]); // l.registros: atualiza quando alguém conclui algo
 
   const e = useMemo(() => estatisticas(l.tarefas, regs ?? [], periodo[0], periodo[1]), [l.tarefas, regs, periodo[0], periodo[1]]);
+  const org = useOrg();
+  const ferias = { inicio: org.active?.vacation_start ?? null, fim: org.active?.vacation_end ?? null };
+  const ac = useMemo(() => acompanhamento(l.tarefas, regs ?? [], periodo[0], periodo[1], hoje, ferias),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [l.tarefas, regs, periodo[0], periodo[1], hoje, ferias.inicio, ferias.fim]);
   const maxDia = Math.max(1, ...e.porDia.map((d) => d.total));
   const maxComodo = Math.max(1, ...e.porComodo.map((d) => d.total));
   const nomeDe = (id: string | null) => l.membros.find((m) => m.user_id === id)?.display_name ?? 'Pessoa que saiu da casa';
 
   return (
     <>
-      <h1>Estatísticas</h1>
+      <h1>Acompanhamento</h1>
       <p className="lar-apoio">{dataBR(periodo[0])} a {dataBR(periodo[1])}</p>
       <div className="lar-chips lar-chips--abas" role="tablist" aria-label="Período">
         {([['semana', 'Semana'], ['mes', 'Mês'], ['periodo', 'Selecionar']] as [Aba, string][]).map(([k, n]) => (
@@ -50,6 +57,8 @@ export function Estatisticas({ l }: { l: Limpeza }) {
 
       {regs === null ? <Estado kind="carregando">Calculando...</Estado> : (
         <>
+          <Acompanhar a={ac} curto={aba === 'semana'} />
+          <h2 className="lar-ac__sub">Mais números</h2>
           <div className="lar-indicadores">
             <div className="lar-ind"><CheckCircle2 size={28} aria-hidden /><b>{e.concluidas}</b><span>Tarefas concluídas</span></div>
             <div className="lar-ind"><Clock size={28} aria-hidden /><b>{e.noPrazoPct}%</b><span>Feitas no prazo</span></div>

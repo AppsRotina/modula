@@ -12,7 +12,7 @@
 .lar-aviso--offline { background: #ecebf0; color: var(--fin-texto); margin-top: var(--fin-espaco-2); }
 
 .lar-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: var(--fin-espaco-2) 0; }
-.lar-resumo--2 { grid-template-columns: 1fr 1fr; margin: 0; }
+.lar-resumo--2 { grid-template-columns: 1fr 1fr; margin: 0 0 var(--fin-espaco-3, 16px); }
 .lar-resumo > div { display: grid; gap: 2px; padding: 12px; background: var(--fin-superficie); border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); }
 .lar-resumo span { font-size: var(--fin-fs-legenda); color: var(--fin-texto-apoio); }
 .lar-resumo b { color: var(--fin-titulo); font-size: var(--fin-fs-corpo-lg); }

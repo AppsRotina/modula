@@ -1,7 +1,8 @@
 /* Cardápio (usa as peças de Limpeza, Compras e Receitas) */
 .lar-semana { margin-top: var(--fin-espaco-2); }
 .lar-semana strong { text-align: center; flex: 1; }
-.lar-cardapio__acoes { display: grid; gap: 8px; margin-bottom: var(--fin-espaco-2); }
+.lar-cardapio__acoes { display: grid; gap: 8px; margin: var(--fin-espaco-2, 12px) 0 var(--fin-espaco-3, 16px); }
+.lar-cardapio > .lar-chips { margin-bottom: var(--fin-espaco-2, 12px); }
 .lar-cardapio__acoes .fin-btn { width: 100%; }
 
 .lar-dias-cardapio { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }

@@ -77,10 +77,12 @@ export function usePacote() {
   const gerarPix = useCallback(async (): Promise<{ pix?: Pix; erro?: string }> => {
     if (!casa) return { erro: 'Nenhuma casa ativa.' };
     const r = await supabase.functions.invoke('buy-pack', { body: { organizationId: casa, product: PACOTE, action: 'pix' } });
-    let d = r.data as { pix?: Pix; error?: string } | null;
+    let d = r.data as { pix?: Pix; error?: string; detalhe?: string; init_point?: string } | null;
     if (!d && r.error && 'context' in r.error) { try { d = await (r.error as { context: Response }).context.json(); } catch { /* sem corpo */ } }
     if (d?.pix) return { pix: d.pix };
-    return { erro: d?.error || 'Não foi possível gerar o Pix agora. Tente de novo em instantes.' };
+    if (d?.init_point) return { erro: 'A função de pagamento no servidor ainda é a versão antiga (sem Pix). Publique a função buy-pack de novo.' };
+    const det = d?.detalhe ? ` (Mercado Pago: ${d.detalhe})` : r.error ? ` (${r.error.message})` : '';
+    return { erro: (d?.error || 'Não foi possível gerar o Pix agora.') + det };
   }, [casa]);
 
   return { preco, vitrine, conteudo, tem, carregando, erro, comprar, conferir, gerarPix };

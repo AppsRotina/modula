@@ -69,3 +69,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fin-root :is(button, a, [role='button'], summary):not(:disabled):active { transform: none; }
 }
+
+/* Biblioteca: Montar cronograma + Criar tarefa, lado a lado sem quebrar; um embaixo do outro em tela estreita */
+.fin-root .lar-acoes-bib { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 16px 0; }
+.fin-root .lar-acoes-bib .fin-btn { min-height: 48px; padding: 8px 16px; gap: 8px; white-space: nowrap; }

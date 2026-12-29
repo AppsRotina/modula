@@ -28,7 +28,7 @@ export function Biblioteca({ l, editar }: { l: Limpeza; editar: (t: Rascunho) =>
     <>
       <h1>Biblioteca de tarefas</h1>
       <p className="lar-apoio">Escolha uma tarefa pronta e toque em + para colocar na sua rotina. Não achou a que queria? Crie a sua.</p>
-      <div className='lar-duas'>
+      <div className='lar-acoes-bib'>
         <Botao variant='principal' icon={Wand2} onClick={() => navigate('/limpeza/montar')}>Montar cronograma</Botao>
         <Botao icon={Plus} onClick={() => editar(novaTarefa())}>Criar tarefa nova</Botao>
       </div>

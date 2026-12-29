@@ -30,6 +30,7 @@ supabase/
 docs/
   PUBLICAR.md        como publicar uma mudança e rodar SQL
   PAGAMENTOS.md      assinatura, pacote, Pix e Mercado Pago
+  EMAILS.md          e-mail próprio (Resend) e modelos em português
 ```
 
 ## Comandos (na pasta Lar)

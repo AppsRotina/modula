@@ -10,6 +10,7 @@ import { CATEGORIAS, categoria, UNIDADES } from './catalogo';
 import { novoId, useCompras, useOpcoes } from './dados';
 import { adivinharCategoria, buscarOpcoes, esperadoDoItem, precoLembrado, totalPorCategoria, lerEntrada, lerValor, porCategoria, qtd, reais, semAcento, totais, type Item, type Opcao } from './regras';
 import { ImportarNota } from './ImportarNota';
+import { Gastos } from './Gastos';
 import './compras.css';
 
 type Compras = ReturnType<typeof useCompras>;
@@ -20,7 +21,7 @@ export default function ComprasPage() {
     <div className="lar-pagina lar-compras">
       <nav className="lar-seg lar-seg--2" aria-label="Seções de Compras">
         <NavLink to="/compras" end>Lista</NavLink>
-        <NavLink to="/compras/historico">Histórico</NavLink>
+        <NavLink to="/compras/historico">Gastos</NavLink>
       </nav>
       {c.offline && (
         <p className="lar-aviso lar-aviso--offline" role="status"><CloudOff size={20} aria-hidden />
@@ -30,7 +31,7 @@ export default function ComprasPage() {
       {c.erro && <p className="estado estado--erro" role="alert">{c.erro}</p>}
       <Routes>
         <Route index element={<Lista c={c} />} />
-        <Route path="historico" element={<Historico c={c} />} />
+        <Route path="historico" element={<Gastos c={c} />} />
       </Routes>
     </div>
   );
@@ -287,35 +288,3 @@ function Finalizar({ c, t, onFechar }: { c: Compras; t: ReturnType<typeof totais
   );
 }
 
-function Historico({ c }: { c: Compras }) {
-  if (c.carregando) return <Estado kind="carregando">Carregando...</Estado>;
-  const mes = (d: string) => new Date(d).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-  const porMes = new Map<string, typeof c.historico>();
-  for (const h of c.historico) porMes.set(mes(h.finished_at), [...(porMes.get(mes(h.finished_at)) ?? []), h]);
-  return (
-    <>
-      <h1>Histórico de compras</h1>
-      {!c.historico.length ? (
-        <div className="lar-vazio"><h2>Nenhuma compra finalizada</h2><p>Quando você finalizar uma compra, ela aparece aqui com o esperado e o pago.</p></div>
-      ) : [...porMes].map(([m, lista]) => {
-        const pago = lista.reduce((s, h) => s + (h.total_paid ?? 0), 0);
-        return (
-          <section key={m} className="lar-grafico">
-            <h2 className="lar-hist__mes"><span>{m}</span><b>{reais(pago)}</b></h2>
-            <ul className="lar-hist__lista">
-              {lista.map((h) => (
-                <li key={h.id} className="lar-hist">
-                  <span>{new Date(h.finished_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}{h.store ? ` · ${h.store}` : ''}</span>
-                  <span className="lar-hist__valores">
-                    <b>{reais(h.total_paid ?? 0)}</b>
-                    {h.total_expected != null && <small>esperado {reais(h.total_expected)}</small>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </>
-  );
-}

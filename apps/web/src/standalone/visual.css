@@ -31,24 +31,7 @@
 
 /* luz ambiente removida a pedido: fundo liso como antes */
 
-/* vidro no lugar do cartão */
-.fin-root :is(.fin-card, .lar-cartao, .lar-grafico, .lar-resumo > div, .lar-ind, .lar-cesta__item, .lar-quadro__dia, .lar-mes__dia, .lar-refeicao, .lar-receita, .lar-dia-cardapio) {
-  background: var(--fin-vidro);
-  border: 1px solid var(--fin-vidro-borda);
-  box-shadow: var(--fin-vidro-sombra);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-}
-/* sem suporte a desfoque ou com "reduzir transparência": cartão sólido */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .fin-root :is(.fin-card, .lar-cartao, .lar-grafico, .lar-resumo > div, .lar-ind, .lar-cesta__item, .lar-quadro__dia, .lar-mes__dia, .lar-refeicao, .lar-receita, .lar-dia-cardapio) { background: var(--fin-superficie); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .fin-root :is(.fin-card, .lar-cartao, .lar-grafico, .lar-resumo > div, .lar-ind, .lar-cesta__item, .lar-quadro__dia, .lar-mes__dia, .lar-refeicao, .lar-receita, .lar-dia-cardapio) { background: var(--fin-superficie); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .fin-root::before { display: none; }
-}
-/* barras de navegação também em vidro */
-.fin-root :is(.lar-topo, .lar-nav, .lar-abas) { -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+/* vidro removido a pedido: cartões como eram antes */
 
 /* grade de 8 pontos nos cartões */
 .fin-root .lar-resumo { gap: 8px; margin: 16px 0; }

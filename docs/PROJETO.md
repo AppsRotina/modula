@@ -20,6 +20,15 @@ App para organizar a casa: limpeza, receitas, cardápio, compras e gastos. Funci
 
 ### 1.1 Funcionalidades detalhadas (criar, editar, apagar)
 
+**Tarefas de limpeza divididas por pessoa** (`cleaning_tasks.assignee`)
+
+| Ação | Como funciona |
+|---|---|
+| **Escolher o responsável** | Ao criar ou editar uma tarefa, escolhe-se um membro da casa (ou "qualquer um"). |
+| **Ver quem faz** | O cartão da tarefa mostra as iniciais do responsável. |
+| **Trocar ou tirar** | É só editar a tarefa. Se a pessoa sair da casa, a tarefa fica sem responsável. |
+| **Cronograma pronto** | As tarefas criadas pelo "Montar cronograma" começam sem responsável e são divididas depois. |
+
 **Receitas** (`lar/receitas/dados.ts`: `salvar`, `remover`, `favoritar`)
 
 | Ação | Como funciona |

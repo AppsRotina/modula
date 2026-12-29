@@ -25,6 +25,7 @@ import { Onboarding } from './Onboarding';
 import { SubscriptionBanner } from './SubscriptionBanner';
 import { AssinaturaPagina } from './AssinaturaPagina';
 import './assinatura.css';
+import './visual.css';
 import { configLooksValid, readInviteToken } from './inviteToken';
 import { ErroArea } from './ErroArea';
 import { AREAS } from './LarAreas';

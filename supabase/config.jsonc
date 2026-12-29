@@ -450,7 +450,7 @@
   },
 
   "functions": {
-    "telegram-bot": { "verify_jwt": false }
+    "webhooks-mercado-pago": { "verify_jwt": false }
   },
 
   "edge_runtime": {

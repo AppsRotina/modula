@@ -1,141 +1,42 @@
-# 🎯 Modula
+# Lar
 
-**Plataforma modular para criar apps personalizados.**
+App da casa: **limpeza**, **receitas**, **cardápio** e **compras**, para a família toda.
+Funciona no celular como aplicativo (PWA) e no computador.
 
-Modula é um SaaS genérico que permite criar aplicativos diferentes através de módulos independentes. Cada cliente ativa apenas os módulos que precisa.
+- No ar: https://modula-lemon.vercel.app
+- Código: https://github.com/AppsRotina/modula
+- Banco e login: Supabase (projeto `ecibpnkspqduadddrvws`)
 
-## ✨ O Que É Modula?
+## O que o app tem
 
-Modula é uma **base pronta** para criar aplicativos B2C com funcionalidades diferentes:
+| Área | O que faz |
+|---|---|
+| Limpeza | Tarefas de hoje, calendário (semana e mês), biblioteca de tarefas, montar cronograma por perguntas, acompanhamento por cômodo e período |
+| Receitas | Receitas da casa com custo por porção (preços das compras + tabela TACO) e o pacote pago **Receitas Saudáveis** |
+| Cardápio | Refeições da semana e do mês, cores por refeição, gerar lista de compras |
+| Compras | Lista, cesta, importar nota fiscal (NFC-e), falar a lista ou o que comprou, gastos por mês e por produto |
+| Conta | Casa, pessoas e convites, teste grátis de 7 dias, assinatura mensal, meus dados (LGPD) |
 
-- 📊 Finanças (vendas, estoque, etc)
-- 🏠 Casa (tarefas, refeições, compras)
-- 📔 Diário (hábitos, humor, sono, exercício)
-- E muitos outros módulos
-
-Cada usuário escolhe quais módulos quer usar. Paga apenas pelo que usa.
-
-## 🚀 Como Funciona
-
-```
-Modula (Base Pronta)
-  ├── Autenticação de usuários ✅
-  ├── Organizações & Convites ✅
-  ├── Sistema de módulos ✅
-  └── Layout responsivo ✅
-
-Você adiciona:
-  ├── Módulo Finanças (ou qualquer outro)
-  ├── Customiza conforme precisa
-  └── Publica na Vercel
-```
-
-## 📋 O Que Já Vem Pronto
-
-- ✅ Login com e-mail e senha
-- ✅ Criar organizações
-- ✅ Convitar pessoas
-- ✅ Exportar dados (LGPD)
-- ✅ Deletar conta
-- ✅ Sistema de permissões
-- ✅ Integração Supabase
-- ✅ Deploy Vercel automático
-
-## 🛠️ Stack Técnico
-
-- **Frontend**: React 19 + Vite + TypeScript
-- **Backend**: Supabase (PostgreSQL + RLS)
-- **Deploy**: Vercel (automático no push)
-- **Autenticação**: Supabase Auth
-- **Banco**: Supabase Cloud
-
-## 📚 Documentação
-
-- **[INICIO.md](./INICIO.md)** - Leia primeiro! Guia rápido
-- **[TEMPLATE-BASE.md](./docs/TEMPLATE-BASE.md)** - Como duplicar para criar novo módulo
-- **[SEPARACAO-PROJETOS.md](./docs/SEPARACAO-PROJETOS.md)** - Checklist detalhada de separação
-- **[PUBLICAR.md](./docs/PUBLICAR.md)** - Como publicar na Vercel
-- **[REVISAO-VENDA.md](./REVISAO-VENDA.md)** - Checklist para vender
-
-## 🎯 Próximos Passos
-
-1. **Criar Supabase na nuvem** (seguir [PUBLICAR.md](./docs/PUBLICAR.md))
-2. **Criar Vercel na nuvem** (seguir [PUBLICAR.md](./docs/PUBLICAR.md))
-3. **Customizar** (adicionar módulos)
-4. **Publicar** (Vercel faz automático no push)
-
-## 💡 Exemplos de Uso
-
-### Exemplo 1: App Finanças
-```
-Duplicar Modula
-  ↓ Customizar para Finanças
-  ↓ Publicar na Vercel
-  ✅ Vender como "App Finanças"
-```
-
-### Exemplo 2: App Casa
-```
-Duplicar Modula
-  ↓ Customizar para Casa
-  ↓ Publicar na Vercel
-  ✅ Vender como "App Casa"
-```
-
-## 🔐 Segurança
-
-- HTTPS em produção (automático Vercel)
-- RLS (Row Level Security) no Supabase
-- Variáveis sensíveis em `.env` (ignorado pelo git)
-- Rate limiting recomendado
-- Backup automático no Supabase
-
-## 📦 Estrutura do Projeto
+## Pastas
 
 ```
-modula/
-├── apps/web/           # Frontend React
-│   ├── src/
-│   │   ├── auth/       # Autenticação
-│   │   ├── org/        # Organizações
-│   │   ├── lib/        # Funções base
-│   │   ├── standalone/ # Casca do app
-│   │   └── modules/    # Módulos (Finanças, Casa, etc)
-│   └── vite.config.ts
-├── supabase/           # Backend (SQL)
-│   ├── migrations/     # Schema do banco
-│   └── config.jsonc    # Config local
-├── docs/               # Documentação
-└── package.json
+apps/web/            o app (React + Vite + TypeScript)
+  src/lar/           as quatro áreas: limpeza, receitas, cardapio, compras
+  src/standalone/    login, menu, assinatura, perfil, pessoas, visual geral
+  src/lib/           tema, componentes e ligação com o Supabase
+supabase/
+  migrations/        histórico do banco (não apagar nem editar as antigas)
+  functions/         pagamentos: assinatura, pacote de receitas, Pix e webhook
+docs/
+  PUBLICAR.md        como publicar uma mudança e rodar SQL
+  PAGAMENTOS.md      assinatura, pacote, Pix e Mercado Pago
 ```
 
-## 🚀 Começar
+## Comandos (na pasta Lar)
 
-```bash
-# Clonar
-git clone https://github.com/AppsRotina/Modula.git
-cd Modula
-
-# Instalar dependências
-npm install
-
-# Iniciar banco local
-npm run db:start
-
-# Rodar em desenvolvimento
-npm run dev
+```powershell
+npm run build        # gera o app
+npm test             # roda os testes
 ```
 
-Acesse `http://localhost:5174`
-
-## 📄 Licença
-
-Propriedade privada. Não distribua sem autorização.
-
-## 💬 Suporte
-
-Contato: [seu-email@example.com](mailto:seu-email@example.com)
-
----
-
-**Modula - Crie apps diferentes, do mesmo template.**
+Como publicar: veja [docs/PUBLICAR.md](docs/PUBLICAR.md).

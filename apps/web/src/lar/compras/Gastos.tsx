@@ -3,7 +3,7 @@
  * quanto foi gasto por mês e por categoria, e o preço de cada produto ao longo do tempo.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Pencil, Search, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronDown, Pencil, Search, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { Botao, Estado } from '../../lib/ui';
 import { Ajustar, type Ligacao } from './ImportarNota';
@@ -84,14 +84,21 @@ export function Gastos({ c }: { c: ReturnType<typeof useCompras> }) {
         ))}
       </div>
 
-      {aba === 'compras' && <Compras historico={c.historico} linhas={linhas} aberta={aberta} setAberta={setAberta} />}
+      {aba === 'compras' && <Compras historico={c.historico} linhas={linhas} aberta={aberta} setAberta={setAberta} onApagar={async (h) => {
+        const quando = dia(h.finished_at) + (h.store ? ` · ${h.store}` : '');
+        if (!window.confirm(`Apagar a compra de ${quando} (${reais(h.total_paid ?? 0)})? Os produtos e preços dela saem do histórico e dos gastos. Não dá para desfazer.`)) return;
+        const a = await supabase.from('shopping_items').delete().eq('list_id', h.id);
+        const b = a.error ? a : await supabase.from('shopping_lists').delete().eq('id', h.id);
+        if (b.error) { window.alert(`Não foi possível apagar. Detalhe: ${b.error.message}`); return; }
+        setAberta(null); c.recarregar();
+      }} />}
       {aba === 'categorias' && <Categorias meses={meses.map((m) => m[0])} linhas={linhas} compraDe={compraDe} />}
       {aba === 'produtos' && <Produtos linhas={linhas} compraDe={compraDe} casa={c.casa} onSalvo={() => { setVersao((v) => v + 1); c.recarregar(); }} />}
     </>
   );
 }
 
-function Compras({ historico, linhas, aberta, setAberta }: { historico: Compra[]; linhas: Linha[]; aberta: string | null; setAberta: (s: string | null) => void }) {
+function Compras({ historico, linhas, aberta, setAberta, onApagar }: { historico: Compra[]; linhas: Linha[]; aberta: string | null; setAberta: (s: string | null) => void; onApagar: (h: Compra) => void }) {
   const porMes = new Map<string, Compra[]>();
   for (const h of historico) porMes.set(chaveMes(h.finished_at), [...(porMes.get(chaveMes(h.finished_at)) ?? []), h]);
   return (
@@ -118,6 +125,7 @@ function Compras({ historico, linhas, aberta, setAberta }: { historico: Compra[]
                           <b>{reais(valor(l))}</b>
                         </li>
                       ))}
+                      <li className="lar-gastos__ajustar"><button type="button" className="lar-link-perigo" onClick={() => onApagar(h)}><Trash2 size={15} aria-hidden /> Apagar esta compra</button></li>
                     </ul>
                   )}
                 </li>

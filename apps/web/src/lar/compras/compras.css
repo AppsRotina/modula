@@ -108,3 +108,4 @@
 .lar-gastos__ajustar .lar-nota__ajuste { margin: 0; }
 .lar-nota__lista .lar-nota__liga span { display: block; }
 .lar-nota__liga button { flex: none; }
+.lar-gastos__ajustar .lar-link-perigo { display: inline-flex; align-items: center; gap: 6px; }

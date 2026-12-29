@@ -97,3 +97,9 @@
 .lar-gastos__produtos > li { border-top: 1px solid var(--fin-borda); }
 .lar-gastos__produtos > li > button { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .lar-gastos__produtos > li > button > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.lar-nota__lista > li { display: grid; gap: 4px; }
+.lar-nota__liga { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px 6px 40px; font-size: .78rem; color: var(--fin-texto-apoio); }
+.lar-nota__liga span { min-width: 0; overflow-wrap: anywhere; }
+.lar-nota__ajuste { display: grid; gap: 8px; margin: 0 0 6px 30px; padding: 10px; border-radius: var(--fin-raio-md); background: var(--fin-realce, #f6f2fb); }
+.lar-nota__emb { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
+.lar-nota__emb > span { grid-column: 1 / -1; }

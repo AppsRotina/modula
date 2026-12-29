@@ -15,7 +15,7 @@ export type Compra = { id: string; store: string | null; total_expected: number 
 
 type Op = { tipo: 'salvar'; item: Item } | { tipo: 'apagar'; id: string };
 
-const CAMPOS = 'id, name, category, quantity, unit, expected_price, paid_price, in_cart, note, food_id';
+const CAMPOS = 'id, name, category, quantity, unit, expected_price, paid_price, in_cart, note, food_id, base_qty, base_unit';
 
 /** id novo no aparelho (funciona também em navegadores antigos). */
 export function novoId(): string {
@@ -30,7 +30,7 @@ const guardar = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.
 const ler = <T,>(k: string, padrao: T): T => { try { const s = localStorage.getItem(k); return s ? (JSON.parse(s) as T) : padrao; } catch { return padrao; } };
 const num = (v: unknown) => (v == null ? null : Number(v));
 const normal = (i: Record<string, unknown>): Item => ({
-  ...(i as unknown as Item), quantity: Number(i.quantity), expected_price: num(i.expected_price), paid_price: num(i.paid_price),
+  ...(i as unknown as Item), quantity: Number(i.quantity), expected_price: num(i.expected_price), paid_price: num(i.paid_price), base_qty: num(i.base_qty),
 });
 
 export function useCompras() {
@@ -102,7 +102,7 @@ export function useCompras() {
         supabase.from('shopping_lists').select('id, store, total_expected, total_paid, finished_at')
           .eq('organization_id', casa).eq('status', 'done').order('finished_at', { ascending: false }).limit(24),
         // memória de preços: o que a casa já pagou (mais recentes primeiro)
-        supabase.from('shopping_items').select('name, food_id, quantity, unit, paid_price, created_at').eq('organization_id', casa)
+        supabase.from('shopping_items').select('name, food_id, quantity, unit, paid_price, created_at, base_qty, base_unit').eq('organization_id', casa)
           .not('paid_price', 'is', null).order('created_at', { ascending: false }).limit(600),
       ]);
       if (i.error) throw i.error;
@@ -115,7 +115,7 @@ export function useCompras() {
       setItens(lista2); guardar(kItens, lista2);
       setListaId(lista); guardar(kLista, lista);
       setHistorico(((h.data ?? []) as Compra[]).map((c) => ({ ...c, total_expected: num(c.total_expected), total_paid: num(c.total_paid) })));
-      if (!p.error) { const lista3 = ((p.data ?? []) as Record<string, unknown>[]).map((x) => ({ name: x.name as string, food_id: (x.food_id as number | null) ?? null, quantity: Number(x.quantity), unit: x.unit as string, paid_price: Number(x.paid_price), quando: x.created_at as string })); setPrecos(lista3); guardar(kPrecos, lista3); }
+      if (!p.error) { const lista3 = ((p.data ?? []) as Record<string, unknown>[]).map((x) => ({ name: x.name as string, food_id: (x.food_id as number | null) ?? null, quantity: Number(x.quantity), unit: x.unit as string, paid_price: Number(x.paid_price), quando: x.created_at as string, base_qty: x.base_qty == null ? null : Number(x.base_qty), base_unit: (x.base_unit as string | null) ?? null })); setPrecos(lista3); guardar(kPrecos, lista3); }
       setOffline(false); setErro('');
     } catch (e) {
       const msg = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);

@@ -60,14 +60,55 @@ export function casarNota(nota: ItemNota[], lista: Item[]): Importacao[] {
 }
 
 /** O item como ele fica salvo: na cesta, com o total pago (vira memória de preços ao finalizar). */
-export function itemImportado(imp: Importacao, novoId: () => string): Item {
+export function itemImportado(imp: Importacao, novoId: () => string, extra: { food_id?: number | null; base?: { qtd: number; unidade: 'g' | 'ml' | 'un' } | null } = {}): Item {
   const unit = unidadeDe(imp.nota.unidade);
+  const base = { base_qty: extra.base?.qtd ?? null, base_unit: extra.base?.unidade ?? null };
   if (imp.item) {
-    return { ...imp.item, in_cart: true, paid_price: imp.nota.total, quantity: imp.item.unit === unit ? imp.nota.quantidade : imp.item.quantity };
+    return { ...imp.item, ...base, food_id: imp.item.food_id ?? extra.food_id ?? null, in_cart: true, paid_price: imp.nota.total, quantity: imp.item.unit === unit ? imp.nota.quantidade : imp.item.quantity };
   }
   const name = nomeBonito(imp.nota.nome);
   return {
-    id: novoId(), name, category: adivinharCategoria(name), food_id: null, quantity: imp.nota.quantidade, unit,
+    id: novoId(), name, category: adivinharCategoria(name), food_id: extra.food_id ?? null, ...base, quantity: imp.nota.quantidade, unit,
     expected_price: null, paid_price: imp.nota.total, in_cart: true, note: null,
   };
+}
+
+/** Conteúdo de 1 embalagem lido do nome: "ARROZ 5K" → 5000 g; "OLEO 900ML" → 900 ml; "OVOS C 20" → 20 un. */
+export type Embalagem = { qtd: number; unidade: 'g' | 'ml' | 'un' };
+export function embalagemDoNome(nome: string): Embalagem | null {
+  const n = ` ${nome.toUpperCase().replace(',', '.')} `;
+  const pega = (re: RegExp) => { const m = n.match(re); return m ? Number(m[1]) : null; };
+  let v: number | null;
+  if ((v = pega(/[\s\d](\d+(?:\.\d+)?)\s*(?:KG|K|KILO)\b/)) || (v = pega(/\s(\d+(?:\.\d+)?)\s*(?:KG|K)\b/))) return { qtd: v * 1000, unidade: 'g' };
+  if ((v = pega(/(\d+(?:\.\d+)?)\s*(?:G|GR|GRS)\b/))) return { qtd: v, unidade: 'g' };
+  if ((v = pega(/(\d+(?:\.\d+)?)\s*ML\b/))) return { qtd: v, unidade: 'ml' };
+  if ((v = pega(/(\d+(?:\.\d+)?)\s*(?:L|LT|LTS|LITRO|LITROS)\b/))) return { qtd: v * 1000, unidade: 'ml' };
+  if ((v = pega(/\bC\s*\/?\s*(\d+)\b/)) || (v = pega(/(\d+)\s*(?:UN|UND|UNID|UNIDADES)\b/))) return { qtd: v, unidade: 'un' };
+  return null;
+}
+
+/** Conteúdo total comprado: pesados (KG na nota) vêm em kg; o resto é quantidade × embalagem. */
+export function conteudoTotal(n: ItemNota, emb: Embalagem | null): { qtd: number; unidade: 'g' | 'ml' | 'un' } | null {
+  if (n.unidade === 'KG') return { qtd: Math.round(n.quantidade * 1000), unidade: 'g' };
+  if (n.unidade === 'G') return { qtd: n.quantidade, unidade: 'g' };
+  if (n.unidade === 'L' || n.unidade === 'LT') return { qtd: n.quantidade * 1000, unidade: 'ml' };
+  if (!emb) return null;
+  return { qtd: Math.round(n.quantidade * emb.qtd * 1000) / 1000, unidade: emb.unidade };
+}
+
+/** Chave do produto da nota (para lembrar a ligação com o alimento). */
+export const chaveProduto = (nome: string) => semAcento(nome).replace(/\s+/g, ' ').trim();
+
+/** Alimento sugerido para o produto da nota: o de nome mais comprido cujas palavras aparecem no nome da nota. */
+export function sugerirAlimento<T extends { nome: string; food_id: number | null }>(nomeNota: string, opcoes: T[]): T | null {
+  const palavras = semAcento(nomeNota).split(/[^a-z0-9]+/).filter(Boolean);
+  let melhor: T | null = null, tam = 0;
+  for (const o of opcoes) {
+    if (o.food_id == null) continue;
+    const ps = semAcento(o.nome).split(/[^a-z0-9]+/).filter((p) => p.length > 2 && !['com', 'sem', 'para'].includes(p));
+    if (!ps.length) continue;
+    const ok = ps.every((p) => palavras.some((w) => w.startsWith(p.slice(0, Math.max(3, p.length - 1)))));
+    if (ok && ps.join('').length > tam) { melhor = o; tam = ps.join('').length; }
+  }
+  return melhor;
 }

@@ -14,6 +14,8 @@ export type Item = {
   in_cart: boolean;
   note: string | null;
   food_id?: number | null;     // alimento da TACO (quando escolhido da lista)
+  base_qty?: number | null;    // conteúdo total comprado (g, ml ou un), vindo da nota fiscal
+  base_unit?: 'g' | 'ml' | 'un' | null;
 };
 
 export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -130,7 +132,19 @@ export function buscarOpcoes(texto: string, opcoes: Opcao[], limite = 8): Opcao[
 }
 
 /** Um preço pago no passado (para a memória de preços da casa). */
-export type PrecoPago = { name: string; food_id: number | null; quantity: number; unit: string; paid_price: number; quando: string };
+export type PrecoPago = { name: string; food_id: number | null; quantity: number; unit: string; paid_price: number; quando: string; base_qty?: number | null; base_unit?: string | null };
+
+/**
+ * Preço base (por g, ml ou unidade) da compra mais recente com o conteúdo conhecido (vindo da nota):
+ * pelo alimento da TACO ou pelo nome. Ex.: cartela de 20 ovos por R$ 12,98 → R$ 0,65 por ovo.
+ */
+export function precoBase(historico: PrecoPago[], item: { name: string; food_id?: number | null }): { preco: number; unidade: string } | null {
+  const nome = semAcento(item.name).trim();
+  const h = historico
+    .filter((x) => x.base_qty && x.base_qty > 0 && x.base_unit && ((item.food_id != null && x.food_id === item.food_id) || semAcento(x.name).trim() === nome))
+    .sort((a, b) => b.quando.localeCompare(a.quando))[0];
+  return h ? { preco: h.paid_price / h.base_qty!, unidade: h.base_unit! } : null;
+}
 
 /**
  * Memória de preços: o preço por unidade da última vez que a casa pagou este item

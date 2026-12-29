@@ -3,7 +3,7 @@
  * medidas caseiras em gramas, nutrientes (TACO, por 100 g), custo pela memória
  * de preços da casa e conversão dos ingredientes em itens da lista de compras.
  */
-import { precoLembrado, semAcento, type PrecoPago } from '../compras/regras';
+import { precoBase, precoLembrado, semAcento, type PrecoPago } from '../compras/regras';
 
 /** Alimento da TACO (valores por 100 g). */
 export type Alimento = {
@@ -100,6 +100,12 @@ export function custoIngrediente(i: Ingrediente, alimentos: Map<number, Alimento
   if (i.unit === 'gosto') return 0;
   const name = nomeDeCompra(i, alimentos);
   const g = gramasDe(i);
+  // 1º: preço base da nota (por ovo, por g, por ml), pelo alimento da TACO
+  const b = precoBase(precos, { name, food_id: i.food_id });
+  if (b) {
+    if (b.unidade === 'un' && i.unit === 'un') return arred(b.preco * i.quantity);
+    if ((b.unidade === 'g' || b.unidade === 'ml') && g != null) return arred(b.preco * g);
+  }
   if (i.unit === 'un') {
     const p = precoLembrado(precos, { name, unit: 'un' });
     if (p != null) return arred(p * i.quantity);

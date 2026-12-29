@@ -66,3 +66,15 @@
 .lar-pilula__corpo:hover .lar-pilula__marca { border-color: #1f1a2e; }
 .lar-dica--marcar { margin: var(--fin-espaco-2) 0 0; }
 .lar-cesta__voltar { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-pill); background: var(--fin-superficie); color: var(--fin-acao); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+/* importar nota fiscal */
+.lar-nota__abrir { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: var(--fin-espaco-2) 0; border: 1px dashed var(--fin-acao); border-radius: var(--fin-raio-md); background: var(--fin-superficie); color: var(--fin-acao); font: inherit; font-weight: 700; cursor: pointer; }
+.lar-nota__passos { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.lar-nota__texto { min-height: 96px; font-size: .85rem; }
+.lar-nota__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
+.lar-nota__lista label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-md); cursor: pointer; }
+.lar-nota__lista input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--fin-acao); }
+.lar-nota__lista span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.lar-nota__lista small { color: var(--fin-texto-apoio); }
+.lar-nota__casou, .lar-nota__novo { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.lar-nota__casou { color: #1f6b3a !important; }
+.lar-nota__novo { color: var(--fin-acao) !important; }

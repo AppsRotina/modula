@@ -4,11 +4,12 @@
  */
 import { useMemo, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
-import { ChevronDown, CloudOff, Pencil, Plus, ShoppingBasket, Undo2, Trash2, X } from 'lucide-react';
+import { ChevronDown, CloudOff, Receipt, Pencil, Plus, ShoppingBasket, Undo2, Trash2, X } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
 import { CATEGORIAS, categoria, UNIDADES } from './catalogo';
 import { novoId, useCompras, useOpcoes } from './dados';
 import { adivinharCategoria, buscarOpcoes, esperadoDoItem, precoLembrado, totalPorCategoria, lerEntrada, lerValor, porCategoria, qtd, reais, semAcento, totais, type Item, type Opcao } from './regras';
+import { ImportarNota } from './ImportarNota';
 import './compras.css';
 
 type Compras = ReturnType<typeof useCompras>;
@@ -39,6 +40,8 @@ function Lista({ c }: { c: Compras }) {
   const [texto, setTexto] = useState('');
   const [editando, setEditando] = useState<Item | null>(null);
   const [finalizando, setFinalizando] = useState(false);
+  const [importando, setImportando] = useState(false);
+  const [avisoNota, setAvisoNota] = useState('');
   const [fechadas, setFechadas] = useState<Set<string>>(new Set());
   const opcoes = useOpcoes();
   const t = useMemo(() => totais(c.itens), [c.itens]);
@@ -114,6 +117,10 @@ function Lista({ c }: { c: Compras }) {
           </div>
         </div>
       )}
+
+      <button type="button" className="lar-nota__abrir" onClick={() => setImportando(true)}><Receipt size={20} aria-hidden /> Importar nota fiscal</button>
+      {avisoNota && <p className="lar-toast" role="status" onClick={() => setAvisoNota('')}>{avisoNota}</p>}
+      {importando && <ImportarNota c={c} onFechar={() => setImportando(false)} onPronto={(m) => { setImportando(false); setAvisoNota(m); }} />}
 
       {!c.itens.length && (
         <div className="lar-vazio">

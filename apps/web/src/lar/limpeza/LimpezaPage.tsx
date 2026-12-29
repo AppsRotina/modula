@@ -2,7 +2,7 @@
  * Área Limpeza: Hoje (dias da semana, tarefas do dia e atrasadas), Biblioteca e Estatísticas.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { NavLink, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Play, Plus, Square, Timer, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
@@ -29,7 +29,7 @@ export default function LimpezaPage() {
     <div className="lar-pagina lar-limpeza">
       <nav className="lar-seg" aria-label="Limpeza">
         <NavLink end to="/limpeza">Hoje</NavLink>
-        <NavLink to="/limpeza/semana">Semana</NavLink>
+        <NavLink to="/limpeza/semana">Calendário</NavLink>
         <NavLink to="/limpeza/biblioteca">Biblioteca</NavLink>
         <NavLink to="/limpeza/estatisticas">Acompanhamento</NavLink>
       </nav>
@@ -54,7 +54,8 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
   const org = useOrg();
   const navigate = useNavigate();
   const hoje = hojeLocal();
-  const [dia, setDia] = useState(hoje);
+  const [qs] = useSearchParams();
+  const [dia, setDia] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('dia') ?? '') ? qs.get('dia')! : hoje));
   const [filtroAberto, setFiltroAberto] = useState(false);
   const [tempoDe, setTempoDe] = useState<{ id: string; nome: string; min: string } | null>(null);
   const [comodos, setComodos] = useState<string[]>([]);

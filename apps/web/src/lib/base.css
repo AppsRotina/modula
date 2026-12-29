@@ -219,3 +219,9 @@ a.fin-btn { text-decoration: none; }
 .fin-seg2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fin-espaco-1); }
 
 /* barra de abas: nomes quebram em até duas linhas, em vez de encavalar */
+
+/* senha com olhinho */
+.fin-senha { position: relative; display: block; }
+.fin-senha input { width: 100%; padding-right: 48px; }
+.fin-senha__olho { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fin-texto-apoio, #666); cursor: pointer; border-radius: 8px; }
+.fin-senha__olho:focus-visible { outline: 2px solid var(--fin-acao, #b01060); }

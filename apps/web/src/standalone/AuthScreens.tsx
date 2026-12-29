@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { Botao, Card, Campo, Sucesso } from '../lib/ui';
 import { authErrorMessage, emailProblem, passwordProblem } from './inviteToken';
@@ -48,7 +49,7 @@ function SignIn({ onView, note }: { onView: (v: AuthView) => void; note?: string
     <Frame title="Entrar no Lar" intro={note}>
       <form className="fin-stack" onSubmit={submit} noValidate>
         <Campo label="E-mail">{(p) => <input {...p} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>
-        <Campo label="Senha">{(p) => <input {...p} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Campo>
+        <Campo label="Senha">{(p) => <Senha {...p} autoComplete="current-password" value={password} onChange={setPassword} />}</Campo>
         {error ? <p className="fin-campo__msg fin-campo__msg--erro" role="alert">{error}</p> : null}
         <Botao variant="principal" type="submit" disabled={busy}>Entrar</Botao>
         <Botao onClick={() => onView('cadastrar')}>Criar minha conta</Botao>
@@ -97,7 +98,7 @@ function SignUp({ onView, note }: { onView: (v: AuthView) => void; note?: string
       <form className="fin-stack" onSubmit={submit} noValidate>
         <Campo label="Seu nome" error={errors.name}>{(p) => <input {...p} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}</Campo>
         <Campo label="E-mail" error={errors.email}>{(p) => <input {...p} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>
-        <Campo label="Senha" hint="Pelo menos 8 caracteres, com letras e números." error={errors.password}>{(p) => <input {...p} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Campo>
+        <Campo label="Senha" hint="Pelo menos 8 caracteres, com letras e números." error={errors.password}>{(p) => <Senha {...p} autoComplete="new-password" value={password} onChange={setPassword} />}</Campo>
         <label className="fin-check"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /><span>Li e aceito os <a href="/termos" target="_blank" rel="noreferrer">termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noreferrer">política de privacidade</a>.</span></label>
         {errors.termos ? <p className="fin-campo__msg fin-campo__msg--erro" role="alert">{errors.termos}</p> : null}
         {formError ? <p className="fin-campo__msg fin-campo__msg--erro" role="alert">{formError}</p> : null}
@@ -153,9 +154,22 @@ export function NewPassword() {
   return (
     <Frame title="Escolha sua nova senha">
       <form className="fin-stack" onSubmit={submit} noValidate>
-        <Campo label="Nova senha" hint="Pelo menos 8 caracteres, com letras e números." error={error ?? undefined}>{(p) => <input {...p} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Campo>
+        <Campo label="Nova senha" hint="Pelo menos 8 caracteres, com letras e números." error={error ?? undefined}>{(p) => <Senha {...p} autoComplete="new-password" value={password} onChange={setPassword} />}</Campo>
         <Botao variant="principal" type="submit" disabled={busy}>Salvar nova senha e entrar</Botao>
       </form>
     </Frame>
+  );
+}
+
+/** Campo de senha com o olhinho para mostrar ou esconder o que foi digitado. */
+function Senha({ value, onChange, ...p }: { id: string; autoComplete: string; value: string; onChange: (v: string) => void; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) {
+  const [ver, setVer] = useState(false);
+  return (
+    <span className="fin-senha">
+      <input {...p} type={ver ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className="fin-senha__olho" aria-label={ver ? 'Esconder senha' : 'Mostrar senha'} aria-pressed={ver} onClick={() => setVer(!ver)}>
+        {ver ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+      </button>
+    </span>
   );
 }

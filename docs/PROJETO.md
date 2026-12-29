@@ -18,6 +18,37 @@ App para organizar a casa: limpeza, receitas, cardápio, compras e gastos. Funci
 | **Perfil / Casa** | Membros, convites, várias casas, avisos e modo férias. |
 | **Assinatura** | 7 dias grátis, depois R$ 29,90/mês. O pacote de receitas custa R$ 39,90 (cartão ou Pix). O pagamento é pelo Mercado Pago. |
 
+### 1.1 Funcionalidades detalhadas (criar, editar, apagar)
+
+**Receitas** (`lar/receitas/dados.ts`: `salvar`, `remover`, `favoritar`)
+
+| Ação | Como funciona |
+|---|---|
+| **Criar** | Nome, porções, tempo, modo de preparo e ingredientes. Cada ingrediente tem quantidade e unidade e é **ligado a um alimento da TACO**, o que permite calcular a nutrição. |
+| **Editar** | Abre a receita, altera qualquer campo e os ingredientes, e salva. |
+| **Apagar** | Remove a receita e os ingredientes dela, depois de confirmar. |
+| **Favoritar** | Marca e desmarca a receita, que aparece primeiro na lista. |
+| **Usar** | Leva a receita ao cardápio e gera os itens da lista de compras. |
+| Pacote pago | As receitas do pacote são **só leitura**: só aparecem para quem comprou e não podem ser editadas nem apagadas. |
+
+**Lista de compras** (`lar/compras/dados.ts`: `salvar`, `apagar`, `finalizar`)
+
+| Ação | Como funciona |
+|---|---|
+| **Adicionar produto** | Por busca, digitação ou voz. A busca sugere alimentos da **TACO** e itens de casa (limpeza, higiene). |
+| **Campos do produto** | <ul><li>nome;</li><li>quantidade e unidade;</li><li>**categoria** (hortifrúti, carnes, laticínios, limpeza etc., usada para agrupar a lista);</li><li>**valor pago**;</li><li>embalagem (ex.: 500 g, 1 L);</li><li>**ligação com a TACO**.</li></ul> |
+| **Editar** | Muda a quantidade, o valor, a categoria ou o alimento ligado. |
+| **Apagar** | Remove o item da lista. |
+| **Carrinho** | Ao marcar o item como pego, ele vai para o carrinho com o valor. O total aparece na hora. |
+| **Finalizar compra** | Informa a loja e salva o histórico com os totais. O que faltou passa para a próxima lista. |
+| **Sem internet** | As mudanças ficam numa fila no aparelho e são enviadas quando a conexão volta. |
+| **Tempo real** | Todos da casa veem a lista atualizada na hora. |
+
+**Ligação com a TACO:**
+- o produto comprado (ex.: "Queijo minas 500 g") é ligado a um alimento da TACO e à embalagem (`lar_product_links`);
+- com isso, o app calcula o **preço por kg, L ou unidade** em Gastos e a nutrição nas receitas;
+- produtos antigos sem ligação podem ser ajustados em **Gastos → Preço dos produtos → Ajustar**.
+
 **Fora do escopo por enquanto:** foto de cupom lida por IA e versões nas lojas (Play Store e App Store).
 
 ---

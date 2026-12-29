@@ -76,3 +76,8 @@
 
 /* Voltar sempre no topo, à esquerda do nome da casa */
 .fin-root .lar-voltar-topo { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 4px; margin-right: auto; border: 0; border-radius: var(--fin-raio-pill); background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Bordas neutras (cinza) no lugar do lilás: botões, chips e cartões */
+.fin-root { --fin-borda: #d4d4d8; }
+.fin-root[data-tema='escuro'] { --fin-borda: #4a4a55; }
+@media (prefers-color-scheme: dark) { .fin-root:not([data-tema]) { --fin-borda: #4a4a55; } }

@@ -98,7 +98,7 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-barras { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; height: 160px; align-items: end; }
 .lar-barra { display: grid; grid-template-rows: 20px 1fr 20px; height: 100%; text-align: center; font-size: var(--fin-fs-selo); color: var(--fin-texto-apoio); }
 .lar-barra__col { align-self: end; background: var(--fin-lilas); border-radius: 6px 6px 0 0; min-height: 2px; }
-.lar-hbar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr 32px; gap: 10px; align-items: center; min-height: 36px; }
+.lar-hbar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr minmax(32px, auto); gap: 10px; align-items: center; min-height: 36px; }
 .lar-hbar__trilho { height: 14px; background: var(--fin-realce); border-radius: var(--fin-raio-pill); overflow: hidden; }
 .lar-hbar__trilho span { display: block; height: 100%; background: var(--fin-lilas); border-radius: var(--fin-raio-pill); }
 .lar-hbar b { text-align: right; color: var(--fin-titulo); }

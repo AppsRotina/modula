@@ -101,3 +101,9 @@ select.fin-input:focus { padding-right: 39px; }
 .estado { margin: 8px 0; padding: 12px 16px; border-radius: var(--fin-raio-md); }
 .estado--erro { border: 2px solid var(--fin-erro); color: var(--fin-erro); font-weight: 600; background: var(--fin-superficie); }
 .lar-duas, .lar-tres, .lar-ing-edit__campos { align-items: end; }
+
+/* Números e valores nunca quebram no meio ("R$ 38,94" não vira "38" em cima e "94" embaixo).
+   overflow-wrap: break-word só quebra uma palavra se ela sozinha não couber na linha. */
+.lar-pagina b, .lar-pagina strong, .lar-pagina small, .lar-pagina .lar-hora { overflow-wrap: break-word; }
+.lar-hbar > b, .lar-hist__valores b, .lar-hist__mes b, .lar-gastos__itens li > b, .lar-gastos__produtos button > b,
+.lar-resumo b, .lar-cesta__valor, .lar-ac__anel b, .lar-gastos__barra small { white-space: nowrap; flex: none; }

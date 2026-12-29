@@ -106,3 +106,5 @@
 .lar-gastos__ajustar { background: none !important; box-shadow: none !important; padding: 4px 0 !important; display: block !important; }
 .lar-gastos__ajustar > div { display: grid; gap: 8px; }
 .lar-gastos__ajustar .lar-nota__ajuste { margin: 0; }
+.lar-nota__lista .lar-nota__liga span { display: block; }
+.lar-nota__liga button { flex: none; }

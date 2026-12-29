@@ -29,14 +29,7 @@
   }
 }
 
-/* luz ambiente: manchas suaves de cor atrás de tudo, paradas enquanto a tela rola */
-.fin-root::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(40rem 32rem at 0% 0%, var(--luz-1), transparent 70%),
-    radial-gradient(36rem 28rem at 100% 40%, var(--luz-2), transparent 70%),
-    radial-gradient(40rem 32rem at 30% 100%, var(--luz-3), transparent 70%);
-}
+/* luz ambiente removida a pedido: fundo liso como antes */
 
 /* vidro no lugar do cartão */
 .fin-root :is(.fin-card, .lar-cartao, .lar-grafico, .lar-resumo > div, .lar-ind, .lar-cesta__item, .lar-quadro__dia, .lar-mes__dia, .lar-refeicao, .lar-receita, .lar-dia-cardapio) {

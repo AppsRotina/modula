@@ -1,7 +1,7 @@
-/* Visual "vidro e luz": escala de 4 tamanhos (72/28/16/13), grade de 8 pontos, cartões de vidro e luz ambiente.
+/* Visual "vidro e luz": escala de 4 tamanhos (40/28/16/13), grade de 8 pontos, cartões de vidro e luz ambiente.
    Prefixo .fin-root para valer por cima do CSS de cada página, que carrega depois. */
 .fin-root {
-  --fin-fs-display: 4.5rem;   --fin-lh-display: 1;          /* 72: o número que importa */
+  --fin-fs-display: 2.5rem;   --fin-lh-display: 1.1;        /* 40: o número que importa (72 ficou grande demais) */
   --fin-fs-titulo-1: 1.75rem; --fin-lh-titulo-1: 2.25rem;   /* 28 */
   --fin-fs-titulo-2: 1.75rem; --fin-lh-titulo-2: 2.25rem;
   --fin-fs-titulo-3: 1rem;    --fin-lh-titulo-3: 1.5rem;    /* 16, em negrito */
@@ -70,9 +70,9 @@
 .fin-root .lar-resumo > div > small { font-size: var(--fin-fs-legenda); display: inline-flex; align-items: center; gap: 4px; }
 /* o primeiro cartão do resumo vira destaque de ponta a ponta, com o número em 72 (encolhe para caber) */
 .fin-root .lar-resumo > div:first-child { grid-column: 1 / -1; padding: 24px 16px; }
-.fin-root .lar-resumo > div:first-child > b { font-size: clamp(2.5rem, 13vw, var(--fin-fs-display)); line-height: 1; }
+.fin-root .lar-resumo > div:first-child > b { font-size: clamp(2rem, 10vw, var(--fin-fs-display)); line-height: 1; }
 .fin-root .lar-resumo:not(.lar-resumo--2) { grid-template-columns: 1fr 1fr; }
-.fin-root .fin-saldo { font-size: clamp(2.5rem, 13vw, var(--fin-fs-display)); line-height: 1; }
+.fin-root .fin-saldo { font-size: clamp(2rem, 10vw, var(--fin-fs-display)); line-height: 1; }
 
 /* imagem e destaque de ponta a ponta no celular */
 @media (max-width: 720px) {

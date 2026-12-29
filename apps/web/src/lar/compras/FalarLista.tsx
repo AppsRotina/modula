@@ -2,9 +2,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, X } from 'lucide-react';
 import { Botao } from '../../lib/ui';
+import '../limpeza/limpeza.css';
 import { novoId, type useCompras } from './dados';
 import { adivinharCategoria, precoLembrado, qtd, semAcento, type Opcao } from './regras';
-import { itensDaFala } from './voz';
+import { compradosDaFala, itensDaFala } from './voz';
+
+const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+/** Quanto veio, em g, ml ou unidades: base do preço por kg/L/cada. */
+function baseDe(q: number, u: string): { base_qty: number | null; base_unit: 'g' | 'ml' | 'un' | null } {
+  if (u === 'kg') return { base_qty: q * 1000, base_unit: 'g' };
+  if (u === 'g') return { base_qty: q, base_unit: 'g' };
+  if (u === 'L') return { base_qty: q * 1000, base_unit: 'ml' };
+  if (u === 'ml') return { base_qty: q, base_unit: 'ml' };
+  if (u === 'un') return { base_qty: q, base_unit: 'un' };
+  if (u === 'dz') return { base_qty: q * 12, base_unit: 'un' };
+  return { base_qty: null, base_unit: null };
+}
+const porBase = (total: number, q: number, u: string) => { const b = baseDe(q, u); if (!b.base_qty) return ''; const p = total / b.base_qty; return b.base_unit === 'un' ? `${reais(p)} cada` : `${reais(p * 1000)}/${b.base_unit === 'g' ? 'kg' : 'L'}`; };
 
 type Rec = { lang: string; interimResults: boolean; continuous: boolean; start: () => void; stop: () => void;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
@@ -14,6 +28,7 @@ const Reconhecedor = (): (new () => Rec) | null =>
     ?? (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition ?? null);
 
 export function FalarLista({ c, opcoes, onFechar, onPronto }: { c: ReturnType<typeof useCompras>; opcoes: Opcao[]; onFechar: () => void; onPronto: (m: string) => void }) {
+  const [modo, setModo] = useState<'lista' | 'comprei'>('lista');
   const [texto, setTexto] = useState('');
   const [ouvindo, setOuvindo] = useState(false);
   const [erro, setErro] = useState('');
@@ -38,7 +53,23 @@ export function FalarLista({ c, opcoes, onFechar, onPronto }: { c: ReturnType<ty
   const parar = () => rec.current?.stop();
   useEffect(() => () => rec.current?.stop(), []);
 
-  const itens = itensDaFala(texto);
+  const itens = modo === 'lista' ? itensDaFala(texto) : [];
+  const comprados = modo === 'comprei' ? compradosDaFala(texto) : [];
+  const qtos = modo === 'lista' ? itens.length : comprados.length;
+  const registrar = () => {
+    for (const it of comprados) {
+      const op = opcoes.find((o) => semAcento(o.nome) === semAcento(it.name));
+      const nome = op?.nome ?? it.name;
+      const naLista = c.itens.find((i) => !i.in_cart && semAcento(i.name) === semAcento(nome));
+      const base = baseDe(it.quantity, it.unit);
+      if (naLista) c.salvar({ ...naLista, quantity: it.quantity, unit: it.unit, ...base, paid_price: it.total, in_cart: true });
+      else c.salvar({
+        id: novoId(), name: nome, quantity: it.quantity, unit: it.unit, category: op?.category ?? adivinharCategoria(nome), food_id: op?.food_id ?? null, ...base,
+        expected_price: null, paid_price: it.total, in_cart: true, note: null,
+      });
+    }
+    onPronto(`${comprados.length} produto(s) na cesta com o preço pago. Finalize a compra para guardar nos gastos.`);
+  };
   const adicionar = () => {
     for (const it of itens) {
       const op = opcoes.find((o) => semAcento(o.nome) === semAcento(it.name));
@@ -57,10 +88,14 @@ export function FalarLista({ c, opcoes, onFechar, onPronto }: { c: ReturnType<ty
     <div className="lar-sheet__fundo" onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
       <div className="lar-sheet" role="dialog" aria-modal="true" aria-labelledby="voz-tit">
         <div className="lar-sheet__topo">
-          <h2 id="voz-tit">Falar a lista</h2>
+          <h2 id="voz-tit">{modo === 'lista' ? 'Falar a lista' : 'Falar o que comprei'}</h2>
           <button type="button" className="lar-icone-btn" aria-label="Fechar" onClick={() => { parar(); onFechar(); }}><X size={22} aria-hidden /></button>
         </div>
         <div className="lar-sheet__corpo">
+          <div className="lar-chips" role="group" aria-label="O que vou falar">
+            <button type="button" className="lar-chip" aria-pressed={modo === 'lista'} onClick={() => setModo('lista')}>O que vou comprar</button>
+            <button type="button" className="lar-chip" aria-pressed={modo === 'comprei'} onClick={() => setModo('comprei')}>O que já comprei</button>
+          </div>
           {R ? (
             <button type="button" className={`lar-voz__mic${ouvindo ? ' lar-voz__mic--on' : ''}`} onClick={ouvindo ? parar : ouvir} aria-pressed={ouvindo}>
               {ouvindo ? <MicOff size={32} aria-hidden /> : <Mic size={32} aria-hidden />}
@@ -69,7 +104,9 @@ export function FalarLista({ c, opcoes, onFechar, onPronto }: { c: ReturnType<ty
           ) : (
             <p className="lar-dica">Toque na caixa abaixo e use o <b>microfone do teclado</b> para ditar a lista.</p>
           )}
-          <p className="lar-dica">Exemplo: <i>“dois quilos de arroz, um leite, meia dúzia de ovos e papel higiênico”</i>.</p>
+          {modo === 'lista'
+            ? <p className="lar-dica">Exemplo: <i>“dois quilos de arroz, um leite, meia dúzia de ovos e papel higiênico”</i>.</p>
+            : <p className="lar-dica">Para cada produto fale <b>nome, quantidade e valor total</b>. Ex.: <i>“acém 574 gramas 28 e 64, costelinha 1 quilo e 126 24 e 66, pão 8 e 50”</i>. O preço por kg o app calcula.</p>}
           <label className="fin-field">
             <span className="fin-field__label">O que entendi (pode corrigir)</span>
             <textarea className="fin-input lar-nota__texto" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Sua lista aparece aqui" />
@@ -79,9 +116,16 @@ export function FalarLista({ c, opcoes, onFechar, onPronto }: { c: ReturnType<ty
               {itens.map((it, i) => <li key={i}><b>{it.name}</b><span>{qtd(it)}</span></li>)}
             </ul>
           )}
+          {comprados.length > 0 && (
+            <ul className="lar-voz__itens" aria-label="Produtos que vão para a cesta">
+              {comprados.map((it, i) => <li key={i}><span className="lar-voz__nome"><b>{it.name}</b><small>{qtd(it)}{porBase(it.total, it.quantity, it.unit) ? ` · ${porBase(it.total, it.quantity, it.unit)}` : ''}</small></span><b>{reais(it.total)}</b></li>)}
+              <li className="lar-voz__total"><span>Total</span><b>{reais(comprados.reduce((s, x) => s + x.total, 0))}</b></li>
+            </ul>
+          )}
+          {modo === 'comprei' && texto.trim() && !comprados.length && <p className="lar-dica">Ainda não achei nenhum valor. Fale o preço depois de cada produto.</p>}
           {erro && <p className="estado estado--erro" role="alert">{erro}</p>}
-          <Botao variant="principal" disabled={!itens.length || ouvindo} onClick={adicionar}>
-            {itens.length ? `Adicionar ${itens.length} item(ns)` : 'Adicionar à lista'}
+          <Botao variant="principal" disabled={!qtos || ouvindo} onClick={modo === 'lista' ? adicionar : registrar}>
+            {modo === 'lista' ? (qtos ? `Adicionar ${qtos} item(ns)` : 'Adicionar à lista') : (qtos ? `Pôr ${qtos} produto(s) na cesta` : 'Pôr na cesta')}
           </Botao>
         </div>
       </div>

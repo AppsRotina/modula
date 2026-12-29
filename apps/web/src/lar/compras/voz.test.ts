@@ -23,3 +23,20 @@ describe('lista falada', () => {
     ]);
   });
 });
+
+import { compradosDaFala } from './voz';
+describe('o que comprei, falado', () => {
+  it('nome, quantidade e valor total em vários jeitos de falar', () => {
+    expect(compradosDaFala('acém 574 gramas 28 e 64, costelinha suína 1 quilo e 126 24,66')).toEqual([
+      { name: 'Acém', quantity: 574, unit: 'g', total: 28.64 },
+      { name: 'Costelinha suína', quantity: 1.126, unit: 'kg', total: 24.66 },
+    ]);
+  });
+  it('sem quantidade, com "reais" e unidades', () => {
+    expect(compradosDaFala('pão 8,50 e leite 2 unidades 10 reais e 50 centavos, três pacotes de macarrão 12 e 9')).toEqual([
+      { name: 'Pão', quantity: 1, unit: 'un', total: 8.5 },
+      { name: 'Leite', quantity: 2, unit: 'un', total: 10.5 },
+      { name: 'Macarrão', quantity: 3, unit: 'pct', total: 12.09 },
+    ]);
+  });
+});

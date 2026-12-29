@@ -109,3 +109,12 @@
 .lar-nota__lista .lar-nota__liga span { display: block; }
 .lar-nota__liga button { flex: none; }
 .lar-gastos__ajustar .lar-link-perigo { display: inline-flex; align-items: center; gap: 6px; }
+/* falar a lista */
+.lar-add-item .lar-add--voz { background: var(--fin-superficie); color: var(--fin-acao); border: 2px solid var(--fin-acao); flex: none; }
+.lar-voz__mic { display: grid; justify-items: center; gap: 8px; width: 100%; padding: 18px; border: 2px dashed var(--fin-acao); border-radius: var(--fin-raio-md); background: var(--fin-superficie); color: var(--fin-acao); font: inherit; font-weight: 700; cursor: pointer; }
+.lar-voz__mic--on { background: var(--fin-acao); color: var(--fin-acao-texto); border-style: solid; animation: lar-pulsa 1.2s ease-in-out infinite; }
+@keyframes lar-pulsa { 50% { opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .lar-voz__mic--on { animation: none; } }
+.lar-voz__itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lar-voz__itens li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--fin-realce, #f6f2fb); }
+.lar-voz__itens span { white-space: nowrap; color: var(--fin-texto-apoio); }

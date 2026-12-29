@@ -3,20 +3,23 @@
  * quanto foi gasto por mês e por categoria, e o preço de cada produto ao longo do tempo.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Search, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronDown, Pencil, Search, TrendingDown, TrendingUp } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { Estado } from '../../lib/ui';
+import { Botao, Estado } from '../../lib/ui';
+import { Ajustar, type Ligacao } from './ImportarNota';
+import { chaveProduto, conteudoTotal, embalagemDoNome, sugerirAlimento, type Embalagem } from './nota';
 import { categoria } from './catalogo';
-import type { Compra, useCompras } from './dados';
+import { useOpcoes, type Compra, type useCompras } from './dados';
 import { qtd, reais, semAcento } from './regras';
 import '../limpeza/limpeza.css';
 
-type Linha = { list_id: string; name: string; category: string; quantity: number; unit: string; paid_price: number | null; expected_price: number | null };
+type Linha = { id: string; food_id: number | null; base_qty: number | null; base_unit: string | null; list_id: string; name: string; category: string; quantity: number; unit: string; paid_price: number | null; expected_price: number | null };
 const valor = (l: Linha) => l.paid_price ?? (l.expected_price != null ? Math.round(l.quantity * l.expected_price * 100) / 100 : 0);
 const unitario = (l: Linha) => (l.quantity > 0 ? valor(l) / l.quantity : valor(l));
 const chaveMes = (d: string) => d.slice(0, 7);
 const nomeMes = (k: string, curto = false) => new Date(`${k}-15T12:00`).toLocaleDateString('pt-BR', curto ? { month: 'short' } : { month: 'long', year: 'numeric' });
 const dia = (d: string) => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+const precoBaseDe = (l: Linha) => { const p = valor(l) / l.base_qty!; return l.base_unit === 'un' ? `${reais(p)} cada` : `${reais(p * 1000)}/${l.base_unit === 'g' ? 'kg' : 'L'}`; };
 const precoUn = (l: Linha) => `${reais(unitario(l))}/${l.unit === 'un' ? 'un' : l.unit}`;
 
 export function Gastos({ c }: { c: ReturnType<typeof useCompras> }) {
@@ -24,15 +27,16 @@ export function Gastos({ c }: { c: ReturnType<typeof useCompras> }) {
   const [aba, setAba] = useState<'compras' | 'categorias' | 'produtos'>('compras');
   const [aberta, setAberta] = useState<string | null>(null);
   const ids = c.historico.map((h) => h.id).join(',');
+  const [versao, setVersao] = useState(0);
 
   useEffect(() => {
     if (!ids) { setLinhas([]); return; }
     let vivo = true;
-    supabase.from('shopping_items').select('list_id, name, category, quantity, unit, paid_price, expected_price')
+    supabase.from('shopping_items').select('id, food_id, base_qty, base_unit, list_id, name, category, quantity, unit, paid_price, expected_price')
       .in('list_id', ids.split(',')).eq('in_cart', true)
-      .then((r) => { if (vivo) setLinhas(((r.data ?? []) as Record<string, unknown>[]).map((x) => ({ ...(x as Linha), quantity: Number(x.quantity), paid_price: x.paid_price == null ? null : Number(x.paid_price), expected_price: x.expected_price == null ? null : Number(x.expected_price) }))); });
+      .then((r) => { if (vivo) setLinhas(((r.data ?? []) as Record<string, unknown>[]).map((x) => ({ ...(x as Linha), quantity: Number(x.quantity), paid_price: x.paid_price == null ? null : Number(x.paid_price), expected_price: x.expected_price == null ? null : Number(x.expected_price), base_qty: x.base_qty == null ? null : Number(x.base_qty) }))); });
     return () => { vivo = false; };
-  }, [ids]);
+  }, [ids, versao]);
 
   const compraDe = useMemo(() => new Map(c.historico.map((h) => [h.id, h])), [c.historico]);
   const meses = useMemo(() => {
@@ -82,7 +86,7 @@ export function Gastos({ c }: { c: ReturnType<typeof useCompras> }) {
 
       {aba === 'compras' && <Compras historico={c.historico} linhas={linhas} aberta={aberta} setAberta={setAberta} />}
       {aba === 'categorias' && <Categorias meses={meses.map((m) => m[0])} linhas={linhas} compraDe={compraDe} />}
-      {aba === 'produtos' && <Produtos linhas={linhas} compraDe={compraDe} />}
+      {aba === 'produtos' && <Produtos linhas={linhas} compraDe={compraDe} casa={c.casa} onSalvo={() => { setVersao((v) => v + 1); c.recarregar(); }} />}
     </>
   );
 }
@@ -150,9 +154,32 @@ function Categorias({ meses, linhas, compraDe }: { meses: string[]; linhas: Linh
   );
 }
 
-function Produtos({ linhas, compraDe }: { linhas: Linha[]; compraDe: Map<string, Compra> }) {
+function Produtos({ linhas, compraDe, casa, onSalvo }: { linhas: Linha[]; compraDe: Map<string, Compra>; casa: string | null; onSalvo: () => void }) {
   const [busca, setBusca] = useState('');
   const [aberto, setAberto] = useState<string | null>(null);
+  const [ajuste, setAjuste] = useState<{ k: string; l: Ligacao } | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const opcoes = useOpcoes();
+  const nomeDoAlimento = useMemo(() => new Map(opcoes.filter((o) => o.food_id != null).map((o) => [o.food_id!, o.nome])), [opcoes]);
+  const abrirAjuste = (k: string, ls: Linha[]) => {
+    const com = ls.find((x) => x.food_id != null);
+    const b = ls.find((x) => x.base_qty && x.base_unit === 'un' || x.base_qty && x.unit === 'un');
+    const emb = b && b.unit === 'un' && b.base_qty && b.quantity ? { qtd: Math.round((b.base_qty / b.quantity) * 1000) / 1000, unidade: b.base_unit as Embalagem['unidade'] } : embalagemDoNome(ls[0].name);
+    const sug = com ? null : sugerirAlimento(ls[0].name, opcoes);
+    const food_id = com?.food_id ?? sug?.food_id ?? null;
+    setAjuste({ k, l: { food_id, nomeAlimento: food_id != null ? nomeDoAlimento.get(food_id) ?? sug?.nome ?? null : null, emb } });
+  };
+  const salvarAjuste = async (ls: Linha[]) => {
+    if (!ajuste || !casa) return;
+    setSalvando(true);
+    const { food_id, emb } = ajuste.l;
+    for (const x of ls) {
+      const base = conteudoTotal({ nome: x.name, codigo: '', quantidade: x.quantity, unidade: x.unit.toUpperCase(), total: valor(x) }, emb);
+      await supabase.from('shopping_items').update({ food_id, base_qty: base?.qtd ?? null, base_unit: base?.unidade ?? null }).eq('id', x.id);
+    }
+    await supabase.from('lar_product_links').upsert({ organization_id: casa, product_key: chaveProduto(ls[0].name), food_id, pack_qty: emb?.qtd ?? null, pack_unit: emb?.unidade ?? null, updated_at: new Date().toISOString() }, { onConflict: 'organization_id,product_key' });
+    setSalvando(false); setAjuste(null); onSalvo();
+  };
   const grupos = useMemo(() => {
     const m = new Map<string, Linha[]>();
     for (const l of linhas) { const k = `${semAcento(l.name).trim()}|${l.unit}`; m.set(k, [...(m.get(k) ?? []), l]); }
@@ -174,7 +201,7 @@ function Produtos({ linhas, compraDe }: { linhas: Linha[]; compraDe: Map<string,
           return (
             <li key={g.k}>
               <button type="button" aria-expanded={on} onClick={() => setAberto(on ? null : g.k)}>
-                <span><b>{g.nome}</b><small>{g.ls.length}x · último {precoUn(g.ultimo)}{g.ls.length > 1 && g.min !== g.max ? ` · de ${reais(g.min)} a ${reais(g.max)}` : ''}</small></span>
+                <span><b>{g.nome}</b><small>{g.ls.length}x · último {precoUn(g.ultimo)}{g.ultimo.base_qty && g.ultimo.base_unit ? ` · ${precoBaseDe(g.ultimo)}` : ''}{g.ls.length > 1 && g.min !== g.max ? ` · de ${reais(g.min)} a ${reais(g.max)}` : ''}</small></span>
                 <b>{reais(g.gasto)}</b>
               </button>
               {on && (
@@ -182,6 +209,19 @@ function Produtos({ linhas, compraDe }: { linhas: Linha[]; compraDe: Map<string,
                   {g.ls.map((l, i) => { const h = compraDe.get(l.list_id); return (
                     <li key={i}><span>{h ? dia(h.finished_at) : ''}{h?.store ? ` · ${h.store}` : ''}<small>{qtd(l)} · {reais(valor(l))}</small></span><b>{precoUn(l)}</b></li>
                   ); })}
+                  <li className="lar-gastos__ajustar">
+                    {ajuste?.k === g.k ? (
+                      <div>
+                        <Ajustar l={ajuste.l} pesado={g.ultimo.unit === 'kg' || g.ultimo.unit === 'g'} opcoes={opcoes} onMudar={(p) => setAjuste({ k: g.k, l: { ...ajuste.l, ...p } })} />
+                        <Botao variant="principal" disabled={salvando} onClick={() => salvarAjuste(g.ls)}>{salvando ? 'Salvando...' : `Salvar nas ${g.ls.length} compra(s)`}</Botao>
+                        <button type="button" className="lar-link" onClick={() => setAjuste(null)}>Cancelar</button>
+                      </div>
+                    ) : (
+                      <button type="button" className="lar-mini lar-mini--quieto" onClick={() => abrirAjuste(g.k, g.ls)}>
+                        <Pencil size={14} aria-hidden /> {g.ls.some((x) => x.base_qty) ? 'Ajustar alimento e embalagem' : 'Informar alimento e embalagem'}
+                      </button>
+                    )}
+                  </li>
                 </ul>
               )}
             </li>

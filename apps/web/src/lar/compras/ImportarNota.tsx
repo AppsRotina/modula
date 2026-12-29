@@ -11,7 +11,7 @@ import { novoId, useOpcoes, type useCompras } from './dados';
 import { casarNota, chaveProduto, conteudoTotal, embalagemDoNome, itemImportado, lerNota, nomeBonito, sugerirAlimento, type Embalagem, type Importacao } from './nota';
 import { buscarOpcoes, reais, type Opcao } from './regras';
 
-type Ligacao = { food_id: number | null; nomeAlimento: string | null; emb: Embalagem | null };
+export type Ligacao = { food_id: number | null; nomeAlimento: string | null; emb: Embalagem | null };
 type Link = { product_key: string; food_id: number | null; pack_qty: number | null; pack_unit: 'g' | 'ml' | 'un' | null };
 
 const UNID: Record<string, string> = { g: 'g', ml: 'ml', un: 'un' };
@@ -134,7 +134,7 @@ export function ImportarNota({ c, onFechar, onPronto }: { c: ReturnType<typeof u
   );
 }
 
-function Ajustar({ l, pesado, opcoes, onMudar }: { l: Ligacao; pesado: boolean; opcoes: Opcao[]; onMudar: (p: Partial<Ligacao>) => void }) {
+export function Ajustar({ l, pesado, opcoes, onMudar }: { l: Ligacao; pesado: boolean; opcoes: Opcao[]; onMudar: (p: Partial<Ligacao>) => void }) {
   const [busca, setBusca] = useState('');
   const achados = buscarOpcoes(busca, opcoes.filter((o) => o.food_id != null), 6);
   return (

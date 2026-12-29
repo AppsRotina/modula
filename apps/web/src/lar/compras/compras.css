@@ -103,3 +103,6 @@
 .lar-nota__ajuste { display: grid; gap: 8px; margin: 0 0 6px 30px; padding: 10px; border-radius: var(--fin-raio-md); background: var(--fin-realce, #f6f2fb); }
 .lar-nota__emb { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
 .lar-nota__emb > span { grid-column: 1 / -1; }
+.lar-gastos__ajustar { background: none !important; box-shadow: none !important; padding: 4px 0 !important; display: block !important; }
+.lar-gastos__ajustar > div { display: grid; gap: 8px; }
+.lar-gastos__ajustar .lar-nota__ajuste { margin: 0; }

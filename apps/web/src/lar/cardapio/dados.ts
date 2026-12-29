@@ -7,7 +7,7 @@ import { useOrg } from '../../org/OrgProvider';
 import { somaDias } from '../limpeza/regras';
 import type { Entrada } from './regras';
 
-export function useCardapio(inicio: string) {
+export function useCardapio(inicio: string, ate?: string) {
   const casa = useOrg().activeOrgId;
   const [entradas, setEntradas] = useState<Entrada[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -17,12 +17,12 @@ export function useCardapio(inicio: string) {
   const carregar = useCallback(async () => {
     if (!casa) return;
     const r = await supabase.from('meal_plan').select('id, day, meal, recipe_id, free_text, servings, items')
-      .eq('organization_id', casa).gte('day', somaDias(inicio, -7)).lte('day', somaDias(inicio, 6)).order('created_at');
+      .eq('organization_id', casa).gte('day', somaDias(inicio, -7)).lte('day', ate ?? somaDias(inicio, 6)).order('created_at');
     if (r.error) {
       if (!/fetch|network|Load failed/i.test(r.error.message)) setErro(`Não foi possível carregar o cardápio. Detalhe: ${r.error.message}`);
     } else { setEntradas((r.data ?? []) as Entrada[]); setErro(''); }
     setCarregando(false);
-  }, [casa, inicio]);
+  }, [casa, inicio, ate]);
 
   useEffect(() => {
     setCarregando(true);
@@ -30,7 +30,7 @@ export function useCardapio(inicio: string) {
     if (!casa) return;
     let canal: ReturnType<typeof supabase.channel> | null = null;
     try {
-      canal = supabase.channel(`cardapio-${casa}`)
+      canal = supabase.channel(`cardapio-${casa}-${Math.random().toString(36).slice(2)}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'meal_plan', filter: `organization_id=eq.${casa}` }, () => carregar())
         .subscribe();
     } catch { canal = null; }

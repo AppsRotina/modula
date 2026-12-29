@@ -83,7 +83,8 @@ export function useCompras() {
           if (/fetch|network|Failed/i.test(r.error.message)) break;
           setErro(`Uma mudança não foi salva. Detalhe: ${r.error.message}`);
         }
-        fila = fila.slice(1);
+        // relê a fila guardada: itens podem ter entrado enquanto este era enviado
+        fila = ler<Op[]>(kFila, []).slice(1);
         guardar(kFila, fila);
       }
     } catch { /* sem conexão: fica para a próxima */ }

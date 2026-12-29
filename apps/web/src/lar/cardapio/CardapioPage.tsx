@@ -14,6 +14,7 @@ import { hojeLocal, inicioDaSemana, somaDias } from '../limpeza/regras';
 import { useAlimentos, useReceitas } from '../receitas/dados';
 import { nomeCategoriaReceita } from '../receitas/regras';
 import { useCardapio } from './dados';
+import { MesCardapio } from './MesCardapio';
 import { gruposDa, resumoPrato } from './simples';
 import { copiarSemana, custoDoPeriodo, diasDaSemana, kcalPorPessoa, listaDoPeriodo, REFEICOES, type Entrada, type Refeicao } from './regras';
 import '../compras/compras.css';
@@ -35,8 +36,10 @@ export default function CardapioPage() {
   const [editando, setEditando] = useState<(Omit<Entrada, 'id'> & { id?: string }) | null>(null);
   const [gerando, setGerando] = useState(false);
   const [aviso, setAviso] = useState('');
-  const [quadro, setQuadro] = useState(() => localStorage.getItem('lar-cardapio-vista') !== 'lista');
-  const mudarVista = (q: boolean) => { setQuadro(q); localStorage.setItem('lar-cardapio-vista', q ? 'quadro' : 'lista'); };
+  type Vista = 'quadro' | 'mes' | 'lista';
+  const [vista, setVista] = useState<Vista>(() => { const v = localStorage.getItem('lar-cardapio-vista'); return v === 'lista' || v === 'mes' ? v : 'quadro'; });
+  const mudarVista = (v: Vista) => { setVista(v); localStorage.setItem('lar-cardapio-vista', v); };
+  const quadro = vista === 'quadro';
 
   const dias = useMemo(() => diasDaSemana(inicio), [inicio]);
   const daSemana = useMemo(() => card.entradas.filter((e) => dias.includes(e.day)), [card.entradas, dias]);
@@ -76,11 +79,12 @@ export default function CardapioPage() {
       </div>
 
       <div className="lar-chips" role="tablist" aria-label="Visualização">
-        <button type="button" role="tab" aria-selected={quadro} className={`lar-chip${quadro ? " lar-chip--on" : ""}`} onClick={() => mudarVista(true)}>Quadro da semana</button>
-        <button type="button" role="tab" aria-selected={!quadro} className={`lar-chip${!quadro ? " lar-chip--on" : ""}`} onClick={() => mudarVista(false)}>Lista</button>
+        {([['quadro', 'Semana'], ['mes', 'Mês'], ['lista', 'Lista']] as [Vista, string][]).map(([k, n]) => (
+          <button key={k} type="button" role="tab" aria-selected={vista === k} className={`lar-chip${vista === k ? ' lar-chip--on' : ''}`} onClick={() => mudarVista(k)}>{n}</button>
+        ))}
       </div>
 
-      {card.carregando ? <Estado kind="carregando">Carregando o cardápio...</Estado> : (
+      {vista === "mes" ? <MesCardapio onAbrirDia={(d) => { setInicio(inicioDaSemana(d)); mudarVista("quadro"); }} /> : card.carregando ? <Estado kind="carregando">Carregando o cardápio...</Estado> : (
         <ol className={`lar-dias-cardapio${quadro ? " lar-dias-cardapio--quadro" : ""}`}>
           {dias.map((d, i) => {
             const doDia = daSemana.filter((e) => e.day === d).sort((a, b) => ordemRefeicao(a.meal) - ordemRefeicao(b.meal));

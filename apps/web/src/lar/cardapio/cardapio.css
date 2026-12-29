@@ -56,3 +56,8 @@ button.lar-refeicao__nome { cursor: pointer; text-decoration: underline; text-de
 .lar-ref--ceia   { --ref: #e6d9f7; --ref-forte: #5b2d91; }
 .lar-refeicoes li[class*="lar-ref--"] { border-left: 4px solid var(--ref-forte); padding-left: 8px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ref) 35%, transparent); }
 .lar-refeicoes li[class*="lar-ref--"] .lar-refeicao__tipo { justify-self: start; background: var(--ref); color: var(--ref-forte); padding: 1px 8px; border-radius: 6px; }
+/* calendário do mês: uma etiqueta colorida por refeição */
+.lar-mes__ref { display: grid; gap: 0; padding: 1px 3px; border-radius: 4px; border-left: 3px solid var(--ref-forte); background: var(--ref); color: var(--ref-forte); min-width: 0; }
+.lar-mes__ref b { font-size: .46rem; text-transform: uppercase; line-height: 1.2; overflow-wrap: anywhere; }
+.lar-mes__ref small { display: none; font-size: .62rem; color: var(--fin-texto); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 700px) { .lar-mes__ref b { font-size: .6rem; } .lar-mes__ref small { display: block; } }

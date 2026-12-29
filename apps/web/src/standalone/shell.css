@@ -107,3 +107,14 @@ select.fin-input:focus { padding-right: 39px; }
 .lar-pagina b, .lar-pagina strong, .lar-pagina small, .lar-pagina .lar-hora { overflow-wrap: break-word; }
 .lar-hbar > b, .lar-hist__valores b, .lar-hist__mes b, .lar-gastos__itens li > b, .lar-gastos__produtos button > b,
 .lar-resumo b, .lar-cesta__valor, .lar-ac__anel b, .lar-gastos__barra small { white-space: nowrap; flex: none; }
+
+/* Perfil → Avisos no celular */
+.lar-avisos, .lar-avisos__nota { padding: 16px; display: grid; gap: 16px; margin: 0; }
+.lar-avisos__tipos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lar-avisos__tipos li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+.lar-avisos__tipos label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+.lar-avisos__tipos input { width: 22px; height: 22px; accent-color: var(--fin-acao); flex: none; }
+.lar-avisos__tipos label span { display: grid; }
+.lar-avisos__tipos small { color: var(--fin-texto-apoio); font-size: var(--fin-fs-legenda); }
+.lar-avisos__tipos select { min-height: 40px; padding: 0 8px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-sm); background: var(--fin-superficie); color: var(--fin-texto); font: inherit; flex: none; }
+.lar-avisos__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

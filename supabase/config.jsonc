@@ -450,7 +450,8 @@
   },
 
   "functions": {
-    "webhooks-mercado-pago": { "verify_jwt": false }
+    "webhooks-mercado-pago": { "verify_jwt": false },
+    "send-notifications": { "verify_jwt": false }
   },
 
   "edge_runtime": {

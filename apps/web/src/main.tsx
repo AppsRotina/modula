@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import { OrgProvider } from './org/OrgProvider';
+import { registrarServiceWorker } from './lib/avisos';
+
+registrarServiceWorker();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

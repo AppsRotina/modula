@@ -5,13 +5,14 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Bell, ChevronRight, CreditCard, Download, FileText, Home, KeyRound, LogOut, Palmtree,
+  ChevronRight, CreditCard, Download, FileText, Home, KeyRound, LogOut, Palmtree,
   Share2, ShieldCheck, Trash2, UserPlus, Users,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { useOrg } from '../org/OrgProvider';
 import { supabase } from '../lib/supabase';
 import { Botao, Campo } from '../lib/ui';
+import { Avisos } from './Avisos';
 
 type IconT = ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
 const VERSAO = '0.2.0';
@@ -138,10 +139,12 @@ export default function PerfilPage() {
 
       <Grupo titulo="Gerenciamento">
         <ModoFerias />
-        <Linha icon={Bell} extra="Em breve" onClick={() => setAviso('Os lembretes chegam junto com a Limpeza e as Compras.')}>Notificações</Linha>
         <Casas />
         <Linha icon={Users} to="/pessoas">Membros da casa</Linha>
         <Linha icon={UserPlus} to="/pessoas">Convidar membros</Linha>
+      </Grupo>
+      <Grupo titulo="Avisos no celular">
+        <Avisos onAviso={setAviso} />
       </Grupo>
 
       <Grupo titulo="Conta">

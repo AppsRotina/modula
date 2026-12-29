@@ -203,8 +203,10 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-mes__pct { font-size: .68rem; font-weight: 700; text-align: center; }
 .lar-mes__grupo { display: grid; grid-template-columns: 1fr; gap: 1px; }
 .lar-mes__grupo { grid-template-columns: minmax(0, 1fr); }
-.lar-mes__tag { display: block; font-size: .55rem; font-weight: 700; text-transform: uppercase; padding: 0 3px; border-radius: 4px; color: #3a2f4a; line-height: 1.5; white-space: nowrap; overflow: hidden; }
-.lar-mes__tag .lar-mes__longo { display: none; }
+.lar-mes__tag { display: block; font-size: .46rem; font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; padding: 1px 2px; border-radius: 3px; color: #3a2f4a; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+.lar-mes__tag .lar-mes__curto { display: none; }
+.lar-mes__dia { padding: 3px 2px; }
+.lar-mes__legenda { display: none !important; }
 .lar-mes__grupo small { display: block; font-size: .55rem; font-weight: 700; line-height: 1.2; }
 .lar-mes__barra { display: block; height: 4px; border-radius: 4px; background: var(--fin-realce, #eee); overflow: hidden; }
 .lar-mes__barra > span { display: block; height: 100%; }

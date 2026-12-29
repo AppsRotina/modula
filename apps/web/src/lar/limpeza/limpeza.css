@@ -224,3 +224,6 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-mes__legenda { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .78rem; margin: 10px 0 0; }
 .lar-mes__legenda i { font-style: normal; font-weight: 700; font-size: .62rem; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; color: #3a2f4a; }
 @media (min-width: 700px) { .lar-mes__legenda { display: none; } }
+/* barra do mês: cor forte para destacar da etiqueta */
+.lar-mes__barra { height: 5px; background: rgba(0, 0, 0, .1); }
+.lar-mes__barra > span { background: var(--fin-primaria) !important; }

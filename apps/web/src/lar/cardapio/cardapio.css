@@ -48,3 +48,11 @@ button.lar-refeicao__nome { cursor: pointer; text-decoration: underline; text-de
 .lar-dias-cardapio--quadro > li { scroll-snap-align: start; min-width: 0; margin: 0; }
 .lar-dias-cardapio--quadro .lar-refeicoes > li { flex-wrap: wrap; }
 .lar-dias-cardapio--quadro .lar-refeicao__nome { font-size: .82rem; overflow-wrap: anywhere; }
+/* cor de cada refeição: etiqueta clara + faixa à esquerda em tom escuro */
+.lar-ref--cafe   { --ref: #fde7b0; --ref-forte: #8a5a00; }
+.lar-ref--almoco { --ref: #c9ecd2; --ref-forte: #1f6b3a; }
+.lar-ref--lanche { --ref: #fcd5e5; --ref-forte: #9c1d5a; }
+.lar-ref--jantar { --ref: #d6dcfb; --ref-forte: #2f3f9e; }
+.lar-ref--ceia   { --ref: #e6d9f7; --ref-forte: #5b2d91; }
+.lar-refeicoes li[class*="lar-ref--"] { border-left: 4px solid var(--ref-forte); padding-left: 8px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ref) 35%, transparent); }
+.lar-refeicoes li[class*="lar-ref--"] .lar-refeicao__tipo { justify-self: start; background: var(--ref); color: var(--ref-forte); padding: 1px 8px; border-radius: 6px; }

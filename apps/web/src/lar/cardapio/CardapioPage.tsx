@@ -96,7 +96,7 @@ export default function CardapioPage() {
                       const r = e.recipe_id ? mapaRec.get(e.recipe_id) : undefined;
                       const k = kcalPorPessoa(e, mapaRec, ali.mapa);
                       return (
-                        <li key={e.id}>
+                        <li key={e.id} className={`lar-ref--${e.meal}`}>
                           <span className="lar-refeicao__tipo">{nomeRefeicao(e.meal)}</span>
                           {r ? (
                             <button type="button" className="lar-refeicao__nome" onClick={() => navigate(`/receitas/${r.id}`)}>{r.name}</button>

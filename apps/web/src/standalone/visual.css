@@ -58,3 +58,14 @@
   }
 }
 .fin-root .lar-resumo > div:nth-child(2):last-child { grid-column: 1 / -1; }
+
+/* Todo botão reage em 0,1 s: sem a espera de toque duplo do celular e com resposta visual imediata ao apertar. */
+.fin-root :is(button, a, [role='button'], label:has(input[type='checkbox']), summary, input[type='checkbox'], select) {
+  touch-action: manipulation;              /* tira o atraso de ~300 ms do toque */
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease-out, filter .1s ease-out, background-color .1s ease-out, box-shadow .1s ease-out, opacity .1s ease-out;
+}
+.fin-root :is(button, a, [role='button'], summary):not(:disabled):active { transform: scale(.96); filter: brightness(.92); }
+@media (prefers-reduced-motion: reduce) {
+  .fin-root :is(button, a, [role='button'], summary):not(:disabled):active { transform: none; }
+}

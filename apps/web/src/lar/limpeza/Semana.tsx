@@ -83,6 +83,8 @@ function QuadroSemana({ l }: { l: Limpeza }) {
 }
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+// nome curto para caber no celular: Cozinha → COZ, Área de serviço → ÁRE, Banheiro 2 → BAN2
+const curto = (n: string) => n.replace(/\s+\d+$/, '').slice(0, 3) + (n.match(/\d+$/)?.[0] ?? '');
 const CAB = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 /** Calendário do mês: em cada dia, os cômodos previstos com a % feita. Tocar no dia abre o Hoje daquele dia. */
@@ -131,12 +133,11 @@ function Mes({ l }: { l: Limpeza }) {
               aria-label={`${+d.slice(8)} de ${MESES[+d.slice(5, 7) - 1]}: ${tot ? `${feitas} de ${tot} tarefas feitas` : 'nada previsto'}`}
               onClick={() => navigate(`/limpeza?dia=${d}`)}>
               <span className="lar-mes__num">{+d.slice(8)}</span>
-              {tot > 0 && <span className="lar-mes__pct">{Math.round((feitas / tot) * 100)}%</span>}
               {[...grupos].map(([room, g]) => {
                 const p = Math.round((g.feitas / g.total) * 100);
                 return (
                   <span key={room} className="lar-mes__grupo">
-                    <span className="lar-mes__tag" style={{ background: corComodo(room) }}>{nomeComodo(room)}</span>
+                    <span className="lar-mes__tag" style={{ background: corComodo(room) }}><span className="lar-mes__longo">{nomeComodo(room)}</span><span className="lar-mes__curto" aria-hidden>{curto(nomeComodo(room))}</span></span>
                     <span className="lar-mes__barra"><span style={{ width: `${p}%`, background: corComodo(room) }} /></span>
                     <small>{p}%</small>
                   </span>
@@ -146,6 +147,9 @@ function Mes({ l }: { l: Limpeza }) {
           );
         })}
       </div>
+      <p className="lar-mes__legenda">
+        {[...new Set(l.tarefas.map((t) => t.room))].map((r) => <span key={r}><i style={{ background: corComodo(r) }}>{curto(nomeComodo(r))}</i> {nomeComodo(r)}</span>)}
+      </p>
       <p className="lar-dica">Toque em um dia para ver e marcar as tarefas dele.</p>
     </>
   );

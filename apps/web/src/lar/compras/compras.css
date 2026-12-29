@@ -65,3 +65,4 @@
 .lar-pilula__marca { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(31,26,46,.45); background: rgba(255,255,255,.6); flex: none; }
 .lar-pilula__corpo:hover .lar-pilula__marca { border-color: #1f1a2e; }
 .lar-dica--marcar { margin: var(--fin-espaco-2) 0 0; }
+.lar-cesta__voltar { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 1px solid var(--fin-borda); border-radius: var(--fin-raio-pill); background: var(--fin-superficie); color: var(--fin-acao); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }

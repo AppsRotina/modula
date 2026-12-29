@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
-import { ChevronDown, CloudOff, Pencil, Plus, ShoppingBasket, Trash2, X } from 'lucide-react';
+import { ChevronDown, CloudOff, Pencil, Plus, ShoppingBasket, Undo2, Trash2, X } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
 import { CATEGORIAS, categoria, UNIDADES } from './catalogo';
 import { novoId, useCompras, useOpcoes } from './dados';
@@ -167,6 +167,9 @@ function Lista({ c }: { c: Compras }) {
                   <span className="lar-cesta__valor">
                     {i.paid_price != null ? `Pago ${reais(i.paid_price)}` : esperadoDoItem(i) != null ? `Esperado ${reais(esperadoDoItem(i)!)}` : 'Informar valor'}
                   </span>
+                </button>
+                <button type="button" className="lar-cesta__voltar" aria-label={`Voltar ${i.name} para a lista`} onClick={() => c.salvar({ ...i, in_cart: false })}>
+                  <Undo2 size={16} aria-hidden /> Voltar
                 </button>
               </li>
             ))}

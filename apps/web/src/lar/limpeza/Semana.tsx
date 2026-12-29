@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Estado } from '../../lib/ui';
-import { corComodo, nomeComodo } from './catalogo';
+import { corComodo, corForte, nomeComodo } from './catalogo';
 import { doDia, duracao, fechado, hojeLocal, indexar, inicioDaSemana, somaDias } from './regras';
 import type { Limpeza } from './LimpezaPage';
 import { registrosDoPeriodo } from './dados';
@@ -138,7 +138,7 @@ function Mes({ l }: { l: Limpeza }) {
                 return (
                   <span key={room} className="lar-mes__grupo">
                     <span className="lar-mes__tag" style={{ background: corComodo(room) }}><span className="lar-mes__longo">{nomeComodo(room)}</span><span className="lar-mes__curto" aria-hidden>{curto(nomeComodo(room))}</span></span>
-                    <span className="lar-mes__barra"><span style={{ width: `${p}%`, background: corComodo(room) }} /></span>
+                    <span className="lar-mes__barra"><span style={{ width: `${p}%`, background: corForte(room) }} /></span>
                     <small>{p}%</small>
                   </span>
                 );

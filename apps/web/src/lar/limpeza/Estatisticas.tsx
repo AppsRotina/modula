@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Flame, Timer } from 'lucide-react';
 import { Campo, Estado } from '../../lib/ui';
-import { corComodo, nomeComodo } from './catalogo';
+import { corComodo, corForte, nomeComodo } from './catalogo';
 import { registrosDoPeriodo } from './dados';
 import { useOrg } from '../../org/OrgProvider';
 import { Acompanhar } from './Acompanhar';
@@ -90,7 +90,7 @@ export function Estatisticas({ l }: { l: Limpeza }) {
                 {e.porComodo.map((c) => (
                   <div key={c.comodo} className="lar-hbar">
                     <span>{nomeComodo(c.comodo)}</span>
-                    <span className="lar-hbar__trilho"><span style={{ width: `${(c.total / maxComodo) * 100}%`, background: corComodo(c.comodo) }} /></span>
+                    <span className="lar-hbar__trilho"><span style={{ width: `${(c.total / maxComodo) * 100}%`, background: corForte(c.comodo) }} /></span>
                     <b>{c.total}</b>
                   </div>
                 ))}

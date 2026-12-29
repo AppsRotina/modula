@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Layers, CalendarCheck, CheckCircle2, Clock, Lightbulb, PartyPopper, Trophy } from 'lucide-react';
 import type { Dica } from './dicas';
-import { corComodo, nomeComodo } from './catalogo';
+import { corComodo, corForte, nomeComodo } from './catalogo';
 import { duracao, type Acompanhamento, type Celula, type Frequencia } from './regras';
 
 const FREQ: Record<Frequencia, string> = { daily: 'Todo dia', weekly: 'Toda semana', biweekly: 'A cada 15 dias', monthly: 'Todo mês', quarterly: 'A cada 3 meses', yearly: 'Uma vez por ano', once: 'Uma vez' };
@@ -34,7 +34,7 @@ export function Acompanhar({ a, curto, dicas = [] }: { a: Acompanhamento; curto:
   for (const t of a.porTarefa) { const k = por === 'comodo' ? t.comodo : t.freq; mapa.set(k, [...(mapa.get(k) ?? []), t]); }
   const grupos = [...mapa].map(([k, ts]) => {
     const prev = ts.reduce((x, t) => x + t.previstas, 0), feit = ts.reduce((x, t) => x + t.feitas, 0);
-    return { k, nome: por === 'comodo' ? nomeComodo(k) : FREQ[k as Frequencia], cor: por === 'comodo' ? corComodo(k) : 'var(--fin-primaria)', ts, prev, feit, pend: ts.reduce((x, t) => x + t.pendentes, 0), taxa: prev ? Math.min(100, Math.round((feit / prev) * 100)) : 0 };
+    return { k, nome: por === 'comodo' ? nomeComodo(k) : FREQ[k as Frequencia], cor: por === 'comodo' ? corForte(k) : 'var(--fin-acao)', ts, prev, feit, pend: ts.reduce((x, t) => x + t.pendentes, 0), taxa: prev ? Math.min(100, Math.round((feit / prev) * 100)) : 0 };
   }).sort((x, y) => por === 'periodo' ? ORDEM_FREQ.indexOf(x.k as Frequencia) - ORDEM_FREQ.indexOf(y.k as Frequencia) : x.nome.localeCompare(y.nome));
   const melhores = a.porTarefa.filter((t) => t.feitas > 0).slice(0, 5);
   const pendentes = [...a.porTarefa].filter((t) => t.pendentes > 0).sort((x, y) => y.pendentes - x.pendentes || x.taxa - y.taxa).slice(0, 5);
@@ -142,7 +142,7 @@ export function Acompanhar({ a, curto, dicas = [] }: { a: Acompanhamento; curto:
           {melhores.map((t) => (
             <div key={t.id} className="lar-hbar">
               <span>{t.nome}<small className="lar-ac__sub2">{t.feitas} de {t.previstas}</small></span>
-              <span className="lar-hbar__trilho"><span style={{ width: `${t.taxa}%`, background: corComodo(t.comodo) }} /></span>
+              <span className="lar-hbar__trilho"><span style={{ width: `${t.taxa}%`, background: corForte(t.comodo) }} /></span>
               <b>{t.taxa}%</b>
             </div>
           ))}

@@ -86,3 +86,6 @@ export const CATALOGO: TarefaCatalogo[] = [
 ];
 
 export const ESTACOES = ['Verão', 'Outono', 'Inverno', 'Primavera'];
+
+/** Tom bem mais escuro da cor do cômodo, para barras de % aparecerem sobre a etiqueta clara. */
+export const corForte = (key: string) => `color-mix(in srgb, ${corComodo(key)} 40%, #2b1640)`;

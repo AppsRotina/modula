@@ -73,3 +73,6 @@
 /* Biblioteca: Montar cronograma + Criar tarefa, lado a lado sem quebrar; um embaixo do outro em tela estreita */
 .fin-root .lar-acoes-bib { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 16px 0; }
 .fin-root .lar-acoes-bib .fin-btn { min-height: 48px; padding: 8px 16px; gap: 8px; white-space: nowrap; }
+
+/* Voltar sempre no topo, à esquerda do nome da casa */
+.fin-root .lar-voltar-topo { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 4px; margin-right: auto; border: 0; border-radius: var(--fin-raio-pill); background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }

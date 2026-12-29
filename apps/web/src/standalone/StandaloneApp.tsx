@@ -11,6 +11,7 @@ import '../lib/base.css';
 import './shell.css';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { useOrg } from '../org/OrgProvider';
 import { supabase } from '../lib/supabase';
@@ -119,11 +120,18 @@ function StandaloneInner() {
   const stores = org.memberships.filter((m) => m.type !== 'personal');
   // um módulo pronto ocupa a rota da sua área; as outras áreas mostram o que vem
   const prontas = new Set(available.map((m) => m.route));
+  // voltar no topo: aparece quando há uma tela anterior dentro do app
+  const podeVoltar = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 && location.pathname !== '/';
 
   return (
     <div className="fin-root fin-shell">
       <SubscriptionBanner />
       <header className="fin-shellbar">
+        {podeVoltar && (
+          <button type="button" className="lar-voltar-topo" aria-label="Voltar" onClick={() => navigate(-1)}>
+            <ArrowLeft size={22} aria-hidden /> Voltar
+          </button>
+        )}
         {stores.length > 1 ? (
           <select aria-label="Casa" value={org.activeOrgId ?? ''} onChange={(e) => org.switchOrg(e.target.value)}>
             {stores.map((m) => <option key={m.organizationId} value={m.organizationId}>{m.name}</option>)}

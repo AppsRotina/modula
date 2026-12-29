@@ -5,7 +5,7 @@ import { Botao } from '../../lib/ui';
 import '../limpeza/limpeza.css';
 import { novoId, type useCompras } from './dados';
 import { adivinharCategoria, precoLembrado, qtd, semAcento, type Opcao } from './regras';
-import { compradosDaFala, itensDaFala } from './voz';
+import { compradosDaFala, corrigirNome, itensDaFala } from './voz';
 
 const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 /** Quanto veio, em g, ml ou unidades: base do preço por kg/L/cada. */
@@ -53,8 +53,9 @@ export function FalarLista({ c, opcoes, onFechar, onPronto }: { c: ReturnType<ty
   const parar = () => rec.current?.stop();
   useEffect(() => () => rec.current?.stop(), []);
 
-  const itens = modo === 'lista' ? itensDaFala(texto) : [];
-  const comprados = modo === 'comprei' ? compradosDaFala(texto) : [];
+  const conhecidos = [...new Set([...c.itens.map((i) => i.name), ...c.precos.map((p) => p.name), ...opcoes.map((o) => o.nome)])];
+  const itens = modo === 'lista' ? itensDaFala(texto).map((x) => ({ ...x, name: corrigirNome(x.name, conhecidos) })) : [];
+  const comprados = modo === 'comprei' ? compradosDaFala(texto).map((x) => ({ ...x, name: corrigirNome(x.name, conhecidos) })) : [];
   const qtos = modo === 'lista' ? itens.length : comprados.length;
   const registrar = () => {
     for (const it of comprados) {

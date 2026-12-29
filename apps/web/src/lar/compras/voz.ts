@@ -15,7 +15,7 @@ const UNID: [RegExp, string][] = [
 
 /** Troca números falados por algarismos e unidades faladas pela sigla. "meia dúzia de ovos" → "0.5 dz de ovos". */
 export function normalizarFala(t: string): string {
-  let s = ` ${t.toLowerCase().replace(/,(?=\d)/g, '.')} `;
+  let s = ` ${t.toLowerCase().replace(/(\d)\s*v[ií]rgula\s*(\d)/g, '$1,$2').replace(/(\d) i (\d)/g, '$1 e $2').replace(/,(?=\d)/g, '.')} `;
   // "um quilo e meio" → 1.5 kg
   s = s.replace(/\b(\d+|\p{L}+) (quilos?|kilos?|litros?) e meio\b/gu, (_, n, u) => `${(NUMEROS[n] ?? Number(n)) + 0.5} ${u}`);
   s = s.replace(/\p{L}+/gu, (w) => (w in NUMEROS && w !== 'uma' ? String(NUMEROS[w]) : w));
@@ -88,4 +88,19 @@ export function compradosDaFala(fala: string): Comprado[] {
     }
   }
   return out;
+}
+
+/** Chave de som: "a sem bovino" e "acém bovino" viram a mesma coisa. Corrige o que o reconhecedor escreve errado. */
+export function chaveSom(t: string): string {
+  return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z]/g, '').replace(/h/g, '').replace(/ss|ç|c(?=[ei])|z/g, 's').replace(/qu|k/g, 'c').replace(/(.)\1+/g, '$1');
+}
+/** Troca o nome ouvido pelo nome conhecido que soa igual (catálogo, lista, compras anteriores). */
+export function corrigirNome(nome: string, conhecidos: string[]): string {
+  const k = chaveSom(nome);
+  const igual = conhecidos.find((c) => chaveSom(c) === k);
+  if (igual) return igual;
+  // "sem bovino": o começo da palavra se perdeu → procura nome conhecido que termine igual
+  const fim = conhecidos.filter((c) => k.length >= 6 && chaveSom(c).endsWith(k) && chaveSom(c).length - k.length <= 2);
+  return fim.length === 1 ? fim[0] : nome;
 }

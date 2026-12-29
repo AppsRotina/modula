@@ -40,3 +40,17 @@ describe('o que comprei, falado', () => {
     ]);
   });
 });
+
+import { corrigirNome } from './voz';
+describe('correção do que o celular ouviu errado', () => {
+  it('a sem bovino / sem bovino → acém bovino; 28 i 64 → 28,64', () => {
+    const conhecidos = ['Acém bovino', 'Costelinha suína', 'Arroz'];
+    expect(corrigirNome('A sem bovino', conhecidos)).toBe('Acém bovino');
+    expect(corrigirNome('Sem bovino', conhecidos)).toBe('Acém bovino');
+    expect(corrigirNome('Feijão', conhecidos)).toBe('Feijão');
+    expect(compradosDaFala('acém 574 gramas 28 i 64, pão 8 vírgula 50')).toEqual([
+      { name: 'Acém', quantity: 574, unit: 'g', total: 28.64 },
+      { name: 'Pão', quantity: 1, unit: 'un', total: 8.5 },
+    ]);
+  });
+});

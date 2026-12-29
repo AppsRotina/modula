@@ -13,7 +13,9 @@ const ROLES = [
   { id: '00000000-0000-0000-0000-000000000002', label: 'Administrador: tudo, menos apagar a casa' },
 ] as const;
 
-const OWNER_ROLE = '00000000-0000-0000-0000-000000000001';
+/** Igual a public.lar_limite_pessoas() no banco. */
+const LIMITE = 3;
+const OWNER_ROLE ='00000000-0000-0000-0000-000000000001';
 interface Member { user_id: string; role_id: string; roles: { name: string } | null; profiles: { full_name: string | null; email: string | null } | null }
 interface PendingInvite { id: string; email: string; expires_at: string }
 
@@ -42,7 +44,10 @@ export default function PeoplePage() {
   const canRole = can('core.members.update');
   const canRemove = can('core.members.delete');
   const canRevoke = can('core.invitations.delete');
-  const fail = 'Não consegui fazer isso. Confira se você tem permissão e tente de novo.';
+  const agora = Date.now();
+  const ocupadas = (members.data ?? []).length + (invites.data ?? []).filter((i) => new Date(i.expires_at).getTime() > agora).length;
+  const cheia = ocupadas >= LIMITE;
+  const fail ='Não consegui fazer isso. Confira se você tem permissão e tente de novo.';
 
   const changeRole = async (m: Member, roleId: string) => {
     setNote(null);
@@ -130,19 +135,20 @@ export default function PeoplePage() {
           <Card>
             <h2>Convidar alguém</h2>
             <p className="fin-muted">Digite o e-mail da pessoa. Eu gero um link, você manda pelo WhatsApp, e ela entra com esse mesmo e-mail.</p>
-            <form className="fin-stack" onSubmit={submit} noValidate>
+            <p className="fin-legenda">{ocupadas} de {LIMITE} pessoas na casa (contando convites esperando).</p>
+            {cheia ? <Estado kind="vazio">A casa está completa. Remova alguém ou cancele um convite para chamar outra pessoa.</Estado> : <form className="fin-stack" onSubmit={submit} noValidate>
               <Campo label="E-mail da pessoa" error={error ?? undefined}>{(p) => <input {...p} type="email" inputMode="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>
               <Campo label="O que ela pode fazer">
                 {(p) => <select {...p} value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select>}
               </Campo>
               <Botao variant="principal" type="submit" disabled={busy}>Gerar link de convite</Botao>
-            </form>
+            </form>}
             {link ? (
               <div className="fin-stack fin-resumo">
                 <Sucesso>Convite criado para {link.email}. O link vale por alguns dias e só funciona uma vez.</Sucesso>
                 <p className="fin-linkbox">{link.url}</p>
                 <div className="fin-row">
-                  <a className="fin-btn fin-btn--secundario" href={whatsappLink(`Oi! Entre no nossa casa no Lar por este link: ${link.url}`)} target="_blank" rel="noreferrer"><Icon icon={MessageCircle} size={20} /><span>Mandar pelo WhatsApp</span></a>
+                  <a className="fin-btn fin-btn--secundario" href={whatsappLink(`Oi! Entre na nossa casa no Lar por este link: ${link.url}`)} target="_blank" rel="noreferrer"><Icon icon={MessageCircle} size={20} /><span>Mandar pelo WhatsApp</span></a>
                   <Botao icon={Copy} onClick={copy}>{copied ? 'Link copiado' : 'Copiar o link'}</Botao>
                 </div>
               </div>

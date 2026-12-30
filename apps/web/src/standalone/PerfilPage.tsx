@@ -13,6 +13,7 @@ import { useOrg } from '../org/OrgProvider';
 import { supabase } from '../lib/supabase';
 import { Botao, Campo } from '../lib/ui';
 import { Avisos } from './Avisos';
+import { SoNoPago } from '../lib/Premium';
 
 type IconT = ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
 const VERSAO = '0.2.0';
@@ -115,6 +116,7 @@ function Casas() {
 export default function PerfilPage() {
   const { user, signOut, resetPassword } = useAuth();
   const [aviso, setAviso] = useState('');
+  const { pago } = useOrg();
 
   const redefinirSenha = async () => {
     if (!user?.email) return;
@@ -144,7 +146,7 @@ export default function PerfilPage() {
         <Linha icon={UserPlus} to="/pessoas">Convidar membros</Linha>
       </Grupo>
       <Grupo titulo="Avisos no celular">
-        <Avisos onAviso={setAviso} />
+        {pago ? <Avisos onAviso={setAviso} /> : <SoNoPago titulo="Avisos no celular" texto="Receba de manhã as tarefas do dia, à noite o cardápio de amanhã e um aviso quando alguém mexer na lista. Faz parte do plano completo." />}
       </Grupo>
 
       <Grupo titulo="Conta">

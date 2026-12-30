@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import { ChevronDown, CloudOff, Mic, Receipt, Pencil, Plus, ShoppingBasket, Undo2, Trash2, X } from 'lucide-react';
 import { Botao, Estado } from '../../lib/ui';
+import { SoNoPago, usePago } from '../../lib/Premium';
 import { CATEGORIAS, categoria, UNIDADES } from './catalogo';
 import { novoId, useCompras, useOpcoes } from './dados';
 import { adivinharCategoria, buscarOpcoes, esperadoDoItem, precoLembrado, totalPorCategoria, lerEntrada, lerValor, porCategoria, qtd, reais, semAcento, totais, type Item, type Opcao } from './regras';
@@ -18,6 +19,7 @@ type Compras = ReturnType<typeof useCompras>;
 
 export default function ComprasPage() {
   const c = useCompras();
+  const pago = usePago();
   return (
     <div className="lar-pagina lar-compras">
       <nav className="lar-seg lar-seg--2" aria-label="Seções de Compras">
@@ -32,7 +34,7 @@ export default function ComprasPage() {
       {c.erro && <p className="estado estado--erro" role="alert">{c.erro}</p>}
       <Routes>
         <Route index element={<Lista c={c} />} />
-        <Route path="historico" element={<Gastos c={c} />} />
+        <Route path="historico" element={pago ? <Gastos c={c} /> : <SoNoPago titulo="Controle de gastos" texto="Veja quanto a casa gasta por mês, o preço de cada produto ao longo do tempo e onde economizar. Faz parte do plano completo." />} />
       </Routes>
     </div>
   );
@@ -47,7 +49,8 @@ function Lista({ c }: { c: Compras }) {
   const [avisoNota, setAvisoNota] = useState('');
   const [fechadas, setFechadas] = useState<Set<string>>(new Set());
   const opcoes = useOpcoes();
-  const t = useMemo(() => totais(c.itens), [c.itens]);
+  const pago = usePago();
+  const t =useMemo(() => totais(c.itens), [c.itens]);
   const grupos = useMemo(() => porCategoria(c.itens), [c.itens]);
   const porCat = useMemo(() => totalPorCategoria(c.itens), [c.itens]);
   const cesta = useMemo(() => c.itens.filter((i) => i.in_cart).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), [c.itens]);
@@ -86,7 +89,7 @@ function Lista({ c }: { c: Compras }) {
         <input id="novo-item" className="fin-input" value={texto} onChange={(e) => setTexto(e.target.value)}
           placeholder="Ex.: arroz, 2 kg feijão" autoComplete="off" enterKeyHint="done"
           role="combobox" aria-expanded={achados.length > 0} aria-controls="opcoes-item" aria-autocomplete="list" />
-        <button type="button" className="lar-add lar-add--voz" aria-label="Falar a lista" onClick={() => setFalando(true)}><Mic size={22} aria-hidden /></button>
+        {pago && <button type="button" className="lar-add lar-add--voz" aria-label="Falar a lista" onClick={() => setFalando(true)}><Mic size={22} aria-hidden /></button>}
         <button type="submit" className="lar-add" aria-label="Adicionar item"><Plus size={24} aria-hidden /></button>
       </form>
       {achados.length > 0 ? (
@@ -110,7 +113,7 @@ function Lista({ c }: { c: Compras }) {
         </ul>
       ) : <p className="lar-dica">Comece a digitar e escolha o item. Para mais de um, escreva a quantidade antes: “2 kg arroz”.</p>}
 
-      {(t.esperadoLista > 0 || t.naCesta > 0) && (
+      {pago && (t.esperadoLista > 0 || t.naCesta > 0) && (
         <div className="lar-resumo" aria-label="Resumo da compra">
           <div><span>Lista toda</span><b>{reais(t.esperadoLista)}</b>{t.semPreco > 0 && <small>{t.semPreco} sem preço</small>}</div>
           <div><span>Esperado na cesta</span><b>{reais(t.esperadoCesta)}</b></div>
@@ -122,7 +125,7 @@ function Lista({ c }: { c: Compras }) {
         </div>
       )}
 
-      <button type="button" className="lar-nota__abrir" onClick={() => setImportando(true)}><Receipt size={20} aria-hidden /> Importar nota fiscal</button>
+      {pago && <button type="button" className="lar-nota__abrir" onClick={() => setImportando(true)}><Receipt size={20} aria-hidden /> Importar nota fiscal</button>}
       {avisoNota && <p className="lar-toast" role="status" onClick={() => setAvisoNota('')}>{avisoNota}</p>}
       {falando && <FalarLista c={c} opcoes={opcoes} onFechar={() => setFalando(false)} onPronto={(m) => { setFalando(false); setAvisoNota(m); }} />}
       {importando && <ImportarNota c={c} onFechar={() => setImportando(false)} onPronto={(m) => { setImportando(false); setAvisoNota(m); }} />}

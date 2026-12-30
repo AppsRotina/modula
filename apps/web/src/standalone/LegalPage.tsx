@@ -15,7 +15,7 @@ export function TermosPage() {
         <h2>2. Sua conta</h2>
         <p>Você é responsável pelo acesso à sua conta e por quem você convida para a sua casa. Não compartilhe sua senha.</p>
         <h2>3. Assinatura</h2>
-        <p>Você pode usar o app de graça por 7 dias. Depois disso, o uso depende do plano pago de R$ 29,90 por mês. Sem o plano ativo, você continua vendo os seus dados, mas não registra novas informações.</p>
+        <p>Você pode usar o app de graça por 7 dias. Depois disso, o uso depende do plano pago de R$ 29,90 por mês. Sem o plano ativo, você continua no plano grátis, com as funções básicas, e seus dados ficam guardados.</p>
         <h2>4. Seus dados</h2>
         <p>Os seus dados são seus. Você pode pedir a exportação ou a exclusão deles. Veja a <Link to="/privacidade">política de privacidade</Link>.</p>
         <h2>5. Responsabilidade</h2>

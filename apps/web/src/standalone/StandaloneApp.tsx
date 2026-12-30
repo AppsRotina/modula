@@ -98,24 +98,7 @@ function StandaloneInner() {
   const hasStore = org.memberships.some((m) => m.type !== 'personal');
   if (!hasStore) return <Onboarding onDone={(id) => org.reload(id)} />;
 
-  // Verificar se trial expirou
-  if (org.active?.plan_type === 'trial' && org.active?.trial_ends_at) {
-    const trialEnd = new Date(org.active.trial_ends_at);
-    const now = new Date();
-    if (now > trialEnd && location.pathname !== '/assinatura') {
-      return (
-        <div className="fin-root fin-shell">
-          <header className="fin-shellbar">
-            <strong className="fin-shellbar__name">{org.active?.name}</strong>
-            <nav className="fin-shellbar__nav" aria-label="Menu">
-              <button type="button" className="fin-shellbar__link" onClick={signOut}>Sair</button>
-            </nav>
-          </header>
-          <AssinaturaPagina />
-        </div>
-      );
-    }
-  }
+  // Teste vencido sem assinatura: o app continua no plano grátis (o básico); as partes pagas mostram <SoNoPago>.
 
   const stores = org.memberships.filter((m) => m.type !== 'personal');
   // um módulo pronto ocupa a rota da sua área; as outras áreas mostram o que vem

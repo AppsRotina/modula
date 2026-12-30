@@ -58,6 +58,21 @@ App para organizar a casa: limpeza, receitas, cardápio, compras e gastos. Funci
 - com isso, o app calcula o **preço por kg, L ou unidade** em Gastos e a nutrição nas receitas;
 - produtos antigos sem ligação podem ser ajustados em **Gastos → Preço dos produtos → Ajustar**.
 
+### 1.2 Plano grátis x plano completo
+
+Nos 7 dias de teste, tudo fica liberado. Depois, sem assinatura, a casa continua no **plano grátis**. As partes pagas mostram um cadeado com o botão "Assinar".
+
+| Área | Grátis | Completo (R$ 29,90/mês) |
+|---|---|---|
+| Limpeza | Tarefas uma por uma, Hoje, Calendário do mês | Cronograma automático, Acompanhamento, Calendário da semana |
+| Receitas | Até 5 | Sem limite |
+| Cardápio | Livre | Livre |
+| Compras | Lista à mão: adicionar, marcar e apagar | Valores e resumo, Gastos, voz, nota fiscal |
+| Pessoas | Só 1 (não convida) | Até 3 |
+| Avisos no celular | — | Sim |
+
+A regra fica em `lib/Premium.tsx` (`usePago`, `SoNoPago`, `GRATIS`). Os convites também são travados no banco (`lar_casa_paga`).
+
 **Fora do escopo por enquanto:** foto de cupom lida por IA e versões nas lojas (Play Store e App Store).
 
 ---

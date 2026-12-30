@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useOrg } from '../org/OrgProvider';
 import { useLoad } from '../lib/useLoad';
 import { Botao, Estado, Card, Campo, Sucesso, Icon } from '../lib/ui';
+import { SoNoPago } from '../lib/Premium';
 import { emailProblem, inviteErrorMessage, inviteLink, whatsappLink } from './inviteToken';
 
 const ROLES = [
@@ -20,7 +21,7 @@ interface Member { user_id: string; role_id: string; roles: { name: string } | n
 interface PendingInvite { id: string; email: string; expires_at: string }
 
 export default function PeoplePage() {
-  const { activeOrgId, active, can } = useOrg();
+  const { activeOrgId, active, can, pago } = useOrg();
   const { user } = useAuth();
   const org = activeOrgId ?? '';
   const members = useLoad(async () => {
@@ -131,7 +132,9 @@ export default function PeoplePage() {
           </Card>
         )}
 
-        {canInvite ? (
+        {canInvite && !pago ? (
+          <SoNoPago titulo="Dividir a casa com outras pessoas" texto="No plano grátis, só você usa a casa. Assine para convidar até 2 pessoas e dividir as tarefas entre todos." />
+        ) : canInvite ? (
           <Card>
             <h2>Convidar alguém</h2>
             <p className="fin-muted">Digite o e-mail da pessoa. Eu gero um link, você manda pelo WhatsApp, e ela entra com esse mesmo e-mail.</p>

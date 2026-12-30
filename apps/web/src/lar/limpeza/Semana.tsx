@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Estado } from '../../lib/ui';
+import { SoNoPago, usePago } from '../../lib/Premium';
 import { corComodo, corForte, nomeComodo } from './catalogo';
 import { doDia, duracao, fechado, hojeLocal, indexar, inicioDaSemana, somaDias } from './regras';
 import type { Limpeza } from './LimpezaPage';
@@ -13,7 +14,9 @@ import type { Registro } from './regras';
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 export function Semana({ l }: { l: Limpeza }) {
-  const [vista, setVista] = useState<'semana' | 'mes'>(() => (localStorage.getItem('lar-limpeza-vista') === 'mes' ? 'mes' : 'semana'));
+  const pago = usePago();
+  // plano grátis abre no Mês (a Semana é do plano completo)
+  const [vista, setVista] = useState<'semana' | 'mes'>(() => (!pago || localStorage.getItem('lar-limpeza-vista') === 'mes' ? 'mes' : 'semana'));
   const mudar = (v: 'semana' | 'mes') => { setVista(v); localStorage.setItem('lar-limpeza-vista', v); };
   const abas = (
     <div className="lar-chips" role="tablist" aria-label="Visualização">
@@ -21,7 +24,8 @@ export function Semana({ l }: { l: Limpeza }) {
       <button type="button" role="tab" aria-selected={vista === 'mes'} className={`lar-chip${vista === 'mes' ? ' lar-chip--on' : ''}`} onClick={() => mudar('mes')}>Mês</button>
     </div>
   );
-  return vista === 'mes' ? <>{abas}<Mes l={l} /></> : <>{abas}<QuadroSemana l={l} /></>;
+  if (vista === 'mes') return <>{abas}<Mes l={l} /></>;
+  return <>{abas}{pago ? <QuadroSemana l={l} /> : <SoNoPago titulo="Calendário da semana" texto="Veja cada dia da semana com as tarefas por cômodo. No plano grátis, use a visão do Mês." />}</>;
 }
 
 function QuadroSemana({ l }: { l: Limpeza }) {

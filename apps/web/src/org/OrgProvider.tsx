@@ -54,6 +54,8 @@ interface OrgState {
   can: (permission: string) => boolean;
   /** false quando o espaço está só para consulta (trial vencido ou assinatura inativa). */
   writable: boolean;
+  /** true: teste em andamento ou assinatura ativa. false: plano grátis (só o básico). */
+  pago: boolean;
 }
 
 const OrgContext = createContext<OrgState | null>(null);
@@ -153,7 +155,9 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     setListVersion((v) => v + 1);
   }, []);
   const active = memberships.find((m) => m.organizationId === activeOrgId) ?? null;
-  const writable = planAllowsWriting(active);
+  // teste ou assinatura ativa = plano completo; sem isso, plano grátis (o básico continua registrando)
+  const pago = planAllowsWriting(active);
+  const writable = true;
 
   // passou a data da cobrança e o aviso do Mercado Pago não chegou: confere direto lá (uma vez por espaço)
   const renewalChecked = useRef(new Set<string>());
@@ -188,7 +192,8 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     refreshAccess,
     can,
     writable,
-  }), [memberships, activeOrgId, permissions, modules, listLoaded, readyFor, switchOrg, reload, refreshAccess, can, writable]);
+    pago,
+  }), [memberships, activeOrgId, permissions, modules, listLoaded, readyFor, switchOrg, reload, refreshAccess, can, writable, pago]);
 
   return <OrgContext.Provider value={value}>{children}</OrgContext.Provider>;
 }

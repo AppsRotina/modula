@@ -16,6 +16,7 @@ import {
   mostrarQuantidade, nomeCategoriaReceita, nomeDificuldade, nomeMedida, passos, porcentagemVD, tempoTotal,
   nutricao, paraLista, type Alimento, type Ingrediente, type ItemDeLista, type Receita,
 } from './regras';
+import { GRATIS, SoNoPago, usePago } from '../../lib/Premium';
 import '../compras/compras.css';
 import './receitas.css';
 import './saudaveis.css';
@@ -26,13 +27,16 @@ export type Ctx = { r: ReturnType<typeof useReceitas>; a: ReturnType<typeof useA
 
 export default function ReceitasPage() {
   const ctx: Ctx = { r: useReceitas(), a: useAlimentos(), c: useCompras() };
+  const pago = usePago();
   return (
     <div className="lar-pagina lar-receitas">
       {ctx.r.erro && <p className="estado estado--erro" role="alert">{ctx.r.erro}</p>}
       <Routes>
         <Route index element={<Lista ctx={ctx} />} />
         <Route path="saudaveis/*" element={<Suspense fallback={<Estado kind="carregando">Carregando...</Estado>}><Saudaveis ctx={ctx} /></Suspense>} />
-        <Route path="nova" element={<Editar ctx={ctx} />} />
+        <Route path="nova" element={!pago && !ctx.r.carregando && ctx.r.receitas.length >= GRATIS.receitas
+          ? <SoNoPago titulo={`Você já tem ${GRATIS.receitas} receitas`} texto={`No plano grátis cabem até ${GRATIS.receitas} receitas. Assine para guardar quantas quiser, ou apague uma para criar outra.`} />
+          : <Editar ctx={ctx} />} />
         <Route path=":id" element={<Ver ctx={ctx} />} />
         <Route path=":id/editar" element={<Editar ctx={ctx} />} />
       </Routes>
@@ -47,6 +51,7 @@ function Lista({ ctx }: { ctx: Ctx }) {
   const [busca, setBusca] = useState('');
   const [cat, setCat] = useState('');
   const { r, a, c } = ctx;
+  const pago = usePago();
   const lista = useMemo(() => {
     const t = semAcento(busca.trim());
     return r.receitas
@@ -111,6 +116,7 @@ function Lista({ ctx }: { ctx: Ctx }) {
       {lista.some((x) => custo(x.ingredientes, a.mapa, c.precos, x.servings).semPreco > 0) && (
         <p className="lar-dica">* Custo parcial: alguns ingredientes ainda não têm preço. Ele fica completo quando você paga esses itens numa compra.</p>
       )}
+      {!pago && <p className="lar-dica">Plano grátis: {Math.min(r.receitas.length, GRATIS.receitas)} de {GRATIS.receitas} receitas.</p>}
       <button type="button" className="lar-fab lar-fab--texto" onClick={() => navigate('/receitas/nova')}><Plus size={24} aria-hidden /> Nova receita</button>
     </>
   );

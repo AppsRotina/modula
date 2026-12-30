@@ -61,6 +61,7 @@ export function inviteErrorMessage(message: string): string {
   if (message.includes('invitation_invalid')) return 'Esse convite não vale mais ou foi feito para outro e-mail. Peça um novo link a quem convidou e entre com o e-mail do convite.';
   if (message.includes('already_member')) return 'Você já faz parte dessa casa.';
   if (message.includes('invitation_already_pending')) return 'Já existe um convite pendente para esse e-mail.';
+  if (message.includes('plan_free')) return 'No plano grátis só você usa a casa. Assine para convidar outras pessoas.';
   if (message.includes('house_full')) return 'A casa já tem 3 pessoas (contando convites esperando). Remova alguém ou cancele um convite para chamar outra pessoa.';
   if (message.includes('forbidden')) return 'Você não tem permissão para convidar pessoas.';
   return 'Algo deu errado e nada foi feito. Tente de novo em instantes.';

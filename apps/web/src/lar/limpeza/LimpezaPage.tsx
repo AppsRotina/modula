@@ -6,6 +6,7 @@ import { NavLink, Route, Routes, useNavigate, useSearchParams } from 'react-rout
 import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Play, Plus, Square, Timer, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
+import { SoNoPago, usePago } from '../../lib/Premium';
 import { COMODOS, corComodo, nomeComodo } from './catalogo';
 import { iniciais, useLimpeza } from './dados';
 import { atrasadas, diaDaSemana, doDia, duracao, mediasDaSemana, emFerias, fechado, hojeLocal, indexar, inicioDaSemana, relogio, segundosDesde, somaDias, type Registro, type Tarefa } from './regras';
@@ -25,6 +26,7 @@ export type Limpeza = ReturnType<typeof useLimpeza>;
 export default function LimpezaPage() {
   const l = useLimpeza();
   const [editando, setEditando] = useState<Rascunho | null>(null);
+  const pago = usePago();
   return (
     <div className="lar-pagina lar-limpeza">
       <nav className="lar-seg" aria-label="Limpeza">
@@ -37,9 +39,9 @@ export default function LimpezaPage() {
       <Routes>
         <Route index element={<Hoje l={l} editar={setEditando} />} />
         <Route path="biblioteca" element={<Biblioteca l={l} editar={setEditando} />} />
-        <Route path="estatisticas" element={<Estatisticas l={l} />} />
+        <Route path="estatisticas" element={pago ? <Estatisticas l={l} /> : <SoNoPago titulo="Acompanhamento" texto="Veja quanto tempo a casa leva em cada tarefa, quem fez o quê e dicas para a semana. Faz parte do plano completo." />} />
         <Route path="semana" element={<Semana l={l} />} />
-        <Route path="montar" element={<Montar l={l} />} />
+        <Route path="montar" element={pago ? <Montar l={l} /> : <SoNoPago titulo="Montar cronograma automático" texto="O app monta todas as tarefas de cada cômodo para você. No plano grátis, adicione as tarefas uma por uma na Biblioteca." />} />
       </Routes>
       {editando && (
         <TarefaForm inicial={editando} membros={l.membros} onFechar={() => setEditando(null)}

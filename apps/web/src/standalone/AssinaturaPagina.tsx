@@ -204,7 +204,7 @@ export function AssinaturaPagina() {
     <div className="assinatura-container">
       <div className="card">
         <h1>⏰ O teste grátis terminou</h1>
-        <p>Assine para continuar registrando no Lar. Seus dados continuam guardados.</p>
+        <p>Você continua no plano grátis, com o básico. Assine para voltar a ter tudo: cronograma automático, acompanhamento, semana no calendário, receitas sem limite, controle de gastos, voz, nota fiscal, avisos e até 3 pessoas na casa.</p>
         <Plano error={error} loading={loading} onAssinar={handleAssinar} label="Assinar agora" />
       </div>
     </div>

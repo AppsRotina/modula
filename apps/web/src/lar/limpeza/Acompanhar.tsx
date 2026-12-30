@@ -9,6 +9,7 @@ import { duracao, type Acompanhamento, type Celula, type Frequencia } from './re
 const FREQ: Record<Frequencia, string> = { daily: 'Todo dia', weekly: 'Toda semana', biweekly: 'A cada 15 dias', monthly: 'Todo mês', quarterly: 'A cada 3 meses', yearly: 'Uma vez por ano', once: 'Uma vez' };
 const ORDEM_FREQ: Frequencia[] = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'yearly', 'once'];
 type Por = 'comodo' | 'periodo';
+type Ordem = 'esquecidas' | 'feitas';
 
 const SEM = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const SEM_LONGO = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -16,12 +17,15 @@ const sem = (d: string) => new Date(`${d}T12:00`).getDay();
 const TXT: Record<Exclude<Celula, null>, string> = {
   feita: 'Feita', dispensada: 'Dispensada', pendente: 'Não feita', hoje: 'Para hoje', futura: 'Prevista', ferias: 'Férias',
 };
-const SIMBOLO: Record<Exclude<Celula, null>, string> = { feita: '✓', dispensada: '–', pendente: '✕', hoje: '•', futura: '', ferias: '' };
 
 const ICONE = { parabens: PartyPopper, atencao: AlertTriangle, tempo: Clock, dia: CalendarCheck };
 
 export function Acompanhar({ a, curto, dicas = [] }: { a: Acompanhamento; curto: boolean; dicas?: Dica[] }) {
   const [por, setPor] = useState<Por>('comodo');
+  const [ordem, setOrdem] = useState<Ordem>('esquecidas');
+  const porOrdem = [...a.porTarefa].filter((t) => t.previstas > 0).sort((x, y) => ordem === 'esquecidas'
+    ? x.taxa - y.taxa || y.pendentes - x.pendentes || x.nome.localeCompare(y.nome)
+    : y.taxa - x.taxa || y.feitas - x.feitas || x.nome.localeCompare(y.nome));
   if (a.previstas === 0 && a.feitas === 0) {
     return <div className="lar-vazio"><h2>Nada previsto neste período</h2><p>Crie tarefas com dias da semana e o acompanhamento aparece aqui.</p></div>;
   }
@@ -112,30 +116,46 @@ export function Acompanhar({ a, curto, dicas = [] }: { a: Acompanhamento; curto:
       </section>
 
       <section className="lar-grafico" aria-labelledby="ac-grade">
-        <h2 id="ac-grade"><CalendarCheck size={20} aria-hidden /> Tarefa por dia</h2>
-        <div className="lar-ac__grade-rolo">
-          <table className="lar-ac__grade">
-            <thead><tr><th scope="col">Tarefa</th>{a.porDia.map((d) => <th key={d.data} scope="col">{curto ? SEM[sem(d.data)] : +d.data.slice(8)}</th>)}</tr></thead>
-            <tbody>
-              {grupos.flatMap((g) => [
-                <tr key={`g-${g.k}`} className="lar-ac__grupo"><th scope="rowgroup" colSpan={a.porDia.length + 1}>{g.nome} <small>{g.feit}/{g.prev}</small></th></tr>,
-                ...g.ts.map((t) => (
-                <tr key={t.id}>
-                  <th scope="row"><span className="lar-ac__ponto" style={{ background: corComodo(t.comodo) }} />{t.nome}</th>
-                  {t.celulas.map((c, i) => (
-                    <td key={i} className={c ? `lar-ac__c lar-ac__c--${c}` : 'lar-ac__c'} title={c ? TXT[c] : 'Não prevista'}>
-                      {c ? <><span aria-hidden>{SIMBOLO[c]}</span><span className="sr-only">{TXT[c]}</span></> : null}
-                    </td>
-                  ))}
-                </tr>
-              )),
-              ])}
-            </tbody>
-          </table>
+        <h2 id="ac-grade"><CalendarCheck size={20} aria-hidden /> Como cada tarefa está indo</h2>
+        <div className="lar-chips" role="tablist" aria-label="Ordem">
+          {([['esquecidas', 'Mais esquecidas'], ['feitas', 'Mais feitas']] as [Ordem, string][]).map(([k, n]) => (
+            <button key={k} type="button" role="tab" aria-selected={ordem === k} className={`lar-chip${ordem === k ? ' lar-chip--on' : ''}`} onClick={() => setOrdem(k)}>{n}</button>
+          ))}
         </div>
-        <p className="lar-ac__legenda">
-          <i className="lar-ac__c--feita">✓</i> Feita <i className="lar-ac__c--pendente">✕</i> Não feita <i className="lar-ac__c--dispensada">–</i> Dispensada <i className="lar-ac__c--futura" /> Prevista
-        </p>
+        {curto && (
+          <div className="lar-tdia__cab" aria-hidden>
+            <span />
+            <span className="lar-tdia__dias">{a.porDia.map((d) => <i key={d.data}>{SEM[sem(d.data)].slice(0, 1)}</i>)}</span>
+            <span />
+          </div>
+        )}
+        <ul className="lar-tdia">
+          {porOrdem.map((t) => (
+            <li key={t.id} className="lar-tdia__linha" style={{ ['--comodo' as string]: corComodo(t.comodo), ['--comodo-forte' as string]: corForte(t.comodo) }}>
+              <span className="lar-tdia__nome">
+                <b>{t.nome}</b>
+                <small>{nomeComodo(t.comodo)} · {t.feitas} de {t.previstas}{t.pendentes ? ` · ${t.pendentes} não feita${t.pendentes > 1 ? 's' : ''}` : ''}</small>
+              </span>
+              {curto ? (
+                <span className="lar-tdia__dias">
+                  {t.celulas.map((c, i) => (
+                    <i key={i} className={c ? `lar-tdia__b lar-tdia__b--${c}` : 'lar-tdia__b'} title={c ? TXT[c] : 'Não prevista'}>
+                      {c ? <span className="sr-only">{TXT[c]}</span> : null}
+                    </i>
+                  ))}
+                </span>
+              ) : (
+                <span className="lar-tdia__trilho"><span style={{ width: `${t.taxa}%` }} /></span>
+              )}
+              <b className={`lar-tdia__p${t.taxa < 50 ? ' lar-tdia__p--baixo' : ''}`}>{t.taxa}%</b>
+            </li>
+          ))}
+        </ul>
+        {curto && (
+          <p className="lar-ac__legenda">
+            <i className="lar-tdia__b lar-tdia__b--feita" /> Feita <i className="lar-tdia__b lar-tdia__b--pendente" /> Não feita <i className="lar-tdia__b lar-tdia__b--dispensada" /> Dispensada <i className="lar-tdia__b lar-tdia__b--futura" /> Prevista
+          </p>
+        )}
       </section>
 
       {pendentes.length > 0 && (

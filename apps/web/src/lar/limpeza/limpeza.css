@@ -270,3 +270,26 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-secao-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 32px 0 16px; }
 .lar-secao-linha .lar-secao { margin-bottom: 0; }
 .lar-secao-linha__acoes { display: flex; gap: 8px; }
+
+/* ---------- Progresso: como cada tarefa está indo (uma linha por tarefa) ---------- */
+.lar-tdia { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.lar-tdia__cab, .lar-tdia__linha { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 12px; }
+.lar-tdia__cab { margin-top: 16px; font-size: .75rem; color: var(--fin-texto-apoio); font-weight: 700; }
+.lar-tdia__linha { padding: 12px 0 12px 12px; border-top: 1px solid var(--fin-borda); position: relative; }
+.lar-tdia__linha::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 4px; background: var(--comodo-forte); }
+.lar-tdia__nome { display: grid; gap: 2px; min-width: 0; }
+.lar-tdia__nome b { font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lar-tdia__nome small { font-size: .75rem; color: var(--fin-texto-apoio); }
+.lar-tdia__dias { display: grid; grid-auto-flow: column; grid-auto-columns: 14px; gap: 4px; }
+.lar-tdia__dias i { font-style: normal; text-align: center; }
+.lar-tdia__b { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: transparent; vertical-align: middle; }
+.lar-tdia__b--feita { background: #16a34a; }
+.lar-tdia__b--pendente { background: #ef4444; }
+.lar-tdia__b--dispensada { background: #c4c4cc; }
+.lar-tdia__b--hoje { background: #fbbf24; }
+.lar-tdia__b--futura, .lar-tdia__b--ferias { box-shadow: inset 0 0 0 1.5px var(--fin-borda); }
+.lar-tdia__trilho { width: 96px; height: 8px; border-radius: 999px; background: var(--fin-realce); overflow: hidden; }
+.lar-tdia__trilho span { display: block; height: 100%; border-radius: inherit; background: var(--comodo-forte); }
+.lar-tdia__p { text-align: right; font-size: .9375rem; white-space: nowrap; }
+.lar-tdia__p--baixo { color: #b91c1c; }
+.lar-ac__legenda .lar-tdia__b { margin: 0 4px 0 12px; }

@@ -64,7 +64,8 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
   const [tempoDe, setTempoDe] = useState<{ id: string; nome: string; min: string } | null>(null);
   const [comodos, setComodos] = useState<string[]>([]);
   const [busca, setBusca] = useState('');
-  const ferias = { inicio: org.active?.vacation_start ?? null, fim: org.active?.vacation_end ?? null };
+  const [confirmaDispensa, setConfirmaDispensa] = useState(false);
+  const ferias ={ inicio: org.active?.vacation_start ?? null, fim: org.active?.vacation_end ?? null };
 
   const visiveis = useMemo(() => l.tarefas.filter((t) =>
     (!comodos.length || comodos.includes(t.room)) && (!busca.trim() || t.name.toLowerCase().includes(busca.trim().toLowerCase()))),
@@ -159,7 +160,18 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
 
           {atrasos.length > 0 && (
             <>
-              <h2 className="lar-secao lar-secao--atraso">{atrasos.length === 1 ? '1 tarefa atrasada' : `${atrasos.length} tarefas atrasadas`}</h2>
+              <div className="lar-secao-linha">
+                <h2 className="lar-secao lar-secao--atraso">{atrasos.length === 1 ? '1 tarefa atrasada' : `${atrasos.length} tarefas atrasadas`}</h2>
+                {atrasos.length > 1 && (confirmaDispensa ? (
+                  <span className="lar-secao-linha__acoes">
+                    <button type="button" className="lar-mini" onClick={() => { atrasos.forEach((a) => l.registrar(a.tarefa.id, a.datas, 'skipped')); setConfirmaDispensa(false); }}>Sim, dispensar</button>
+                    <button type="button" className="lar-mini lar-mini--quieto" onClick={() => setConfirmaDispensa(false)}>Não</button>
+                  </span>
+                ) : (
+                  <button type="button" className="lar-mini lar-mini--quieto" onClick={() => setConfirmaDispensa(true)}>Dispensar todas</button>
+                ))}
+              </div>
+              {confirmaDispensa && <p className="lar-dica">Elas saem da lista e contam como “dispensadas” no Progresso (não como feitas).</p>}
               <ul className="lar-cartoes">
                 {atrasos.map((a) => (
                   <li key={a.tarefa.id} className="lar-cartao" style={{ ['--comodo' as string]: corComodo(a.tarefa.room) }}>

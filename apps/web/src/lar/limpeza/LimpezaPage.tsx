@@ -3,7 +3,8 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Bell, Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Play, Plus, Square, Timer, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, Lock, Sun } from 'lucide-react';
+import { AlertCircle, Bell,Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Play, Plus, Square, Timer, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
 import { SoNoPago, usePago } from '../../lib/Premium';
@@ -29,11 +30,11 @@ export default function LimpezaPage() {
   const pago = usePago();
   return (
     <div className="lar-pagina lar-limpeza">
-      <nav className="lar-seg" aria-label="Limpeza">
-        <NavLink end to="/limpeza">Hoje</NavLink>
-        <NavLink to="/limpeza/semana">Calendário</NavLink>
-        <NavLink to="/limpeza/biblioteca">Biblioteca</NavLink>
-        <NavLink to="/limpeza/estatisticas">Acompanhamento</NavLink>
+      <nav className="lar-seg lar-seg--rolar" aria-label="Limpeza" ref={(n) => { n?.querySelector('a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }}>
+        <NavLink end to="/limpeza"><Sun size={18} aria-hidden />Hoje</NavLink>
+        <NavLink to="/limpeza/semana"><CalendarDays size={18} aria-hidden />Calendário</NavLink>
+        <NavLink to="/limpeza/biblioteca"><BookOpen size={18} aria-hidden />Biblioteca</NavLink>
+        <NavLink to="/limpeza/estatisticas"><BarChart3 size={18} aria-hidden />Acompanhamento{!pago && <Lock size={14} aria-label="plano completo" />}</NavLink>
       </nav>
       {l.erro && <p className="estado estado--erro" role="alert">{l.erro}</p>}
       <Routes>

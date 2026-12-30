@@ -267,6 +267,6 @@ div.lar-cartao__corpo { cursor: default; }
 .lar-comodo-tile__barra span { display: block; height: 100%; border-radius: inherit; background: var(--comodo-forte); }
 
 /* título de seção com botão ao lado (ex.: Dispensar todas) */
-.lar-secao-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lar-secao-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 32px 0 16px; }
 .lar-secao-linha .lar-secao { margin-bottom: 0; }
 .lar-secao-linha__acoes { display: flex; gap: 8px; }

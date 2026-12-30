@@ -9,7 +9,7 @@ export function Frame({ title, intro, children }: { title: string; intro?: strin
   return (
     <div className="fin-root">
       <div className="fin-wrap fin-narrow">
-        <p className="fin-brand">Lar</p>
+        <p className="fin-brand">Lar Planejado</p>
         <Card>
           <h1>{title}</h1>
           {intro ? <p className="fin-muted">{intro}</p> : null}
@@ -46,7 +46,7 @@ function SignIn({ onView, note }: { onView: (v: AuthView) => void; note?: string
     if (err) setError(authErrorMessage(err));
   };
   return (
-    <Frame title="Entrar no Lar" intro={note}>
+    <Frame title="Entrar no Lar Planejado" intro={note}>
       <form className="fin-stack" onSubmit={submit} noValidate>
         <Campo label="E-mail">{(p) => <input {...p} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Campo>
         <Campo label="Senha">{(p) => <Senha {...p} autoComplete="current-password" value={password} onChange={setPassword} />}</Campo>

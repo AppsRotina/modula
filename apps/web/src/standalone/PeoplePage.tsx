@@ -151,7 +151,7 @@ export default function PeoplePage() {
                 <Sucesso>Convite criado para {link.email}. O link vale por alguns dias e só funciona uma vez.</Sucesso>
                 <p className="fin-linkbox">{link.url}</p>
                 <div className="fin-row">
-                  <a className="fin-btn fin-btn--secundario" href={whatsappLink(`Oi! Entre na nossa casa no Lar por este link: ${link.url}`)} target="_blank" rel="noreferrer"><Icon icon={MessageCircle} size={20} /><span>Mandar pelo WhatsApp</span></a>
+                  <a className="fin-btn fin-btn--secundario" href={whatsappLink(`Oi! Entre na nossa casa no Lar Planejado por este link: ${link.url}`)} target="_blank" rel="noreferrer"><Icon icon={MessageCircle} size={20} /><span>Mandar pelo WhatsApp</span></a>
                   <Botao icon={Copy} onClick={copy}>{copied ? 'Link copiado' : 'Copiar o link'}</Botao>
                 </div>
               </div>

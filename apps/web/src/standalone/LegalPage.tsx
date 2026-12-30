@@ -11,7 +11,7 @@ export function TermosPage() {
       <div className="fin-stack">
         <p>Ao criar uma conta, você concorda com as regras abaixo.</p>
         <h2>1. O que o app faz</h2>
-        <p>O Lar ajuda a organizar a casa: limpeza, receitas, cardápio e lista de compras. Cada casa usa os módulos que estiverem liberados no plano.</p>
+        <p>O Lar Planejado ajuda a organizar a casa: limpeza, receitas, cardápio e lista de compras. Cada casa usa os módulos que estiverem liberados no plano.</p>
         <h2>2. Sua conta</h2>
         <p>Você é responsável pelo acesso à sua conta e por quem você convida para a sua casa. Não compartilhe sua senha.</p>
         <h2>3. Assinatura</h2>

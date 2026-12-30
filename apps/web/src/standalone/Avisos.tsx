@@ -21,7 +21,7 @@ export function Avisos({ onAviso }: { onAviso: (m: string) => void }) {
 
   useEffect(() => { carregarInscricao().then(setIns).catch(() => undefined).finally(() => setCarregando(false)); }, []);
 
-  if (ehIphoneNoNavegador()) return <p className="lar-dica lar-avisos__nota">No iPhone, os avisos só funcionam com o Lar instalado: no Safari, toque em Compartilhar → <b>Adicionar à Tela de Início</b> e abra pelo ícone.</p>;
+  if (ehIphoneNoNavegador()) return <p className="lar-dica lar-avisos__nota">No iPhone, os avisos só funcionam com o Lar Planejado instalado: no Safari, toque em Compartilhar → <b>Adicionar à Tela de Início</b> e abra pelo ícone.</p>;
   if (!suportaAvisos()) return <p className="lar-dica lar-avisos__nota">Este aparelho ou navegador não recebe avisos. No Android, use o Chrome com o app instalado.</p>;
   if (carregando) return <p className="lar-dica lar-avisos__nota">Carregando…</p>;
 

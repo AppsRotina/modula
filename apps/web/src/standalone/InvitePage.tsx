@@ -25,7 +25,7 @@ export function InvitePage({ onAccepted }: { onAccepted: (orgId: string) => void
     );
   }
   if (!user) {
-    return <AuthScreens initial="cadastrar" note="Você recebeu um convite para uma casa no Lar. Entre ou crie sua conta com o mesmo e-mail do convite, e eu continuo daqui." />;
+    return <AuthScreens initial="cadastrar" note="Você recebeu um convite para uma casa no Lar Planejado. Entre ou crie sua conta com o mesmo e-mail do convite, e eu continuo daqui." />;
   }
   const accept = async () => {
     setBusy(true); setError(null);

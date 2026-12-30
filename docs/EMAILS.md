@@ -1,4 +1,4 @@
-# E-mails do Lar (SMTP próprio)
+# E-mails do Lar Planejado (SMTP próprio)
 
 Os e-mails de login (confirmar cadastro, trocar senha, convite) saem pelo Supabase.
 O envio grátis do Supabase manda **poucos e-mails por hora** e costuma cair no spam: para vender, use um serviço próprio.
@@ -21,7 +21,7 @@ Compre um domínio, por exemplo `seular.com.br` no **registro.br** (cerca de R$ 
 | Campo | Valor |
 |---|---|
 | Sender email | `nao-responda@SEU-DOMINIO` |
-| Sender name | `Lar` |
+| Sender name | `Lar Planejado` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
 | Username | `resend` |
@@ -36,25 +36,25 @@ Depois: **Authentication → Rate Limits → Rate limit for sending emails**: au
 
 ## Confirmar cadastro (Confirm signup)
 
-**Subject:** `Confirme seu cadastro no Lar`
+**Subject:** `Confirme seu cadastro no Lar Planejado`
 
 ```html
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
-  <h2 style="color:#240045">Bem-vinda ao Lar! 🏡</h2>
+  <h2 style="color:#240045">Bem-vinda ao Lar Planejado! 🏡</h2>
   <p>Falta só um passo: confirme seu e-mail para começar a organizar a casa.</p>
   <p style="margin:28px 0"><a href="{{ .ConfirmationURL }}" style="background:#c70b76;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmar meu e-mail</a></p>
-  <p style="color:#475569;font-size:13px">Se você não criou uma conta no Lar, ignore este e-mail.</p>
+  <p style="color:#475569;font-size:13px">Se você não criou uma conta no Lar Planejado, ignore este e-mail.</p>
 </div>
 ```
 
 ## Trocar senha (Reset password)
 
-**Subject:** `Trocar a senha do Lar`
+**Subject:** `Trocar a senha do Lar Planejado`
 
 ```html
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
   <h2 style="color:#240045">Vamos criar uma senha nova</h2>
-  <p>Recebemos um pedido para trocar a senha da sua conta no Lar.</p>
+  <p>Recebemos um pedido para trocar a senha da sua conta no Lar Planejado.</p>
   <p style="margin:28px 0"><a href="{{ .ConfirmationURL }}" style="background:#c70b76;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Criar senha nova</a></p>
   <p style="color:#475569;font-size:13px">Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
 </div>
@@ -62,12 +62,12 @@ Depois: **Authentication → Rate Limits → Rate limit for sending emails**: au
 
 ## Trocar e-mail (Change email address)
 
-**Subject:** `Confirme seu novo e-mail no Lar`
+**Subject:** `Confirme seu novo e-mail no Lar Planejado`
 
 ```html
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
   <h2 style="color:#240045">Confirme seu novo e-mail</h2>
-  <p>Toque no botão para usar <b>{{ .NewEmail }}</b> na sua conta do Lar.</p>
+  <p>Toque no botão para usar <b>{{ .NewEmail }}</b> na sua conta do Lar Planejado.</p>
   <p style="margin:28px 0"><a href="{{ .ConfirmationURL }}" style="background:#c70b76;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmar novo e-mail</a></p>
   <p style="color:#475569;font-size:13px">Se não foi você, ignore este e-mail.</p>
 </div>
@@ -75,15 +75,15 @@ Depois: **Authentication → Rate Limits → Rate limit for sending emails**: au
 
 ## Link mágico (Magic link)
 
-**Subject:** `Seu link para entrar no Lar`
+**Subject:** `Seu link para entrar no Lar Planejado`
 
 ```html
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
-  <h2 style="color:#240045">Entrar no Lar</h2>
+  <h2 style="color:#240045">Entrar no Lar Planejado</h2>
   <p style="margin:28px 0"><a href="{{ .ConfirmationURL }}" style="background:#c70b76;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Entrar</a></p>
   <p style="color:#475569;font-size:13px">O link vale por pouco tempo. Se não foi você, ignore este e-mail.</p>
 </div>
 ```
 
 ## Teste final
-Crie uma conta nova com outro e-mail e veja se a confirmação chega **na caixa de entrada** (não no spam), com o remetente **Lar**.
+Crie uma conta nova com outro e-mail e veja se a confirmação chega **na caixa de entrada** (não no spam), com o remetente **Lar Planejado**.

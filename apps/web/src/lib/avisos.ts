@@ -33,7 +33,7 @@ export async function carregarInscricao(): Promise<Inscricao | null> {
 
 export async function ligarAvisos(organizationId: string): Promise<Inscricao> {
   const perm = await Notification.requestPermission();
-  if (perm !== 'granted') throw new Error('Você não permitiu os avisos. Libere nas configurações do celular: Notificações → Lar.');
+  if (perm !== 'granted') throw new Error('Você não permitiu os avisos. Libere nas configurações do celular: Notificações → Lar Planejado.');
   const reg = await navigator.serviceWorker.ready;
   const s = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave(VAPID_PUBLIC_KEY) });
   const j = s.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };

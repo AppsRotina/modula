@@ -36,7 +36,7 @@ serve(async (req) => {
         headers: { 'X-Idempotency-Key': crypto.randomUUID() },
         body: JSON.stringify({
           transaction_amount: Number(prod.price),
-          description: `Lar - ${prod.name}`,
+          description: `Lar Planejado - ${prod.name}`,
           payment_method_id: 'pix',
           payer: { email: auth.user.email },
           external_reference: packRef(organizationId, product),
@@ -63,7 +63,7 @@ serve(async (req) => {
     const created = await mp('/checkout/preferences', {
       method: 'POST',
       body: JSON.stringify({
-        items: [{ id: prod.key, title: `Lar - ${prod.name}`, description: 'Acesso para sempre, para a casa toda', quantity: 1, unit_price: Number(prod.price), currency_id: 'BRL' }],
+        items: [{ id: prod.key, title: `Lar Planejado - ${prod.name}`, description: 'Acesso para sempre, para a casa toda', quantity: 1, unit_price: Number(prod.price), currency_id: 'BRL' }],
         external_reference: packRef(organizationId, product),
         payer: auth.user.email ? { email: auth.user.email } : undefined,
         back_urls: { success: volta, pending: volta, failure: volta },

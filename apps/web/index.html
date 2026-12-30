@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lar</title>
+    <title>Lar Planejado</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#240045" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Lar" />
+    <meta name="apple-mobile-web-app-title" content="Lar Planejado" />
   </head>
   <body>
     <div id="root"></div>
@@ -21,7 +21,7 @@
         if (!r || r.children.length) return;
         var box = document.createElement('div');
         box.style.cssText = 'font-family:sans-serif;padding:24px;max-width:480px;margin:auto';
-        box.innerHTML = '<h1 style="color:#240045">O Lar não abriu</h1><p>Recarregue a página. Se continuar, mande uma foto desta tela:</p><pre style="white-space:pre-wrap;background:#f4eefa;padding:12px;border-radius:12px"></pre><button style="padding:12px 24px;border-radius:999px;border:0;background:#c70b76;color:#fff;font-size:16px">Recarregar</button>';
+        box.innerHTML = '<h1 style="color:#240045">O Lar Planejado não abriu</h1><p>Recarregue a página. Se continuar, mande uma foto desta tela:</p><pre style="white-space:pre-wrap;background:#f4eefa;padding:12px;border-radius:12px"></pre><button style="padding:12px 24px;border-radius:999px;border:0;background:#c70b76;color:#fff;font-size:16px">Recarregar</button>';
         box.querySelector('pre').textContent = String(msg) + '\n' + navigator.userAgent;
         box.querySelector('button').onclick = function () { location.reload(); };
         r.appendChild(box);

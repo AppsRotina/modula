@@ -86,5 +86,5 @@ export function avisoTeste(fimTeste: string | null, status: string | null, agora
   const falta = (Date.parse(fimTeste) - agora.getTime()) / DIA;
   if (falta <= 0 || falta > 2) return null;
   const dias = Math.ceil(falta);
-  return { titulo: `Seu teste grátis acaba em ${dias} ${dias === 1 ? 'dia' : 'dias'}`, texto: 'Assine para continuar usando o Lar sem perder nada.', url: '/assinatura', tag: 'teste' };
+  return { titulo: `Seu teste grátis acaba em ${dias} ${dias === 1 ? 'dia' : 'dias'}`, texto: 'Assine para continuar usando o Lar Planejado sem perder nada.', url: '/assinatura', tag: 'teste' };
 }

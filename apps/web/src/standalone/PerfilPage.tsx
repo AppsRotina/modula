@@ -126,7 +126,7 @@ export default function PerfilPage() {
   };
 
   const compartilhar = async () => {
-    const dados = { title: 'Lar', text: 'Organize a limpeza, as refeições e as compras da casa.', url: window.location.origin };
+    const dados = { title: 'Lar Planejado', text: 'Organize a limpeza, as refeições e as compras da casa.', url: window.location.origin };
     try {
       if (navigator.share) await navigator.share(dados);
       else { await navigator.clipboard.writeText(dados.url); setAviso('Link do app copiado.'); }
@@ -163,7 +163,7 @@ export default function PerfilPage() {
         <Linha icon={FileText} to="/termos">Termos de Serviço</Linha>
       </Grupo>
 
-      <p className="lar-versao">Lar · versão {VERSAO}</p>
+      <p className="lar-versao">Lar Planejado · versão {VERSAO}</p>
     </div>
   );
 }

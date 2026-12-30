@@ -34,7 +34,7 @@ async function processar(s: Sub, agora: Date, teste: boolean): Promise<number> {
   const org = s.organization_id
 
   if (teste) {
-    return (await enviar(s, 'teste-envio', agora.toISOString(), { titulo: 'Avisos ligados ✅', texto: 'É assim que os avisos do Lar vão chegar.', url: '/', tag: 'teste-envio' })) ? 1 : 0
+    return (await enviar(s, 'teste-envio', agora.toISOString(), { titulo: 'Avisos ligados ✅', texto: 'É assim que os avisos do Lar Planejado vão chegar.', url: '/', tag: 'teste-envio' })) ? 1 : 0
   }
 
   if (s.avisos.manha && hora === s.hora_manha) {

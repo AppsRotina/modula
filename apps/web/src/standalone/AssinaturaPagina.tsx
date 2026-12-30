@@ -11,7 +11,7 @@ const BENEFITS =['Todos os módulos', 'Registros ilimitados', 'Convidar pessoas'
 function Plano({ error, loading, onAssinar, label }: { error: string; loading: boolean; onAssinar: () => void; label: string }) {
   return (
     <div className="plano">
-      <h2>💎 Lar</h2>
+      <h2>💎 Lar Planejado</h2>
       <p className="preco">R$ 29,90/mês</p>
       <p>Cobrança automática todo mês no cartão. Cancele quando quiser.</p>
       <ul>{BENEFITS.map((b) => <li key={b}>✅ {b}</li>)}</ul>
@@ -192,7 +192,7 @@ export function AssinaturaPagina() {
       <div className="assinatura-container">
         <div className="card">
           <h1>🎁 Teste grátis</h1>
-          <p>Você está usando o Lar de graça.</p>
+          <p>Você está usando o Lar Planejado de graça.</p>
           <p>Faltam <strong>{daysLeft} dia{daysLeft > 1 ? 's' : ''}</strong> de acesso completo.</p>
           <Plano error={error} loading={loading} onAssinar={handleAssinar} label="Assinar agora" />
         </div>

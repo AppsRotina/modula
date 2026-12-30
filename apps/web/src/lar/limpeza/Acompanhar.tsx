@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AlertTriangle, Layers, CalendarCheck, CheckCircle2, Clock, Lightbulb, PartyPopper, Trophy } from 'lucide-react';
 import type { Dica } from './dicas';
 import { corComodo, corForte, nomeComodo } from './catalogo';
+import { IconeComodo } from './icones';
 import { duracao, type Acompanhamento, type Celula, type Frequencia } from './regras';
 
 const FREQ: Record<Frequencia, string> = { daily: 'Todo dia', weekly: 'Toda semana', biweekly: 'A cada 15 dias', monthly: 'Todo mês', quarterly: 'A cada 3 meses', yearly: 'Uma vez por ano', once: 'Uma vez' };
@@ -87,7 +88,21 @@ export function Acompanhar({ a, curto, dicas = [] }: { a: Acompanhamento; curto:
 
       <section className="lar-grafico" aria-labelledby="ac-grupo">
         <h2 id="ac-grupo">{por === 'comodo' ? 'Por cômodo' : 'Por período'}</h2>
-        {grupos.map((g) => (
+        {por === 'comodo' ? (
+          <div className="lar-comodos-rolo" role="list">
+            {grupos.map((g) => (
+              <div key={g.k} role="listitem" className="lar-comodo-tile" style={{ ['--comodo' as string]: corComodo(g.k), ['--comodo-forte' as string]: corForte(g.k) }}>
+                <div className="lar-comodo-tile__topo">
+                  <span className="lar-comodo-box__icone"><IconeComodo comodo={g.k} size={22} /></span>
+                  <span className="lar-comodo-tile__p">{g.taxa}%</span>
+                </div>
+                <b>{g.nome}</b>
+                <small>{g.feit} de {g.prev} feitas{g.pend ? ` · ${g.pend} pendentes` : ''}</small>
+                <span className="lar-comodo-tile__barra"><span style={{ width: `${g.taxa}%` }} /></span>
+              </div>
+            ))}
+          </div>
+        ) : grupos.map((g) => (
           <div key={g.k} className="lar-hbar">
             <span>{g.nome}<small className="lar-ac__sub2">{g.feit} de {g.prev}{g.pend ? ` · ${g.pend} pendentes` : ''}</small></span>
             <span className="lar-hbar__trilho"><span style={{ width: `${g.taxa}%`, background: g.cor }} /></span>

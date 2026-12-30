@@ -8,7 +8,8 @@ import { AlertCircle, Bell,Check, ChevronLeft, ChevronRight, Palmtree, Pencil, P
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
 import { SoNoPago, usePago } from '../../lib/Premium';
-import { COMODOS, corComodo, nomeComodo } from './catalogo';
+import { COMODOS, corComodo, corForte, nomeComodo } from './catalogo';
+import { IconeComodo } from './icones';
 import { iniciais, useLimpeza } from './dados';
 import { atrasadas, diaDaSemana, doDia, duracao, mediasDaSemana, emFerias, fechado, hojeLocal, indexar, inicioDaSemana, relogio, segundosDesde, somaDias, type Registro, type Tarefa } from './regras';
 import { novaTarefa, TarefaForm, type Rascunho } from './TarefaForm';
@@ -123,15 +124,33 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
         </div>
       ) : (
         <>
-          <h2 className="lar-secao">{pendentes.length === 1 ? '1 tarefa ativa' : `${pendentes.length} tarefas ativas`}</h2>
+          {itens.length > 0 && <ResumoDia total={itens.length} feitas={feitas.length}
+            estimado={pendentes.reduce((s, i) => s + (medias.get(i.tarefa.id)?.medio ?? 0), 0)}
+            gasto={feitas.reduce((s, i) => s + (typeof i.registro?.duration_seconds === 'number' ? i.registro.duration_seconds : 0), 0)} />}
+
+          <h2 className="lar-secao">{dia === hoje ? 'Tarefas de hoje' : `Tarefas de ${dataBR(dia)}`}</h2>
           {pendentes.length ? (
-            <ul className="lar-cartoes">
-              {pendentes.map((i) => (
-                <CartaoTarefa key={i.tarefa.id} t={i.tarefa} responsavel={nomeDe(i.tarefa.assignee)} media={medias.get(i.tarefa.id)} onAbrir={() => editar(i.tarefa)}
-                  registro={i.registro} podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')}
-                  onIniciar={() => l.iniciar(i.tarefa.id, dia)} onCancelar={() => l.desfazer(i.tarefa.id, dia)} />
-              ))}
-            </ul>
+            <div className="lar-comodos-dia">
+              {porComodoDoDia(pendentes).map(([room, lista]) => {
+                const doComodo = itens.filter((i) => i.tarefa.room === room);
+                return (
+                  <section key={room} className="lar-comodo-box" style={{ ['--comodo' as string]: corComodo(room), ['--comodo-forte' as string]: corForte(room) }} aria-label={nomeComodo(room)}>
+                    <header className="lar-comodo-box__topo">
+                      <span className="lar-comodo-box__icone"><IconeComodo comodo={room} /></span>
+                      <h3>{nomeComodo(room)}</h3>
+                      <span className="lar-comodo-box__conta">{doComodo.length - lista.length}/{doComodo.length}</span>
+                    </header>
+                    <ul className="lar-cartoes">
+                      {lista.map((i) => (
+                        <CartaoTarefa key={i.tarefa.id} t={i.tarefa} responsavel={nomeDe(i.tarefa.assignee)} media={medias.get(i.tarefa.id)} onAbrir={() => editar(i.tarefa)}
+                          registro={i.registro} podeConcluir={dia <= hoje} onConcluir={() => l.registrar(i.tarefa.id, [dia], 'done')}
+                          onIniciar={() => l.iniciar(i.tarefa.id, dia)} onCancelar={() => l.desfazer(i.tarefa.id, dia)} />
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
           ) : (
             <div className="lar-vazio lar-vazio--leve">
               <p>{dia > hoje ? 'Nada previsto para este dia.' : feitas.length ? 'Tudo feito por hoje. Bom trabalho!' : 'Nenhuma tarefa prevista para este dia.'}</p>
@@ -256,6 +275,30 @@ function Hoje({ l, editar }: { l: Limpeza; editar: (t: Rascunho) => void }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Agrupa as tarefas do dia por cômodo, na ordem dos cômodos do app. */
+function porComodoDoDia<T extends { tarefa: Tarefa }>(lista: T[]): [string, T[]][] {
+  const m = new Map<string, T[]>();
+  for (const i of lista) m.set(i.tarefa.room, [...(m.get(i.tarefa.room) ?? []), i]);
+  const ordem = (k: string) => { const n = COMODOS.findIndex((c) => c.key === k); return n < 0 ? 99 : n; };
+  return [...m].sort((a, b) => ordem(a[0]) - ordem(b[0]));
+}
+
+/** Quadro colorido do dia: anel de progresso, quanto falta e o tempo. */
+function ResumoDia({ total, feitas, estimado, gasto }: { total: number; feitas: number; estimado: number; gasto: number }) {
+  const faltam = total - feitas;
+  const p = total ? Math.round((feitas / total) * 100) : 0;
+  return (
+    <div className="lar-resumo-dia" role="status">
+      <span className="lar-resumo-dia__anel" style={{ ['--p' as string]: p }} aria-label={`${feitas} de ${total} feitas`}><b>{feitas}/{total}</b></span>
+      <div className="lar-resumo-dia__txt">
+        <strong>{faltam === 0 ? 'Tudo feito!' : faltam === 1 ? 'Falta 1 tarefa' : `Faltam ${faltam} tarefas`}</strong>
+        {faltam > 0 && estimado > 0 && <span>Cerca de {duracao(estimado)} no total</span>}
+        {gasto > 0 && <span className="lar-resumo-dia__selo">Tempo hoje: {duracao(gasto)}</span>}
+      </div>
+    </div>
   );
 }
 

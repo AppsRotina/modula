@@ -25,7 +25,7 @@ export function Semana({ l }: { l: Limpeza }) {
     </div>
   );
   if (vista === 'mes') return <>{abas}<Mes l={l} /></>;
-  return <>{abas}{pago ? <QuadroSemana l={l} /> : <SoNoPago titulo="Calendário da semana" texto="Veja cada dia da semana com as tarefas por cômodo. No plano grátis, use a visão do Mês." />}</>;
+  return <>{abas}{pago ? <QuadroSemana l={l} /> : <SoNoPago titulo="Agenda da semana" texto="Veja cada dia da semana com as tarefas por cômodo. No plano grátis, use a visão do Mês." />}</>;
 }
 
 function QuadroSemana({ l }: { l: Limpeza }) {

@@ -42,7 +42,7 @@ export function Estatisticas({ l }: { l: Limpeza }) {
 
   return (
     <>
-      <h1>Acompanhamento</h1>
+      <h1>Progresso</h1>
       <p className="lar-apoio">{dataBR(periodo[0])} a {dataBR(periodo[1])}</p>
       <div className="lar-chips lar-chips--abas" role="tablist" aria-label="Período">
         {([['semana', 'Semana'], ['mes', 'Mês'], ['periodo', 'Selecionar']] as [Aba, string][]).map(([k, n]) => (

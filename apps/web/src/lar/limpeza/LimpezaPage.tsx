@@ -3,7 +3,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, BookOpen, CalendarDays, Lock, Sun } from 'lucide-react';
+import { BarChart3, CalendarDays, ListChecks, Lock, Sun } from 'lucide-react';
 import { AlertCircle, Bell,Check, ChevronLeft, ChevronRight, Palmtree, Pencil, Play, Plus, Square, Timer, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useOrg } from '../../org/OrgProvider';
 import { Botao, Estado } from '../../lib/ui';
@@ -30,19 +30,19 @@ export default function LimpezaPage() {
   const pago = usePago();
   return (
     <div className="lar-pagina lar-limpeza">
-      <nav className="lar-seg lar-seg--rolar" aria-label="Limpeza" ref={(n) => { n?.querySelector('a.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }}>
-        <NavLink end to="/limpeza"><Sun size={18} aria-hidden />Hoje</NavLink>
-        <NavLink to="/limpeza/semana"><CalendarDays size={18} aria-hidden />Calendário</NavLink>
-        <NavLink to="/limpeza/biblioteca"><BookOpen size={18} aria-hidden />Biblioteca</NavLink>
-        <NavLink to="/limpeza/estatisticas"><BarChart3 size={18} aria-hidden />Acompanhamento{!pago && <Lock size={14} aria-label="plano completo" />}</NavLink>
+      <nav className="lar-abas-icone" aria-label="Limpeza">
+        <NavLink end to="/limpeza"><Sun size={22} aria-hidden /><span>Hoje</span></NavLink>
+        <NavLink to="/limpeza/semana"><CalendarDays size={22} aria-hidden /><span>Agenda</span></NavLink>
+        <NavLink to="/limpeza/biblioteca"><ListChecks size={22} aria-hidden /><span>Tarefas</span></NavLink>
+        <NavLink to="/limpeza/estatisticas"><BarChart3 size={22} aria-hidden /><span>Progresso</span>{!pago && <Lock size={12} className="lar-abas-icone__cadeado" aria-label="plano completo" />}</NavLink>
       </nav>
       {l.erro && <p className="estado estado--erro" role="alert">{l.erro}</p>}
       <Routes>
         <Route index element={<Hoje l={l} editar={setEditando} />} />
         <Route path="biblioteca" element={<Biblioteca l={l} editar={setEditando} />} />
-        <Route path="estatisticas" element={pago ? <Estatisticas l={l} /> : <SoNoPago titulo="Acompanhamento" texto="Veja quanto tempo a casa leva em cada tarefa, quem fez o quê e dicas para a semana. Faz parte do plano completo." />} />
+        <Route path="estatisticas" element={pago ? <Estatisticas l={l} /> : <SoNoPago titulo="Progresso" texto="Veja quanto tempo a casa leva em cada tarefa, quem fez o quê e dicas para a semana. Faz parte do plano completo." />} />
         <Route path="semana" element={<Semana l={l} />} />
-        <Route path="montar" element={pago ? <Montar l={l} /> : <SoNoPago titulo="Montar cronograma automático" texto="O app monta todas as tarefas de cada cômodo para você. No plano grátis, adicione as tarefas uma por uma na Biblioteca." />} />
+        <Route path="montar" element={pago ? <Montar l={l} /> : <SoNoPago titulo="Montar cronograma automático" texto="O app monta todas as tarefas de cada cômodo para você. No plano grátis, adicione as tarefas uma por uma em Tarefas." />} />
       </Routes>
       {editando && (
         <TarefaForm inicial={editando} membros={l.membros} onFechar={() => setEditando(null)}

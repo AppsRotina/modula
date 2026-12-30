@@ -4,11 +4,12 @@
 .lar-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--fin-realce); border-radius: var(--fin-raio-pill); }
 .lar-seg a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--fin-raio-pill); color: var(--fin-texto-apoio); font-weight: 600; text-decoration: none; }
 .lar-seg a.active { background: var(--fin-superficie); color: var(--fin-titulo); box-shadow: 0 1px 4px rgba(36,0,69,.1); }
-/* abas que deslizam para o lado: uma linha só, a ativa fica à vista */
-.lar-seg--rolar { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.lar-seg--rolar::-webkit-scrollbar { display: none; }
-.lar-seg--rolar a { flex: 1 0 auto; gap: 6px; padding: 0 16px; white-space: nowrap; scroll-snap-align: center; }
-.lar-seg--rolar a svg { flex: none; }
+/* abas com ícone em cima e nome curto embaixo: as 4 cabem numa linha, sem deslizar */
+.lar-abas-icone { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lar-abas-icone a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 4px; border: 1px solid var(--fin-borda); border-radius: 16px; background: var(--fin-superficie); color: var(--fin-texto-apoio); font-size: .8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .1s, color .1s, transform .1s; }
+.lar-abas-icone a.active { background: var(--fin-titulo); border-color: var(--fin-titulo); color: var(--fin-superficie); }
+.lar-abas-icone a:active { transform: scale(.96); }
+.lar-abas-icone__cadeado { position: absolute; top: 6px; right: 6px; opacity: .7; }
 
 .lar-icone-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: var(--fin-icone); cursor: pointer; }
 .lar-icone-btn:hover { background: var(--fin-realce); }

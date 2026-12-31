@@ -3,7 +3,7 @@
 App da casa: **limpeza**, **receitas**, **cardápio** e **compras**, para a família toda.
 Funciona no celular como aplicativo (PWA) e no computador.
 
-- No ar: https://modula-lemon.vercel.app
+- No ar: https://lar.rotinaplanejada.com.br (reserva: https://modula-lemon.vercel.app)
 - Código: https://github.com/AppsRotina/modula
 - Banco e login: Supabase (projeto `ecibpnkspqduadddrvws`)
 

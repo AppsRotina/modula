@@ -180,7 +180,7 @@ Todos os dados ficam presos à **casa** (`organization_id`) e são protegidos po
 |---|---|
 | Front-end | React 19, Vite, TypeScript, react-router, lucide-react |
 | Testes | vitest (`cd apps/web && npx vitest run`) |
-| Hospedagem | Vercel: https://modula-lemon.vercel.app |
+| Hospedagem | Vercel: https://lar.rotinaplanejada.com.br (reserva: https://modula-lemon.vercel.app) |
 | Banco/Auth | Supabase, projeto `ecibpnkspqduadddrvws` |
 | Funções (Deno) | `create-subscription`, `sync-subscription`, `cancel-subscription`, `buy-pack`, `webhooks-mercado-pago`, `send-notifications` |
 | Agendamento | pg_cron + pg_net: job `lar-avisos` a cada 15 min |
